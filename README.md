@@ -31,8 +31,9 @@ Profiles (from `models.json`):
 |---|---|---|
 | lite | FLUX.2 klein 4B | ~8.6 GB |
 | standard | klein 4B + Qwen Image Q8 | ~37 GB |
+| extra (opt-in) | standard + Z-Image Turbo Q8 | ~48 GB |
 
-`auto` picks `standard` when RAM + dedicated VRAM is at least 48 GiB. That threshold is a guess that has not been tested below 62 GiB.
+`auto` never picks `extra`. It picks `standard` when RAM + dedicated VRAM is at least 48 GiB. That threshold is a guess that has not been tested below 62 GiB.
 
 ## Use
 
@@ -64,12 +65,18 @@ One machine: GMKtec EVO-X2, Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB
 | klein 4B Q8 | 4 steps, CFG 1 | 1024x1024 | ~12 s through the server |
 | klein 4B Q8 | edit mode | 1024x1024 | ~25 s |
 | Qwen Image Q8 | 20 steps, CFG 3 | 1024x640 | ~156 s (6.7 s/it) |
+| Z-Image Turbo Q8 | 8 steps, CFG 1 | 1024x1024 | ~32 s |
+| Z-Image Turbo Q8 | 8 steps, CFG 1 | 1024x640 | ~21 s |
 
-Text in images: klein 4B got 3 of 5 test signs exactly right (short words fine, long sentences misspelled).
-Qwen Image got all requested words right in a landing-page mockup but also added a button and text nobody asked for.
+Text in images (one seed per test, so indicative only):
+- klein 4B: 3 of 5 test signs exactly right (short words fine, long sentences misspelled).
+- Z-Image Turbo: 4 of 5 (only the long sentence had a typo). Landing-page mockup: all requested words right, no extra text.
+- Qwen Image: landing-page mockup had all requested words right but also an extra button and text nobody asked for.
+
 For real designs, generate the layout without text and add the text in HTML/CSS.
 
-Not yet tested: NVIDIA, Intel, macOS, Windows, other AMD GPUs, machines with less memory, sizes above 1024.
+Not yet tested: NVIDIA, Intel, macOS, Windows, other AMD GPUs, machines with less memory, sizes above 1024 with these models.
+No video support for now.
 
 ## Known issues
 
