@@ -33,12 +33,13 @@ command -v systemctl >/dev/null || die "systemd is required"
 mapfile -t ARGS < <(python3 -I - "$ROOT/models.json" "$MODELS" <<'PY'
 import json, os, sys
 d = json.load(open(sys.argv[1])); models = sys.argv[2]
-mid = next(k for k, m in d["models"].items() if m.get("default"))
-flag = {"diffusion_model": "--diffusion-model", "text_encoder": "--llm", "vae": "--vae"}
+path = lambda f: os.path.join(models, d["layout"]["role_to_dir"][f["role"]], os.path.basename(f["path"]))
+# the model marked default if installed, else the first installed one
+order = sorted(d["models"], key=lambda k: not d["models"][k].get("default"))
+mid = next((k for k in order if all(os.path.isfile(path(f)) for f in d["models"][k]["files"])), None)
+if not mid: sys.exit("no installed model")
 for f in d["models"][mid]["files"]:
-    p = os.path.join(models, d["layout"]["role_to_dir"][f["role"]], os.path.basename(f["path"]))
-    if not os.path.isfile(p): sys.exit(f"missing model file: {p}")
-    print(flag[f["role"]]); print(p)
+    print(f["flag"]); print(path(f))
 PY
 ) || die "default model files are missing (run ./install.sh)"
 

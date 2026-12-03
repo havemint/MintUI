@@ -30,24 +30,31 @@
   "profiles": {
     "lite": {
       "models": [
-        "flux2-klein-4b"
+        "flux2-klein-9b"
       ],
-      "description": "klein 4B only. About 8.6 GB of downloads."
+      "description": "klein 9B only (default model). About 11 GB of downloads."
     },
     "standard": {
       "models": [
-        "flux2-klein-4b",
+        "flux2-klein-9b",
         "qwen-image"
       ],
-      "description": "klein 4B for speed, Qwen Image for text. About 37 GB of downloads."
+      "description": "klein 9B + Qwen Image. About 40 GB of downloads."
     },
     "extra": {
       "models": [
-        "flux2-klein-4b",
+        "flux2-klein-9b",
         "qwen-image",
         "z-image-turbo"
       ],
-      "description": "standard + Z-Image Turbo. About 48 GB of downloads. Opt-in only (never chosen by auto)."
+      "description": "klein 9B, Qwen Image and Z-Image Turbo. About 51 GB of downloads. Opt-in only."
+    },
+    "apache": {
+      "models": [
+        "z-image-turbo",
+        "qwen-image"
+      ],
+      "description": "Apache 2.0 models only: Z-Image Turbo (default) and Qwen Image. No image editing. About 39 GB. Opt-in only."
     }
   },
   "auto_profile": {
@@ -56,12 +63,13 @@
     "status": "proposed, untested below 62 GiB: only one machine (30 GiB RAM + 32 GiB VRAM) has run Qwen Image Q8"
   },
   "models": {
-    "flux2-klein-4b": {
-      "title": "FLUX.2 klein 4B (distilled), Q8_0",
-      "license": "apache-2.0",
+    "flux2-klein-9b": {
+      "title": "FLUX.2 klein 9B (distilled), Q4_K_M",
+      "license": "flux-non-commercial-license",
+      "license_note": "FLUX Non-Commercial License v2.1: the model may be used for non-commercial purposes only; images it makes (outputs) may be used for any purpose, including commercial, except training a competing model. Review outputs before distributing them and mark them as AI-generated. Use --profile apache for an all-Apache-2.0 install (no image editing).",
       "default": true,
       "family": "flux2_klein",
-      "sdcpp_recipe": "flux2-klein-4b",
+      "sdcpp_recipe": "flux2-klein-9b",
       "capabilities": {
         "edit": true
       },
@@ -69,21 +77,21 @@
         {
           "role": "diffusion_model",
           "flag": "--diffusion-model",
-          "repo": "leejet/FLUX.2-klein-4B-GGUF",
-          "revision": "3b1f5a9dc3abb32238b053aeb3d823c30afdacbd",
-          "path": "flux-2-klein-4b-Q8_0.gguf",
-          "size": 4300629440,
-          "sha256": "0bba6951258ec8f92d51114a8fa13e66828297bfff58a738f52729b3ef66fa28",
-          "license": "apache-2.0"
+          "repo": "unsloth/FLUX.2-klein-9B-GGUF",
+          "revision": "6db9b2d0479c98795589c94c9beef5cc818c6966",
+          "path": "flux-2-klein-9b-Q4_K_M.gguf",
+          "size": 5673900320,
+          "sha256": "23cadc53168a1b9c607a79d2b8cf942deeb0b48dcdb6024bf757360c7a746c19",
+          "license": "flux-non-commercial-license"
         },
         {
           "role": "text_encoder",
           "flag": "--llm",
-          "repo": "unsloth/Qwen3-4B-GGUF",
-          "revision": "22c9fc8a8c7700b76a1789366280a6a5a1ad1120",
-          "path": "Qwen3-4B-Q8_0.gguf",
-          "size": 4280405792,
-          "sha256": "eed555233267a33c7e8ee31682762cc7751b3f6d224039086e0e846f05fffa5d",
+          "repo": "unsloth/Qwen3-8B-GGUF",
+          "revision": "a6adef130ffb23ddaf1a62fec9dced968c9bc482",
+          "path": "Qwen3-8B-Q4_K_M.gguf",
+          "size": 5027784512,
+          "sha256": "120307ba529eb2439d6c430d94104dabd578497bc7bfe7e322b5d9933b449bd4",
           "license": "apache-2.0"
         },
         {
@@ -95,7 +103,7 @@
           "size": 336211292,
           "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
           "license": "apache-2.0",
-          "note": "Same file as ae.safetensors in the gated black-forest-labs/FLUX.2-dev repo; this copy needs no login."
+          "note": "Same file as ae.safetensors in the gated black-forest-labs/FLUX.2-dev repo; this Apache-2.0 copy from the klein 4B repo needs no login."
         }
       ],
       "recipe": {
@@ -104,43 +112,32 @@
         "sampler": "euler",
         "extra_flags": [],
         "negative_prompt_works": false,
-        "notes": "Distilled: CFG 1, so negative prompts have no effect."
+        "notes": "Distilled: CFG 1, so negative prompts have no effect. Non-commercial model licence; its images may be used freely."
       },
       "measured": {
         "hardware": "GMKtec EVO-X2, Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM, Vulkan RADV Mesa 26.0.8, sd.cpp 95bb623",
         "date": "2026-12-03",
         "timings": [
           {
-            "mode": "sd-cli txt2img",
+            "mode": "sd-server txt2img, model already loaded",
             "size": "768x768",
             "steps": 4,
-            "sampling_s": 5.4,
-            "vae_decode_s": 1.2,
-            "wall_s": 7.8
-          },
-          {
-            "mode": "sd-cli txt2img",
-            "size": "1024x1024",
-            "steps": 4,
-            "sampling_s": 9.6,
-            "vae_decode_s": 1.9,
-            "wall_s": 12.9
-          },
-          {
-            "mode": "sd-server txt2img",
-            "size": "1024x1024",
-            "steps": 4,
             "wall_s": 12
+          },
+          {
+            "mode": "sd-server txt2img, model already loaded",
+            "size": "1024x1024",
+            "steps": 4,
+            "wall_s": 21
           },
           {
             "mode": "sd-server edit",
             "size": "1024x1024",
             "steps": 4,
-            "wall_s": 25
+            "wall_s": 46
           }
         ],
-        "max_tested_size": "1024x1024",
-        "text_ladder": "3/5 exact, seed 5: OPEN, FRESH BREAD, ДОБРЕ ДОШЛИ correct; TRAIL RUN 2026 and the long sentence misspelled"
+        "note": "About 9.4 GiB of VRAM with the model loaded. Smoke test (sd-cli, 512x512, incl. loading): 12 s."
       }
     },
     "qwen-image": {

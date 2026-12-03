@@ -8,10 +8,12 @@ Your own private image generation server, set up with one script. It wraps
 ## What it does today
 
 - Builds stable-diffusion.cpp at a pinned, tested commit (Vulkan, or CPU if no GPU is found).
-- Downloads permissively licensed models (Apache 2.0), each pinned to a repo commit and checked by sha256.
+- Downloads the models, each pinned to a repo commit and checked by sha256. The default, FLUX.2 klein 9B, has a
+  non-commercial model licence (its images may be used freely); the others are Apache 2.0. See [Models](#models).
 - Runs a smoke test that must produce an image **on the GPU**.
 - One server for all installed models: each request names its model and the server loads it on demand, so switching needs no restart.
-- A web UI (`webui/`) for generating, editing and making GIFs, with a model picker, prompt helpers and history.
+- A web UI, sdstudio (`webui/`), for generating, editing and making GIFs, with a model picker, prompt helpers, history
+  and about 150 worked examples (rendered with the installed models; `scripts/render_examples.py` re-renders them).
 - `cli/sd-gen.sh`: a shell client for text-to-image and image editing, giving the same images as the web UI.
 - Optional systemd services that start both at boot, on 127.0.0.1 only.
 
@@ -25,18 +27,19 @@ git clone <this repo> sd-studio && cd sd-studio
 ./install.sh --services    # uses sudo to install packages, add you to the GPU groups and install the services
 ```
 
-Options: `--profile lite|standard|extra|auto`, `--backend vulkan|cpu|auto`, `--services`, `--skip-deps`, `--skip-build`,
+Options: `--profile lite|standard|extra|apache|auto`, `--backend vulkan|cpu|auto`, `--services`, `--skip-deps`, `--skip-build`,
 `--skip-models`, `--skip-smoke`. Re-running is safe: finished steps are verified and skipped.
 
 Profiles (from `models.json`):
 
 | Profile | Models | Download |
 |---|---|---|
-| lite | FLUX.2 klein 4B | ~8.6 GB |
-| standard | klein 4B + Qwen Image Q8 | ~37 GB |
-| extra (opt-in) | standard + Z-Image Turbo Q8 | ~48 GB |
+| lite | FLUX.2 klein 9B | ~11 GB |
+| standard | klein 9B + Qwen Image Q8 | ~40 GB |
+| extra (opt-in) | standard + Z-Image Turbo Q8 | ~50 GB |
+| apache (opt-in) | Z-Image Turbo + Qwen Image: Apache 2.0 only, no image editing | ~39 GB |
 
-`auto` never picks `extra`. It picks `standard` when RAM + dedicated VRAM is at least 48 GiB. That threshold is a guess that has not been tested below 62 GiB.
+`auto` never picks `extra` or `apache`. It picks `standard` when RAM + dedicated VRAM is at least 48 GiB. That threshold is a guess that has not been tested below 62 GiB.
 
 ## Use
 
@@ -57,15 +60,15 @@ sd-gen 'a shop sign that reads exactly "OPEN"' sign.png -m z-image-turbo -r 1024
 sd-gen --help
 ```
 
-`-m` picks a model from `models.json` (default `flux2-klein-4b`) and sets its steps and CFG. Only klein can edit (`-i`).
-The first image after a switch also loads the model (Z-Image ~10 s, Qwen Image much longer).
+`-m` picks a model from `models.json` (default `flux2-klein-9b`) and sets its steps and CFG. Only klein can edit (`-i`).
+The first image after a switch also loads the model (a few seconds for Z-Image here; Qwen Image is slow either way).
 
 Without the services, start the server by hand (localhost only):
 
 ```bash
 M=models
 engine/stable-diffusion.cpp/build/bin/sd-server --listen-ip 127.0.0.1 --listen-port 8080 --model-dir $M \
-  --diffusion-model $M/diffusion_models/flux-2-klein-4b-Q8_0.gguf --llm $M/text_encoders/Qwen3-4B-Q8_0.gguf \
+  --diffusion-model $M/diffusion_models/flux-2-klein-9b-Q4_K_M.gguf --llm $M/text_encoders/Qwen3-8B-Q4_K_M.gguf \
   --vae $M/vae/flux2-vae.safetensors
 python3 webui/server.py      # optional, http://127.0.0.1:7860
 ```
@@ -74,37 +77,58 @@ Run only one sd-server at a time. Neither the server nor the web UI has a login:
 server from another machine, use `--api-key-file <file>` (clients then send `Authorization: Bearer <key>`); the web UI
 is meant for this machine only.
 
+## Models
+
+| Model | Licence | Steps / CFG | Edits images | Use it for |
+|---|---|---|---|---|
+| FLUX.2 klein 9B, Q4_K_M (default) | FLUX Non-Commercial License v2.1 | 4 / 1 | yes | Almost everything, editing, GIFs |
+| Z-Image Turbo, Q8 | Apache 2.0 | 8 / 1 | no | Photos, short lettering |
+| Qwen Image, Q8 | Apache 2.0 | 20 / 3 | no | Long layout instructions; slow |
+
+**klein 9B licence, in short** (read the full text on the model page): the model may only be used for non-commercial
+purposes. The images it makes may be used for any purpose, including commercial, except to train a competing model;
+review them before you publish them and mark them as AI-generated. For an install with Apache 2.0 models only, use
+`--profile apache` (no image editing then). sd-studio downloads the model from its Hugging Face page on your machine and
+does not redistribute it.
+
 ## Measured results
 
 One machine: GMKtec EVO-X2, Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM, Ubuntu 26.04, Vulkan (RADV, Mesa 26.0.8), sd.cpp 95bb623.
 
 | Model | Settings | Size | Time |
 |---|---|---|---|
-| klein 4B Q8 | 4 steps, CFG 1 | 1024x1024 | ~12 s through the server |
-| klein 4B Q8 | edit mode | 1024x1024 | ~25 s |
+| klein 9B Q4_K_M | 4 steps, CFG 1 | 768x768 | ~12 s through the server |
+| klein 9B Q4_K_M | 4 steps, CFG 1 | 1024x1024 | ~21 s |
+| klein 9B Q4_K_M | edit mode | 1024x1024 | ~46 s |
 | Qwen Image Q8 | 20 steps, CFG 3 | 1024x640 | ~156 s (6.7 s/it) |
 | Z-Image Turbo Q8 | 8 steps, CFG 1 | 1024x1024 | ~32 s |
 | Z-Image Turbo Q8 | 8 steps, CFG 1 | 1024x640 | ~21 s |
-| klein 4B → Z-Image switch | first Z-Image image, 768x768 | | ~18 s (then ~17 s) |
-| klein 4B → Qwen Image switch | first Qwen image, 768x768 | | ~131 s, about 14 GiB spills to system RAM |
+| switch to Z-Image | first Z-Image image, 768x768 | | ~18 s (then ~17 s) |
+| switch to Qwen Image | first Qwen image, 768x768 | | ~131 s, about 14 GiB spills to system RAM |
 
-All three models stay loaded together after use (about 29 GiB VRAM + 14 GiB GTT measured); switching back is immediate.
+Models stay loaded after use, so switching back is immediate. With all three loaded: 29.6 GiB VRAM + 13.8 GiB GTT, about 6 GiB of RAM left. (Switch times were measured with the earlier klein 4B as the starting model.)
 
-Text in images (one seed per test, so indicative only):
-- klein 4B: 3 of 5 test signs exactly right (short words fine, long sentences misspelled).
+Text in images, klein 9B vs Z-Image Turbo, the same prompt at seeds 1–4:
+- Jazz flyer with one headline and "no other text": klein 4 of 4 clean; Z-Image 0 of 4 (it invents dates and venue lines).
+- Type sheet "ABCDEF": klein 4 of 4 right; Z-Image 0 of 4 (the F is missing).
+- Bakery sign plus a three-item chalkboard menu: Z-Image 3 of 4 right; klein 0 of 4 (always "Croisant").
+
+So neither is better at lettering overall: klein follows "no other text" better, Z-Image spells small lists better.
+
+Earlier single-seed tests:
 - Z-Image Turbo: 4 of 5 (only the long sentence had a typo). Landing-page mockup: all requested words right, no extra text.
 - Qwen Image: landing-page mockup had all requested words right but also an extra button and text nobody asked for.
 
+Short, large text works. Text the prompt does not spell out (dates, venues, labels, packaging) is invented, and usually comes out as gibberish with every model.
 For real designs, generate the layout without text and add the text in HTML/CSS.
 
-Not yet tested: NVIDIA, Intel, macOS, Windows, other AMD GPUs, machines with less memory, sizes above 1024 with Z-Image Turbo and Qwen Image (klein up to 2048x2048 was run by the owner).
+Not yet tested: NVIDIA, Intel, macOS, Windows, other AMD GPUs, machines with less memory, sizes above 1024 with Z-Image Turbo and Qwen Image (klein 9B up to 2048x2048 was run by the owner).
 No video support for now.
 
 ## Known issues
 
 - `sd-server` embeds the absolute model path (which shows your username) in a PNG chunk. `sd-gen` and the web UI
   remove that chunk before saving; images fetched from the server directly still have it.
-- The example images in `gen/` that the web UI's Examples page shows are not in this repository.
 - After the installer adds you to the `render` group, log out and back in before using the GPU without sudo.
 
 ## Usage policy

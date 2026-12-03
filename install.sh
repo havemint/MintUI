@@ -19,7 +19,7 @@ usage() {
   cat <<'EOF'
 usage: ./install.sh [options]
 
-  --profile <name|auto>           models to download: lite, standard, extra (see models.json); default auto
+  --profile <name|auto>           models to download: lite, standard, extra, apache (see models.json); default auto
   --backend <vulkan|cpu|auto>     sd.cpp backend (default: auto, from detected GPU)
   --dry-run                       show what would happen; change nothing
   --skip-deps                     do not install system packages
@@ -113,6 +113,8 @@ else
 fi
 mapfile -t MODEL_IDS < <(json "d['profiles']['$PROFILE']['models']")
 info "Models: ${MODEL_IDS[*]}"
+# Licence notes for models that are not Apache 2.0 (e.g. FLUX.2 klein 9B: non-commercial model licence)
+while IFS= read -r note; do [ -n "$note" ] && warn "$note"; done < <(json "[d['models'][m]['title'] + ': ' + d['models'][m]['license_note'] for m in d['profiles']['$PROFILE']['models'] if d['models'][m].get('license_note')]")
 
 # ---------------------------------------------------------------- deps
 step "System packages"
@@ -224,15 +226,15 @@ else
 fi
 
 # ---------------------------------------------------------------- smoke test
-step "Smoke test (klein 4B, 512x512, 4 steps)"
+SMOKE_MODEL="${MODEL_IDS[0]}"   # the profile's first model is its default
+step "Smoke test ($SMOKE_MODEL, 512x512)"
 if [ "$SKIP_SMOKE" = 1 ] || [ "$DRY" = 1 ]; then
   info "skipped"
 else
-  K="$MODELS_DIR"
   mkdir -p "$OUT_DIR"
-  SMOKE=("$SD_CLI" --diffusion-model "$K/diffusion_models/flux-2-klein-4b-Q8_0.gguf" --llm "$K/text_encoders/Qwen3-4B-Q8_0.gguf"
-         --vae "$K/vae/flux2-vae.safetensors" -p "a red apple on a wooden table, photo"
-         --steps 4 --cfg-scale 1 -s 42 -W 512 -H 512 -o "$OUT_DIR/install-smoke.png")
+  # model flags and recipe from models.json: --diffusion-model/--llm/--vae <file> ... --steps N --cfg-scale C [extra flags]
+  mapfile -t MODEL_ARGS < <(json "[x for f in d['models']['$SMOKE_MODEL']['files'] for x in (f['flag'], '$MODELS_DIR/' + d['layout']['role_to_dir'][f['role']] + '/' + f['path'].split('/')[-1])] + ['--steps', str(d['models']['$SMOKE_MODEL']['recipe']['steps']), '--cfg-scale', str(d['models']['$SMOKE_MODEL']['recipe']['cfg'])] + d['models']['$SMOKE_MODEL']['recipe']['extra_flags']")
+  SMOKE=("$SD_CLI" "${MODEL_ARGS[@]}" -p "a red apple on a wooden table, photo" -s 42 -W 512 -H 512 -o "$OUT_DIR/install-smoke.png")
   # new group membership only applies to new logins; sudo -u starts a fresh one
   if [ "$NEED_RELOGIN" = 1 ]; then SMOKE=(sudo -u "$USER" "${SMOKE[@]}"); fi
   rm -f "$OUT_DIR/install-smoke.png"
