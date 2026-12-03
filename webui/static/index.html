@@ -366,7 +366,10 @@ $("#addFrame").onclick = () => {
 
 // ---- prefill from Examples / history ----
 let prefilled = false, prefillModel = null;
-function prefill(o) {
+function prefill(o, { keepInput = false } = {}) {
+  // Keeping the user's input image: only take the example's model (and its steps/CFG) if that model can edit.
+  const keep = keepInput && !!input, exM = MODELS.find(m => m.id === o.model);
+  if (keep && exM && !exM.edit) o = { ...o, model: model?.id, steps: model?.steps, cfg: model?.cfg };
   prefilled = true; prefillModel = o.model || null;
   if (o.model && MODELS.length && o.model !== model?.id) switchModel(o.model, { defaults: false }).catch(err => toast(err.message));
   const spec = o.kind === "animation" ? (o.spec?.frames || o.frames) : null;
@@ -385,7 +388,7 @@ function prefill(o) {
   setSize(o.size || "768x768");
   $("#steps").value = o.steps ?? model?.steps ?? 4; $("#cfg").value = o.cfg ?? model?.cfg ?? 1; $("#seed").value = o.seed ?? -1;
   $("#style").value = "";
-  setInput(o.input_image ? { path: o.input_image, preview: "/" + o.input_image } : null);
+  if (!(keepInput && input)) setInput(o.input_image ? { path: o.input_image, preview: "/" + o.input_image } : null);
   $("#prompt").focus();
 }
 const pre = sessionStorage.getItem("sdgen-prefill");
@@ -408,6 +411,7 @@ $("#form").onsubmit = async e => {
     if ((input || frames.some(f => f.mode !== "new")) && !(await ensureEdit())) return;
     return runAnimation();
   }
+  if (input && !(await ensureEdit())) return;
   if ($("#style").value) prompt += ", " + $("#style").value;
   const count = Math.max(1, Math.min(12, +$("#count").value || 1));
   const base = {
@@ -748,8 +752,14 @@ function refreshAssist() {
   $("#similar").onclick = e => {
     const b = e.target.closest("[data-s]"); if (!b) return;
     const ex = sim[+b.dataset.s];
-    lightbox("/" + ex.image, metaHTML({ ...ex, file: ex.image, input: ex.input_image || ex.input }) + `<button class="btn primary big" id="simUse">Use this</button>`);
-    $("#simUse").onclick = () => { closeLightbox(); prefill(ex); };
+    // With your own input image loaded, the example's prompt goes onto YOUR image; its own image only on request.
+    const mine = !!input, exImg = ex.input_image ? "its input image" : "no input image";
+    lightbox("/" + ex.image, metaHTML({ ...ex, file: ex.image, input: ex.input_image || ex.input }) + (mine
+      ? `<button class="btn primary big" id="simUse">Use this prompt on my image</button>
+         <button class="btn big" id="simUseEx" title="Replaces your input image">Use the example with ${exImg}</button>`
+      : `<button class="btn primary big" id="simUse">Use this</button>`));
+    $("#simUse").onclick = () => { closeLightbox(); prefill(ex, { keepInput: true }); if (mine) toast("Prompt loaded; your input image stays"); };
+    const alt = $("#simUseEx"); if (alt) alt.onclick = () => { closeLightbox(); prefill(ex); };
   };
   renderChips();
 }
