@@ -3,7 +3,7 @@
 Your own private image generation server, set up with one script. It wraps
 [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp); it does not include an inference engine of its own.
 
-**Status: v0.3-alpha.** Linux only. Tested on exactly one machine (see below). Everything else is untested.
+**Status: v0.4-alpha.** Linux only. Tested on exactly one machine (see below). Everything else is untested.
 
 ## What it does today
 
