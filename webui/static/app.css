@@ -418,7 +418,6 @@ dialog.tpl h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05e
 .pper { width: auto; padding: 6px 8px; font-size: 13px; }
 @media (max-width: 720px) { .pager { justify-content: center; } .prange { flex-basis: 100%; text-align: center; } }
 @media (min-width: 721px) {
-  #history .card .actions { flex-wrap: nowrap; }
   #history .card .actions .btn { padding: 5px 9px; }
 }
 
@@ -552,3 +551,7 @@ input.mininum { width: 64px; padding: 4px 6px; font-size: 13px; }
   .help .dodont { grid-template-columns: 1fr; }
   .help .pin { width: 18px; height: 18px; font-size: 10px; line-height: 18px; box-shadow: 0 0 0 2px #fff; }
 }
+.histclear { float: right; font-weight: 500; }
+.tdel { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%;
+  background: rgba(0,0,0,.55); color: #fff; font-size: 14px; line-height: 30px; padding: 0; cursor: pointer; }
+.tdel:hover, .tdel:focus-visible { background: var(--bad); }

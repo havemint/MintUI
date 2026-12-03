@@ -185,7 +185,7 @@
         </figcaption></figure>
 
       <h2 id="history">History</h2>
-      <figure class="shot"><img src="help/history.webp" alt="History cards with Reuse, Edit, ×4 and CLI buttons"></figure>
+      <figure class="shot"><img src="help/history.webp" alt="History cards with Reuse, Edit, ×4 and CLI buttons and a delete button on each image"></figure>
       <p>Everything made in the web UI, newest first, 15 per page. On each card:</p>
       <ul>
         <li><b>Reuse</b> loads its prompt and settings into the form.</li>
@@ -193,8 +193,10 @@
         <li><b>×4</b> makes four variations: same prompt, four new seeds.</li>
         <li><b>Fix text</b> (for prompts with quoted text) corrects the lettering.</li>
         <li><b>CLI</b> copies the matching <code>sd-gen</code> command.</li>
+        <li><b>✕</b> on the image deletes it from disk, after asking. For a GIF it also deletes its frames.</li>
       </ul>
-      <p>The files are in <code>gen/web-ui/</code> in the sdstudio folder; GIFs and their frames are in a subfolder named after the GIF. To remove something from history, delete its file there.</p>
+      <p><b>Clear history</b>, next to the heading, deletes everything listed in History, with its files. Other files in the folder are left alone. Neither can be undone, and both wait while an image is being generated.</p>
+      <p>The files are in <code>gen/web-ui/</code> in the sdstudio folder; GIFs and their frames are in a subfolder named after the GIF. Deleting a file there by hand also removes it from History.</p>
 
       <h2 id="examples-page">Examples page</h2>
       <figure class="shot"><img src="help/examples.webp" alt="Examples page with category chips and example cards"></figure>

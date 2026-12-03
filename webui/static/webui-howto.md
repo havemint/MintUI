@@ -44,6 +44,8 @@ The UI is meant for the machine it runs on.
 | `GET` | `/api/models` | Models from `models.json`: installed, can edit, steps/CFG, measured times; plus `selected` |
 | `POST` | `/api/model` | `{id}` saves the selected model |
 | `POST` | `/api/cancel` | Cancels the running job |
+| `POST` | `/api/delete` | `{file}` deletes one History item (a GIF with its frames) from disk |
+| `POST` | `/api/clear` | Deletes every file History lists and empties it; other files stay |
 | `GET` | `/api/status` | `{online, sd_host, sd_port, busy, started, selected, gpu}` |
 | `POST` | `/api/gif` | `{frames: [paths], fps, pingpong?, width?, name?, folder?, out?}` → builds a GIF |
 | `POST` | `/api/config` | `{sd_host, sd_port}` changes the target server (loopback only by default) |

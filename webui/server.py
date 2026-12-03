@@ -322,6 +322,57 @@ def generate(req):
     return rec
 
 
+def _history_records():
+    recs = []
+    if HISTORY.exists():
+        for ln in HISTORY.read_text().splitlines():
+            try:
+                r = json.loads(ln)
+                if isinstance(r, dict) and r.get("file"): recs.append(r)
+            except ValueError:
+                pass
+    return recs
+
+
+def _remove_files(rels):
+    """Delete these ROOT-relative files, but only inside gen/web-ui/; then drop empty subfolders."""
+    out, n = OUT_DIR.resolve(), 0
+    for rel in rels:
+        p = (ROOT / rel).resolve()
+        if out not in p.parents or p == HISTORY.resolve(): continue
+        if p.is_file(): p.unlink(); n += 1
+        d = p.parent
+        if d != out and d.is_dir() and not any(d.iterdir()): d.rmdir()
+    return n
+
+
+def _not_busy():
+    if STATE["busy"]: raise Busy("Wait until the current image is done, then delete.")
+
+
+def delete_item(req):
+    """Delete one history item: its file, and for a GIF its frames. Removes its lines from history.jsonl."""
+    _not_busy()
+    rel = str(req.get("file") or "")
+    recs = _history_records()
+    mine = [r for r in recs if r["file"] == rel]
+    if not mine: raise ValueError("Not in History")
+    files = {rel} | {f for r in mine for f in (r.get("frames") or [])}
+    keep = [r for r in recs if r["file"] not in files]
+    n = _remove_files(files)
+    HISTORY.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in keep))
+    return {"deleted": n}
+
+
+def clear_history():
+    """Delete every file History lists (images, GIFs, frames) and empty history.jsonl. Other files stay."""
+    _not_busy()
+    recs = _history_records()
+    n = _remove_files({f for r in recs for f in [r["file"], *(r.get("frames") or [])]})
+    if HISTORY.exists(): HISTORY.write_text("")
+    return {"deleted": n}
+
+
 def history():
     """Newest first, one entry per file (a rebuilt GIF replaces its older entry).
     Animation frames are listed inside their GIF, not on their own."""
@@ -430,6 +481,8 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/gif": return self.send(200, make_gif(req))
             if path == "/api/model": return self.send(200, select_model(str(req.get("id") or "")))
             if path == "/api/cancel": return self.send(200, cancel())
+            if path == "/api/delete": return self.send(200, delete_item(req))
+            if path == "/api/clear": return self.send(200, clear_history())
             if path == "/api/config":
                 host = str(req.get("sd_host") or CFG["sd_host"]).strip()
                 if not SEC["allow_remote_sd"] and not is_loopback(host):
