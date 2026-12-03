@@ -1,7 +1,6 @@
 # Test prompts for sd-gen
 
 Run against your own server: `source cli/sd-gen.sh` (host from `$SD_HOST`, default 127.0.0.1).
-Note: the video block uses the deprecated `--diffusion-fa`; current builds use `--flash-attn off,diffusion=on`.
 
 sd-gen "Remove the background completely and replace it with a solid pure white background. Keep the coffee grinder exactly the same: same shape, colors, lighting and reflections. Clean, sharp edges." t3-nobg.png -i t3.png -S 42
 
@@ -330,20 +329,6 @@ for r in 1024x1024 1280x1280 1536x1536 1792x1792 2048x2048; do
   sd-gen 'a detailed mountain village at sunrise, photograph' "size-$r.png" -r $r -S 42
   systemctl is-active sd-server
 done
-
----
-
-~/sd-cpp/build/bin/sd-cli -M vid_gen \
-  --diffusion-model wan2.2_ti2v_5B_fp16.safetensors \
-  --vae wan2.2_vae.safetensors \
-  --t5xxl umt5-xxl-encoder-Q8_0.gguf \
-  -p "a red fox walking through snowy forest at dawn, cinematic, slow camera pan" \
-  --cfg-scale 6.0 --sampling-method euler --flow-shift 3.0 \
-  -W 480 -H 832 --video-frames 33 \
-  --diffusion-fa --offload-to-cpu \
-  -o fox.avi 2>&1 | tee wan.log
-
-... same command as above, adding: -i ~/some-image.png
 
 ---
 
