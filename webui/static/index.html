@@ -24,12 +24,16 @@
           <button type="button" data-m="image" class="on" role="tab">Image</button>
           <button type="button" data-m="anim" role="tab">Animated GIF</button>
         </div>
-        <div class="modelpick" id="modelBox">
+        <div class="segs level" id="levelSeg" role="radiogroup" aria-label="How many options to show">
+          <button type="button" role="radio" data-l="basic" title="The essentials. A hidden option still shows while it is changed from its default">Basic</button>
+          <button type="button" role="radio" data-l="adv" title="Every option">Advanced</button>
+        </div>
+        <div class="modelpick advonly" id="modelBox">
           <label for="model">Model</label>
           <select id="model" aria-describedby="modelHint"><option>Loading…</option></select>
           <span id="modelVal" hidden></span>
         </div>
-        <div class="hint" id="modelHint"></div>
+        <div class="hint advonly" id="modelHint"></div>
       </div>
 
       <section class="fsec">
@@ -45,8 +49,8 @@
         <div class="ptools">
           <button type="button" class="btn sm" id="tplBtn">Templates</button>
           <button type="button" class="btn sm" id="ideaBtn" title="Random idea from subjects, settings and styles">🎲 Idea</button>
-          <button type="button" class="btn sm" id="helperBtn" aria-expanded="false">Phrases ▾</button>
-          <select id="style" class="mini" aria-label="Style suffix" title="Appends a shared style so a set of images matches"><option value="">Style: none</option></select>
+          <button type="button" class="btn sm advonly" id="helperBtn" aria-expanded="false">Phrases ▾</button>
+          <select id="style" class="mini advonly" aria-label="Style suffix" title="Appends a shared style so a set of images matches"><option value="">Style: none</option></select>
         </div>
         <div class="helper" id="helper" hidden>
           <div class="chips htabs" id="helperTabs"></div>
@@ -72,7 +76,7 @@
         </div>
       </section>
 
-      <details class="fsec adv" id="animBox" hidden>
+      <details class="fsec adv advonly" id="animBox" hidden>
         <summary><span class="f">GIF</span><span class="fval" id="gifVal"></span></summary>
         <div class="advbody">
           <div class="gifrow"><span class="glabel">Speed</span>
@@ -86,7 +90,7 @@
         </div>
       </details>
 
-      <details class="fsec adv" id="adv">
+      <details class="fsec adv advonly" id="adv">
         <summary><span class="f">More options</span><span class="fval" id="advSum">4 steps · CFG 1 · random seed</span></summary>
         <div class="advbody">
           <div class="row">
@@ -174,7 +178,24 @@ function updateSummary() {
   if ($("#style").value) bits.push($("#style").selectedOptions[0].textContent.replace("Style: ", ""));
   if (steps !== (model?.steps ?? 4) || cfg !== (model?.cfg ?? 1)) bits.push(`${steps} steps · CFG ${cfg}`);
   $("#goSum").textContent = bits.join(" · ");
+  syncLevel();
 }
+function syncLevel() {
+  $("#form").classList.toggle("basic", level === "basic");
+  $$("#levelSeg button").forEach(b => { b.classList.toggle("on", b.dataset.l === level); b.setAttribute("aria-checked", b.dataset.l === level); });
+  const inuse = {
+    modelBox: !!model && !model.default, modelHint: !!model && !model.default, style: !!$("#style").value, helperBtn: !$("#helper").hidden,
+    animBox: +$("#fps").value !== 6 || $("#gifWidth").value !== "512" || !!$("#pingpong").value,
+    adv: +$("#steps").value !== (model?.steps ?? 4) || +$("#cfg").value !== (model?.cfg ?? 1) || +$("#seed").value !== -1 || !!$("#filename").value.trim(),
+  };
+  for (const [id, on] of Object.entries(inuse)) $("#" + id).classList.toggle("inuse", on);
+}
+$("#levelSeg").onclick = e => {
+  const b = e.target.closest("[data-l]"); if (!b || b.dataset.l === level) return;
+  level = b.dataset.l; localStorage.setItem("sdstudio.level", level);
+  if (level === "basic") sizesOpen = false;
+  syncChips();
+};
 $("#form").addEventListener("input", e => { if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") updateSummary(); });
 $("#countDown").onclick = () => { $("#count").value = Math.max(1, (+$("#count").value || 1) - 1); };
 $("#countUp").onclick = () => { $("#count").value = Math.min(12, (+$("#count").value || 1) + 1); };
@@ -186,13 +207,15 @@ const MAIN_SIZES = 4;
 $("#sizes").innerHTML = SIZES.map(([s, l], i) => `<button type="button" class="chip${i >= MAIN_SIZES ? " extra" : ""}" data-s="${s}">${l} <small>${s.replace("x", "×")}</small></button>`).join("")
   + `<button type="button" class="chip extra" data-s="custom">Custom…</button><button type="button" class="chip more" data-s="more" aria-expanded="false">More ▾</button>`;
 let customOpen = false, sizesOpen = false;
+// Basic / Advanced: Basic hides the .advonly controls, except one that is changed from its default
+let level = localStorage.getItem("sdstudio.level") === "adv" ? "adv" : "basic";
 const syncChips = () => {
   const cur = `${$("#w").value}x${$("#h").value}`, idx = SIZES.findIndex(([s]) => s === cur), preset = idx >= 0;
   $$("#sizes .chip").forEach(c => c.classList.toggle("on", c.dataset.s === "custom" ? (!preset || customOpen) : c.dataset.s === cur && !customOpen));
   $("#customSize").hidden = preset && !customOpen;
   const forced = customOpen || !preset || idx >= MAIN_SIZES;   // the size in use is never hidden
-  $("#sizes").classList.toggle("all", sizesOpen || forced);
-  const more = $("#sizes .more"); more.hidden = forced;
+  $("#sizes").classList.toggle("all", (sizesOpen && level === "adv") || forced);
+  const more = $("#sizes .more"); more.hidden = forced || level === "basic";
   more.textContent = sizesOpen ? "Less ▴" : "More ▾"; more.setAttribute("aria-expanded", sizesOpen);
   $("#sizeVal").textContent = cur.replace("x", "×");
   updateSummary();
@@ -833,7 +856,7 @@ $("#sizes").addEventListener("click", queueAssist); $("#cfg").addEventListener("
 let chipTab = "Style";
 $("#helperBtn").onclick = () => {
   const open = $("#helper").hidden; $("#helper").hidden = !open;
-  $("#helperBtn").setAttribute("aria-expanded", open); $("#helperBtn").textContent = open ? "Phrases ▴" : "Phrases ▾";
+  $("#helperBtn").setAttribute("aria-expanded", open); $("#helperBtn").textContent = open ? "Phrases ▴" : "Phrases ▾"; syncLevel();
   renderChips();
 };
 function renderChips() {

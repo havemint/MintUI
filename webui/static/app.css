@@ -572,3 +572,12 @@ input.mininum { width: 64px; padding: 4px 6px; font-size: 13px; }
 #sizes:not(.all) .chip.extra { display: none; }
 #sizes .chip.more { border-style: dashed; color: var(--muted); }
 .adv .advbody { padding-top: 10px; }
+
+/* Basic / Advanced: Basic hides advanced controls unless they are changed from their default (.inuse) */
+.toprow .level { flex: none; }
+.toprow .level button { padding: 5px 8px; font-size: 12px; }
+.toprow .seg button { white-space: nowrap; padding: 8px 6px; }
+.toprow .seg { flex-basis: 200px; }
+.genform.basic .advonly:not(.inuse) { display: none !important; }
+.genform.basic .factions [data-f="up"], .genform.basic .factions [data-f="down"], .genform.basic .factions [data-f="dup"] { display: none; }
+.genform.basic .toprow + .fsec { padding-top: 6px; }
