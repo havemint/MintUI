@@ -12,7 +12,7 @@ MODELS_DIR="${SD_STUDIO_MODELS:-$ROOT/models}"
 OUT_DIR="$ROOT/outputs/smoke"
 
 PROFILE=auto BACKEND=auto DRY=0
-SKIP_DEPS=0 SKIP_BUILD=0 SKIP_MODELS=0 SKIP_SMOKE=0
+SKIP_DEPS=0 SKIP_BUILD=0 SKIP_MODELS=0 SKIP_SMOKE=0 SERVICES=0
 NEED_RELOGIN=0
 
 usage() {
@@ -26,6 +26,8 @@ usage: ./install.sh [options]
   --skip-build                    do not build stable-diffusion.cpp
   --skip-models                   do not download models
   --skip-smoke                    do not run the smoke test
+  --services                      also install and start the sd-server and sd-webui system services
+                                  (start at boot, 127.0.0.1 only; see scripts/install-services.sh)
   -h, --help                      this help
 
 Environment: SD_STUDIO_ENGINE (sd.cpp checkout), SD_STUDIO_MODELS (model folder).
@@ -42,6 +44,7 @@ while [ $# -gt 0 ]; do
     --skip-build) SKIP_BUILD=1; shift ;;
     --skip-models) SKIP_MODELS=1; shift ;;
     --skip-smoke) SKIP_SMOKE=1; shift ;;
+    --services) SERVICES=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown option: $1 (see --help)" >&2; exit 2 ;;
   esac
@@ -114,6 +117,7 @@ info "Models: ${MODEL_IDS[*]}"
 # ---------------------------------------------------------------- deps
 step "System packages"
 mapfile -t PKGS < <(json 'd["engine"]["apt_build_deps"]')
+mapfile -t -O "${#PKGS[@]}" PKGS < <(json 'd["engine"].get("apt_runtime_deps", [])')   # ffmpeg: web UI GIFs
 [ "$BACKEND" = vulkan ] && mapfile -t -O "${#PKGS[@]}" PKGS < <(json 'd["engine"]["apt_vulkan_deps"]')
 if [ "$SKIP_DEPS" = 1 ]; then
   info "skipped (--skip-deps). Needed: ${PKGS[*]}"
@@ -198,23 +202,24 @@ fi
 
 # ---------------------------------------------------------------- models
 step "Models ($PROFILE)"
-# one line per file: model_id<TAB>repo<TAB>revision<TAB>path<TAB>sha256<TAB>size
-mapfile -t FILES < <(json "[f'{m}\t{f[\"repo\"]}\t{f[\"revision\"]}\t{f[\"path\"]}\t{f[\"sha256\"]}\t{f[\"size\"]}' for m in d['profiles']['$PROFILE']['models'] for f in d['models'][m]['files']]")
+# one line per file: category_dir<TAB>repo<TAB>revision<TAB>path<TAB>sha256<TAB>size
+# (stable-diffusion.cpp's model-dir layout, so sd-server can switch models per request)
+mapfile -t FILES < <(json "[f'{d[\"layout\"][\"role_to_dir\"][f[\"role\"]]}\t{f[\"repo\"]}\t{f[\"revision\"]}\t{f[\"path\"]}\t{f[\"sha256\"]}\t{f[\"size\"]}' for m in d['profiles']['$PROFILE']['models'] for f in d['models'][m]['files']]")
 if [ "$SKIP_MODELS" = 1 ]; then
   info "skipped (--skip-models)"
 else
   NEED=0
   for line in "${FILES[@]}"; do
-    IFS=$'\t' read -r mid repo rev path sha size <<<"$line"
-    [ -f "$MODELS_DIR/$mid/$(basename "$path")" ] || NEED=$((NEED + size))
+    IFS=$'\t' read -r cdir repo rev path sha size <<<"$line"
+    [ -f "$MODELS_DIR/$cdir/$(basename "$path")" ] || NEED=$((NEED + size))
   done
   mkdir -p "$MODELS_DIR"
   FREE=$(df -B1 --output=avail "$MODELS_DIR" | tail -1)
   info "to download: $((NEED / 1073741824)) GiB, free: $((FREE / 1073741824)) GiB"
   [ "$NEED" -lt "$FREE" ] || die "not enough disk space in $MODELS_DIR"
   for line in "${FILES[@]}"; do
-    IFS=$'\t' read -r mid repo rev path sha size <<<"$line"
-    run python3 -I "$ROOT/scripts/hf_fetch.py" "$repo" "$path" "$MODELS_DIR/$mid" --revision "$rev" --expect-sha256 "$sha"
+    IFS=$'\t' read -r cdir repo rev path sha size <<<"$line"
+    run python3 -I "$ROOT/scripts/hf_fetch.py" "$repo" "$path" "$MODELS_DIR/$cdir" --revision "$rev" --expect-sha256 "$sha"
   done
 fi
 
@@ -223,10 +228,10 @@ step "Smoke test (klein 4B, 512x512, 4 steps)"
 if [ "$SKIP_SMOKE" = 1 ] || [ "$DRY" = 1 ]; then
   info "skipped"
 else
-  K="$MODELS_DIR/flux2-klein-4b"
+  K="$MODELS_DIR"
   mkdir -p "$OUT_DIR"
-  SMOKE=("$SD_CLI" --diffusion-model "$K/flux-2-klein-4b-Q8_0.gguf" --llm "$K/Qwen3-4B-Q8_0.gguf"
-         --vae "$K/flux2-vae.safetensors" -p "a red apple on a wooden table, photo"
+  SMOKE=("$SD_CLI" --diffusion-model "$K/diffusion_models/flux-2-klein-4b-Q8_0.gguf" --llm "$K/text_encoders/Qwen3-4B-Q8_0.gguf"
+         --vae "$K/vae/flux2-vae.safetensors" -p "a red apple on a wooden table, photo"
          --steps 4 --cfg-scale 1 -s 42 -W 512 -H 512 -o "$OUT_DIR/install-smoke.png")
   # new group membership only applies to new logins; sudo -u starts a fresh one
   if [ "$NEED_RELOGIN" = 1 ]; then SMOKE=(sudo -u "$USER" "${SMOKE[@]}"); fi
@@ -242,10 +247,18 @@ else
   info "OK in $((SECONDS - t0)) s -> $OUT_DIR/install-smoke.png"
 fi
 
+# ---------------------------------------------------------------- services
+if [ "$SERVICES" = 1 ]; then
+  step "Services"
+  SVC=("$ROOT/scripts/install-services.sh"); [ "$DRY" = 1 ] && SVC+=(--dry-run)
+  "${SVC[@]}" || die "service setup failed"
+fi
+
 # ---------------------------------------------------------------- done
 step "Done"
 info "sd-cli:    $SD_CLI"
 info "sd-server: $ENGINE_DIR/build/bin/sd-server"
 info "models:    $MODELS_DIR (${MODEL_IDS[*]})"
 [ "$NEED_RELOGIN" = 1 ] && warn "log out and back in so your user can use the GPU without sudo"
-info "next: see README.md (start the server on 127.0.0.1, then: source cli/sd-gen.sh; sd-gen \"a prompt\" out.png)"
+if [ "$SERVICES" = 1 ]; then info "next: open http://127.0.0.1:7860, or: source cli/sd-gen.sh; sd-gen \"a prompt\" out.png"
+else info "next: ./install.sh --services (or see README.md to start the server by hand)"; fi

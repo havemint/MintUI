@@ -22,6 +22,9 @@
       "vulkan-tools",
       "glslc",
       "spirv-headers"
+    ],
+    "apt_runtime_deps": [
+      "ffmpeg"
     ]
   },
   "profiles": {
@@ -58,6 +61,10 @@
       "license": "apache-2.0",
       "default": true,
       "family": "flux2_klein",
+      "sdcpp_recipe": "flux2-klein-4b",
+      "capabilities": {
+        "edit": true
+      },
       "files": [
         {
           "role": "diffusion_model",
@@ -141,6 +148,10 @@
       "license": "apache-2.0",
       "default": false,
       "family": "qwen_image",
+      "sdcpp_recipe": "qwen-image",
+      "capabilities": {
+        "edit": false
+      },
       "files": [
         {
           "role": "diffusion_model",
@@ -187,7 +198,7 @@
         ],
         "negative_prompt_works": true,
         "default_negative": "gibberish text, extra buttons, extra menu items, small unreadable text, random icons, lorem ipsum, watermark, clutter",
-        "notes": "CFG > 1 runs two passes per step. Needs the klein server stopped on 64 GB machines (loading both together is untested)."
+        "notes": "CFG > 1 runs two passes per step. Shares the one sd-server with the other models: switching to it loads ~20 GB and, on a 32 GiB VRAM machine, about 14 GiB of it spills to system RAM (GTT)."
       },
       "measured": {
         "hardware": "GMKtec EVO-X2, Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM, Vulkan RADV Mesa 26.0.8, sd.cpp 95bb623",
@@ -201,6 +212,12 @@
             "sampling_s": 149.5,
             "vae_decode_s": 2.1,
             "wall_s": 156
+          },
+          {
+            "mode": "sd-server txt2img, first run incl. model switch and load",
+            "size": "768x768",
+            "steps": 20,
+            "wall_s": 131
           }
         ],
         "max_tested_size": "1024x640",
@@ -212,6 +229,10 @@
       "license": "apache-2.0",
       "default": false,
       "family": "z_image",
+      "sdcpp_recipe": "z-image-turbo",
+      "capabilities": {
+        "edit": false
+      },
       "files": [
         {
           "role": "diffusion_model",
@@ -280,12 +301,31 @@
             "steps": 8,
             "sampling_s": 18.0,
             "wall_s": 20.6
+          },
+          {
+            "mode": "sd-server txt2img, model already loaded",
+            "size": "768x768",
+            "steps": 8,
+            "wall_s": 16.6
           }
         ],
         "max_tested_size": "1024x1024",
         "text_ladder": "4/5 exact, seed 5: OPEN, FRESH BREAD, TRAIL RUN 2026, ДОБРЕ ДОШЛИ correct; long sentence 'cabion' plus a stray mark",
         "text_test": "Landing-page prompt (1024x640, seed 42): all requested text correct, exactly one orange button, no invented text; added a menu icon and small header icons. 20.6 s vs 156 s for Qwen Image Q8. One seed only."
       }
+    }
+  },
+  "layout": {
+    "note": "Files are stored in stable-diffusion.cpp's model-dir layout so sd-server can switch models at runtime.",
+    "role_to_dir": {
+      "diffusion_model": "diffusion_models",
+      "text_encoder": "text_encoders",
+      "vae": "vae"
+    },
+    "role_to_slot": {
+      "diffusion_model": "diffusion_model",
+      "text_encoder": "llm",
+      "vae": "vae"
     }
   }
 }
