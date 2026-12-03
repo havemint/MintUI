@@ -324,14 +324,14 @@
   },
   {
    "group": "Animated GIF",
-   "name": "Blink (same seed)",
+   "name": "Blink",
    "anim": true,
    "fps": 2,
    "prompt": "[a cat sitting on a windowsill], eyes open, photo",
    "frames": [
     {
-     "prompt": "[a cat sitting on a windowsill], eyes closed, photo",
-     "mode": "new"
+     "prompt": "Close its eyes as if blinking. Change nothing else: same subject, same pose, same background and light.",
+     "mode": "first"
     }
    ]
   },
