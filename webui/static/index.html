@@ -866,14 +866,21 @@ function renderChips() {
   $("#helperTabs").innerHTML = tabs.map(t => `<button type="button" class="chip ${t === chipTab ? "on" : ""}" data-t="${t}">${t}</button>`).join("");
   $("#helperChips").innerHTML = (Assist.kit.chips[chipTab] || []).map(p =>
     `<button type="button" class="chip pchip ${Assist.hasPhrase(ta.value, p) ? "on" : ""}" data-p="${esc(p)}">${esc(p)}</button>`).join("");
-  $("#helperTarget").textContent = `Adds to: ${taContext(ta).label || "Prompt"} · click again to remove`;
+  helperTarget(ta);
 }
+function helperTarget(ta = focusedTa && document.body.contains(focusedTa) ? focusedTa : $("#prompt")) {
+  if ($("#helper").hidden) return;
+  const slot = Assist.slotAt(ta);
+  $("#helperTarget").textContent = slot ? `Replaces ${slot[0]} in ${taContext(ta).label || "Prompt"} · Tab jumps to the next placeholder`
+    : `Adds to: ${taContext(ta).label || "Prompt"} · click again to remove`;
+}
+for (const ev of ["click", "keyup", "select"]) $("#form").addEventListener(ev, e => { if (e.target.tagName === "TEXTAREA") helperTarget(e.target); });
 $("#helperTabs").onclick = e => { const b = e.target.closest("[data-t]"); if (b) { chipTab = b.dataset.t; renderChips(); } };
 $("#helperChips").addEventListener("mousedown", e => e.preventDefault());   // keep the textarea focused
 $("#helperChips").onclick = e => {
   const b = e.target.closest("[data-p]"); if (!b) return;
   const ta = focusedTa && document.body.contains(focusedTa) ? focusedTa : $("#prompt");
-  Assist.togglePhrase(ta, b.dataset.p); refreshAssist();
+  Assist.togglePhrase(ta, b.dataset.p); refreshAssist(); helperTarget(ta);
 };
 
 // idea dice
