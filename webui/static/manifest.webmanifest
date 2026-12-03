@@ -1,6 +1,6 @@
 {
-  "name": "sd-gen · local image studio",
-  "short_name": "sd-gen",
+  "name": "sdstudio · local image generation",
+  "short_name": "sdstudio",
   "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#f6f3ec",

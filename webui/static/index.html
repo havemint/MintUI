@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Generate · sd-gen</title>
+<title>Generate · sdstudio</title>
 <link rel="stylesheet" href="app.css">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="brand/icon-180.png">
@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#17211f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="sd-gen">
+<meta name="apple-mobile-web-app-title" content="sdstudio">
 </head>
 <body>
 <main>
@@ -247,7 +247,7 @@ function applyModel(m, { defaults = true } = {}) {
   const t = sz => fmtS(rawEstimate(sz, m.steps, m));
   $("#modelSub").textContent = `${shortName(m.id)} on stable-diffusion.cpp. About ${t("768x768")} at 768×768 and ${t("1024x1024")} at 1024×1024 here, `
     + `plus loading time on the first image after a switch. ${m.edit ? "Add an input image to edit it instead." : "Text to image only."}`;
-  $("#modelHint").textContent = (m.edit ? "Makes and edits images. " : `Text to image only; editing uses ${shortName(editModel()?.id)}. `) + (m.license ? `Licence: ${m.license}.` : "");
+  $("#modelHint").textContent = (m.edit ? "Makes and edits images. " : `Text to image only; editing uses ${shortName(editModel()?.id)}. `) + (m.license ? `Licence: ${({"apache-2.0": "Apache 2.0", "flux-non-commercial-license": "FLUX Non-Commercial (model only; images free to use)"})[m.license] || m.license}.` : "");
   $("#modelVal").textContent = `${m.steps} steps · CFG ${m.cfg}`;
   $("#recipeHint").textContent = `${shortName(m.id)}: ${m.steps} steps, CFG ${m.cfg}. ${m.notes || ""}`;
   if (!m.edit && input) setInput(null);

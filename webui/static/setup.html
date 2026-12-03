@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Setup & how-to · sd-gen</title>
+<title>Setup · sdstudio</title>
 <link rel="stylesheet" href="app.css">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="brand/icon-180.png">
@@ -10,16 +10,16 @@
 <meta name="theme-color" content="#17211f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="sd-gen">
+<meta name="apple-mobile-web-app-title" content="sdstudio">
 </head>
 <body>
 <main>
   <div class="docs">
     <nav class="toc" id="toc" aria-label="Contents">
       <div class="tabs" id="tabs">
-        <button class="chip" data-doc="webui">Web UI</button>
-        <button class="chip" data-doc="setup">Server setup</button>
-        <button class="chip" data-doc="prompts">Prompts file</button>
+        <button class="chip" data-doc="setup">Setup</button>
+        <button class="chip" data-doc="reference" title="Web UI reference: flags, security, HTTP API">Reference</button>
+        <button class="chip" data-doc="prompts" title="Prompt library: every example as a command">Prompts</button>
       </div>
       <details id="tocBox" open><summary>Contents</summary><div id="tocLinks"></div></details>
     </nav>
@@ -33,10 +33,11 @@
 header("setup.html");
 
 const SOURCES = {
-  webui: () => fetch("webui-howto.md").then(r => r.text()),
-  setup: () => fetch("/api/doc?name=setup").then(r => r.text()),
+  setup: () => fetch("setup.md").then(r => r.text()),
+  reference: () => fetch("webui-howto.md").then(r => r.text()),
   prompts: () => fetch("/api/doc?name=prompts").then(r => r.text())
-    .then(t => "# Prompts file\n\nThe raw `docs/SD-GEN-PROMPTS.md`, which the [Examples](examples.html) page is built from.\n\n```bash\n" + t + "\n```"),
+    .then(t => "# Prompt library\n\n`docs/SD-GEN-PROMPTS.md`: every [example](examples.html) as a command you can run. "
+      + "Run `source cli/sd-gen.sh` first, then paste any block into a terminal.\n\n```bash\n" + t + "\n```"),
 };
 
 let current;
@@ -63,9 +64,10 @@ const mobile = matchMedia("(max-width: 720px)");
 if (mobile.matches) $("#tocBox").open = false;
 $("#tocLinks").addEventListener("click", () => { if (mobile.matches) $("#tocBox").open = false; });
 
-// Links like setup.html#9-troubleshooting open the server doc at that heading.
+// setup.html?doc=reference#security opens a tab at a heading; old ?doc=webui links go to the reference.
 const params = new URLSearchParams(location.search), hash = location.hash.slice(1);
-show(params.get("doc") || (hash ? "setup" : "webui"), hash);
+const want = { webui: "reference" }[params.get("doc")] || params.get("doc");
+show(SOURCES[want] ? want : "setup", hash);
 </script>
 </body>
 </html>

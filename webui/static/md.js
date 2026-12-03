@@ -40,7 +40,8 @@ function renderMarkdown(src) {
       while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
       const cells = r => r.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, "|"));
       const head = cells(rows[0]), body = rows.slice(2).map(cells);
-      out.push(`<div class="tablewrap"><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${
+      const thead = head.some(Boolean) ? `<thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead>` : "";
+      out.push(`<div class="tablewrap"><table class="${thead ? "" : "kv"}">${thead}<tbody>${
         body.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
     } else if (/^\s*([-*]|\d+\.)\s/.test(l)) {
       const ordered = /^\s*\d+\./.test(l), items = [];
