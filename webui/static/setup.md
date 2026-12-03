@@ -108,11 +108,13 @@ source cli/sd-gen.sh                                    # add to ~/.bashrc to ke
 sd-gen "a calm mountain lake at golden hour" lake.png -r 1024x1024
 sd-gen "same scene in winter, keep the composition" winter.png -i lake.png
 sd-gen 'a sign that reads exactly "OPEN"' sign.png -m z-image-turbo
-sd-gen --help
+sd-anim "a cat on a windowsill, eyes open, photo" "Close its eyes. Change nothing else." -o blink.gif --fps 2
+sd-gen --help; sd-anim --help
 ```
 
 `sd-gen` and the web UI send the same request, so the same prompt, model, size and seed give the
-same image. Every image in the UI has a **Copy CLI** button with its command.
+same image. `sd-anim` works like **Animated GIF** in the web UI: each extra frame edits frame 1
+(`--from first`, the default), the frame before (`--from prev`), or is drawn again (`--from new`). Every image in the UI has a **Copy CLI** button with its command.
 
 ## Where things are
 

@@ -10,6 +10,8 @@ can edit images (`-i`). `-m z-image-turbo` (8 steps) is another fast model, good
 lettering; `-m qwen-image` (20 steps, CFG 3) follows long layout instructions but takes minutes per image.
 All images are AI-generated.
 Fixed seeds (`-S`) make every result reproducible; use `-S -1` for a new image each run.
+The Animations blocks show the frame-by-frame commands; `sd-anim` does the same in one command
+(`sd-anim --help`).
 
 Format for contributors: `---` separates blocks, `## Name` starts a category, and a `# comment`
 directly above a command becomes that example's title. Rebuild the page with
