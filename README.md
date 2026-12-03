@@ -14,7 +14,7 @@ Your own private image generation server, set up with one script. It wraps
 - One server for all installed models: each request names its model and the server loads it on demand, so switching needs no restart.
 - A web UI, sdstudio (`webui/`), for generating, editing and making GIFs, with a model picker, prompt helpers, history
   and about 150 worked examples (rendered with the installed models; `scripts/render_examples.py` re-renders them).
-- `cli/sd-gen.sh`: shell commands for the terminal. `sd-gen` makes and edits images, `sd-anim` makes animated GIFs; both give the same images as the web UI.
+- `cli/sd-gen.sh`: shell commands for the terminal. `sd-gen` makes and edits images, `sd-anim` makes animated GIFs; both give the same images as the web UI. `sd-bench` times a fixed set of images and writes a shareable JSON.
 - Optional systemd services that start both at boot, on 127.0.0.1 only.
 
 No model weights are included in this repository. They are downloaded to your machine by the installer.
@@ -58,7 +58,8 @@ sd-gen "a serene mountain lake at sunrise" lake.png -r 1024x1024
 sd-gen "make it night time, keep the composition" night.png -i lake.png -r 1024x1024
 sd-gen 'a shop sign that reads exactly "OPEN"' sign.png -m z-image-turbo -r 1024x1024
 sd-anim "a cat on a windowsill, eyes open, photo" "Close its eyes. Change nothing else." -o blink.gif --fps 2
-sd-gen --help; sd-anim --help
+sd-bench                     # benchmark: prints a table, saves gen/bench/bench-<date>.json (no personal data)
+sd-gen --help; sd-anim --help; sd-bench --help
 ```
 
 `-m` picks a model from `models.json` (default `flux2-klein-9b`) and sets its steps and CFG. Only klein can edit (`-i`).
@@ -96,13 +97,21 @@ does not redistribute it.
 
 One machine: GMKtec EVO-X2, Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM, Ubuntu 26.04, Vulkan (RADV, Mesa 26.0.8), sd.cpp 95bb623.
 
+`sd-bench --suite full` (2026-12-04, median of 2 runs, through the server, all three models already loaded):
+
 | Model | Settings | Size | Time |
 |---|---|---|---|
-| klein 9B Q4_K_M | 4 steps, CFG 1 | 768x768 | ~12 s through the server |
-| klein 9B Q4_K_M | 4 steps, CFG 1 | 1024x1024 | ~21 s |
-| klein 9B Q4_K_M | edit mode | 1024x1024 | ~46 s |
-| Qwen Image Q8 | 20 steps, CFG 3 | 1024x640 | ~156 s (6.7 s/it) |
-| Z-Image Turbo Q8 | 8 steps, CFG 1 | 1024x1024 | ~32 s |
+| klein 9B Q4_K_M | 4 steps, CFG 1 | 768x768 | 11.9 s |
+| klein 9B Q4_K_M | 4 steps, CFG 1 | 1024x1024 | 21.4 s |
+| klein 9B Q4_K_M | edit, 768x768 input | 768x768 | 23.7 s |
+| klein 9B Q4_K_M | edit, 1024x1024 input | 1024x1024 | 45.1 s |
+| Z-Image Turbo Q8 | 8 steps, CFG 1 | 1024x1024 | 29.8 s |
+| Qwen Image Q8 | 20 steps, CFG 3 | 1024x640 | 138.6 s |
+
+Every case gave a pixel-identical image on each run. Measured by hand earlier:
+
+| Model | Settings | Size | Time |
+|---|---|---|---|
 | Z-Image Turbo Q8 | 8 steps, CFG 1 | 1024x640 | ~21 s |
 | switch to Z-Image | first Z-Image image, 768x768 | | ~18 s (then ~17 s) |
 | switch to Qwen Image | first Qwen image, 768x768 | | ~131 s, about 14 GiB spills to system RAM |
