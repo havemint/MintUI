@@ -101,6 +101,19 @@ Neither service has a login, so keep them on 127.0.0.1. To use the UI from anoth
 SSH tunnel instead of opening a port: `ssh -L 7860:127.0.0.1:7860 <this-machine>`, then open
 http://127.0.0.1:7860 there.
 
+To keep your own images and history on the other computer, run the web UI there and use only the
+engine on this machine. Clone the repository on the other computer (no models or engine needed), then:
+
+```bash
+ssh -N -L 8080:127.0.0.1:8080 <this-machine>          # the engine, through SSH
+python3 webui/server.py                                # this web UI, on the other computer
+source cli/sd-gen.sh                                   # sd-gen and sd-anim use the same tunnel
+```
+
+The web UI asks the engine which models it has, so the model list matches this machine. Open
+http://127.0.0.1:7860 on the other computer. If port 8080 is taken there, forward another port, for
+example `-L 18080:127.0.0.1:8080`, and use `--sd-port 18080` and `export SD_PORT=18080`.
+
 ## From the terminal
 
 ```bash
