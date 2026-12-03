@@ -462,6 +462,7 @@ dialog.tpl h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05e
 
 /* ---------- animated GIF: frame timeline ---------- */
 .anim-only { display: none !important; }
+.genform:not(.anim) #frames { display: none; }   /* frames 2+ only in GIF mode; their text is kept */
 .genform.anim .anim-only { display: flex !important; }
 .genform.anim #promptLabel { display: none; }
 .genform.anim .timeline { position: relative; padding-left: 2px; }
