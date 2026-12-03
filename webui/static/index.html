@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generate · sd-gen</title>
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17211f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="sd-gen">
+</head>
+<body>
+<main>
+  <h1>Generate</h1>
+  <p class="sub" id="modelSub">stable-diffusion.cpp on this machine.</p>
+
+  <div class="gen">
+    <form class="panel genform" id="form" autocomplete="off">
+      <section class="fsec" id="modelBox">
+        <div class="fhead"><label class="f" for="model">Model</label><span class="fval" id="modelVal"></span></div>
+        <select id="model" aria-describedby="modelHint"><option>Loading…</option></select>
+        <div class="hint" id="modelHint"></div>
+      </section>
+
+      <div class="seg" id="modeSeg" role="tablist" aria-label="What to make">
+        <button type="button" data-m="image" class="on" role="tab">Image</button>
+        <button type="button" data-m="anim" role="tab">Animated GIF</button>
+      </div>
+
+      <section class="fsec">
+        <label class="f" for="prompt" id="promptLabel">Prompt</label>
+        <div class="timeline" id="timeline">
+        <div class="frame f1" id="frame1">
+          <div class="fhead anim-only"><span class="fnum">1</span><b>Base image</b><span class="fsrc" id="f1src">from text</span></div>
+          <div class="acwrap"><textarea id="prompt" rows="3" placeholder="Describe the image… or pick a template" required></textarea></div>
+        </div>
+        <div id="frames"></div>
+        <button type="button" class="btn sm addframe anim-only" id="addFrame">+ Add frame</button>
+        </div>
+        <div class="ptools">
+          <button type="button" class="btn sm" id="tplBtn">Templates</button>
+          <button type="button" class="btn sm" id="ideaBtn" title="Random idea from subjects, settings and styles">🎲 Idea</button>
+          <button type="button" class="btn sm" id="helperBtn" aria-expanded="false">Phrases ▾</button>
+          <select id="style" class="mini" aria-label="Style suffix" title="Appends a shared style so a set of images matches"><option value="">Style: none</option></select>
+        </div>
+        <div class="helper" id="helper" hidden>
+          <div class="chips htabs" id="helperTabs"></div>
+          <div class="chips hchips" id="helperChips"></div>
+          <div class="hint" id="helperTarget"></div>
+        </div>
+        <div class="textcard" id="textCard" hidden aria-live="polite"></div>
+        <div class="hints" id="hints" aria-live="polite"></div>
+        <div class="similar" id="similar"></div>
+
+      </section>
+
+      <section class="fsec" id="animBox" hidden>
+        <div class="fhead"><span class="f">GIF</span><span class="fval" id="gifVal"></span></div>
+        <div class="gifrow"><span class="glabel">Speed</span>
+          <div class="chips" id="fpsChips"></div>
+          <input type="number" id="fps" value="6" min="0.5" max="30" step="0.5" aria-label="Frames per second" class="mininum"></div>
+        <div class="gifrow"><span class="glabel">Width</span><div class="segs" id="widthSeg"></div>
+          <select id="gifWidth" hidden><option value="">Full</option><option value="768">768</option><option value="512" selected>512</option><option value="384">384</option><option value="256">256</option></select></div>
+        <div class="gifrow"><span class="glabel">Loop</span><div class="segs" id="loopSeg"></div>
+          <select id="pingpong" hidden><option value="">Forward</option><option value="1">Ping-pong</option></select></div>
+        <div class="hint" id="gifHint"></div>
+      </section>
+
+      <section class="fsec">
+        <div class="fhead"><span class="f">Size</span><span class="fval" id="sizeVal">768×768</span></div>
+        <div class="chips" id="sizes"></div>
+        <div class="row custom" id="customSize" hidden>
+          <label>W <input type="number" id="w" min="256" max="2048" step="16" value="768" aria-label="Width"></label>
+          <label>H <input type="number" id="h" min="256" max="2048" step="16" value="768" aria-label="Height"></label>
+        </div>
+      </section>
+
+      <section class="fsec">
+        <div class="fhead"><span class="f" id="inputLabel">Input image</span><span class="fval">optional · edits it</span></div>
+        <div class="drop" id="drop" tabindex="0">
+          <div id="dropInner">Drop, paste or <u>choose</u> an image, or use <b>Edit</b> on a result</div>
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+      </section>
+
+      <details class="fsec adv" id="adv">
+        <summary><span class="f">Advanced</span><span class="fval" id="advSum">4 steps · CFG 1 · random seed</span></summary>
+        <div class="row">
+          <div><label class="f" for="steps">Steps</label><input type="number" id="steps" value="4" min="1" max="60"></div>
+          <div><label class="f" for="cfg">CFG</label><input type="number" id="cfg" value="1" min="0" max="20" step="0.5"></div>
+        </div>
+        <div class="hint" id="recipeHint"></div>
+        <label class="f" for="seed">Seed</label>
+        <div class="inline">
+          <input type="number" id="seed" value="-1">
+          <button type="button" class="btn" id="seedRand" title="Pick a fixed random seed">🎲</button>
+          <button type="button" class="btn" id="seedNone" title="New random seed every time">-1</button>
+        </div>
+        <div class="hint" id="seedHint">-1 = random each run. With a fixed seed and Count &gt; 1, the seed goes up by 1 per image.</div>
+        <label class="f" for="filename" id="filenameLabel">Filename</label>
+        <input type="text" id="filename" placeholder="auto: img-20261203-101500.png">
+        <div class="hint" id="filenameHint">Saved to <code>gen/web-ui/</code></div>
+      </details>
+
+      <div class="gobar">
+        <div class="gosum" id="goSum"></div>
+        <div class="stepper" id="countBox" title="How many images">
+          <button type="button" id="countDown" aria-label="Fewer">−</button>
+          <input type="number" id="count" value="1" min="1" max="12" aria-label="Count">
+          <button type="button" id="countUp" aria-label="More">+</button>
+        </div>
+        <button class="btn primary" id="go" type="submit">Generate</button>
+      </div>
+    </form>
+
+    <section class="panel viewer" id="viewer" aria-label="Result">
+      <div class="stage" id="stage"></div>
+      <div class="vfoot">
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="strip" id="strip" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>History <span class="count" id="histCount"></span></h2>
+  <div class="grid" id="history"></div>
+  <nav class="pager" id="histPager" aria-label="History pages"></nav>
+</main>
+
+<dialog id="tplDlg" class="tpl">
+  <div class="tplhead"><h1 style="font-size:18px;margin:0">Templates</h1>
+    <input type="text" id="tplQ" placeholder="Search templates…" aria-label="Search templates">
+    <button class="btn sm" id="tplClose" aria-label="Close">✕</button></div>
+  <p class="hint" style="margin:4px 0 10px">Pick one, then fill the <b>[placeholders]</b>. Tab jumps to the next one.</p>
+  <div id="tplList"></div>
+</dialog>
+<script src="common.js"></script>
+<script src="assist.js"></script>
+<script>
+header("index.html");
+
+const STYLES = {
+  "Risograph series": "risograph-style flat illustration, grainy print texture, limited palette of deep teal, burnt orange, cream and charcoal, bold simple shapes, soft paper texture, centered composition, no text",
+  "Studio product render": "studio product render, soft key light, seamless light grey background, 85mm lens, ultra detailed, no text",
+  "Flat web illustration": "flat modern illustration style, soft gradients, rounded shapes, palette of deep indigo, violet, warm coral and cream, subtle grain, clean and minimal, no text, no letters, no numbers",
+  "Line icon": "single black icon glyph centered on a plain white background, flat monochrome, uniform thick rounded stroke, geometric and minimal, simple silhouette, generous padding, no shading, no gradients, no text",
+};
+for (const [k, v] of Object.entries(STYLES)) $("#style").insertAdjacentHTML("beforeend", `<option value="${esc(v)}">Style: ${esc(k)}</option>`);
+$("#style").onchange = () => { $("#style").classList.toggle("set", !!$("#style").value); updateSummary(); };
+
+// live one-line summaries (Advanced + generate bar)
+let pageReady = false;   // mode/input/frames are declared further down; wait until the page is set up
+function updateSummary() {
+  if (!pageReady) return;
+  const seed = +$("#seed").value, steps = +$("#steps").value, cfg = +$("#cfg").value;
+  $("#advSum").textContent = `${steps} steps · CFG ${cfg} · ${seed === -1 ? "random seed" : "seed " + seed}`;
+  const anim = mode === "anim";
+  const bits = [`${$("#w").value}×${$("#h").value}`];
+  if (anim) {
+    syncGif();
+    $("#f1src").textContent = input ? "edits the input image" : "from text";
+    const size = `${$("#w").value}x${$("#h").value}`, n = frames.length + 1;
+    let secs = estimate({ size, steps, input_path: input ? "x" : "" });
+    for (const f of frames) secs += estimate({ size, steps, input_path: f.mode === "new" ? "" : "x" });
+    bits.push(`${n} frames · ${$("#fps").value} fps · ≈ ${secs < 90 ? Math.round(secs) + " s" : Math.round(secs / 60) + " min"}`);
+  }
+  else if (input) bits.push("edit");
+  if (model) bits.unshift(shortName(model.id));
+  if ($("#style").value) bits.push($("#style").selectedOptions[0].textContent.replace("Style: ", ""));
+  if (steps !== (model?.steps ?? 4) || cfg !== (model?.cfg ?? 1)) bits.push(`${steps} steps · CFG ${cfg}`);
+  $("#goSum").textContent = bits.join(" · ");
+}
+$("#form").addEventListener("input", e => { if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") updateSummary(); });
+$("#countDown").onclick = () => { $("#count").value = Math.max(1, (+$("#count").value || 1) - 1); };
+$("#countUp").onclick = () => { $("#count").value = Math.min(12, (+$("#count").value || 1) + 1); };
+
+const SIZES = [["768x768", "Square S"], ["1024x1024", "Square"], ["1344x768", "Wide 16:9"], ["1536x864", "Hero"],
+  ["1536x512", "Banner 3:1"], ["1216x640", "OG image"], ["768x1088", "Poster"], ["864x1088", "Social 4:5"], ["512x512", "Icon"]];
+$("#sizes").innerHTML = SIZES.map(([s, l]) => `<button type="button" class="chip" data-s="${s}">${l} <small>${s.replace("x", "×")}</small></button>`).join("")
+  + `<button type="button" class="chip" data-s="custom">Custom…</button>`;
+let customOpen = false;
+const syncChips = () => {
+  const cur = `${$("#w").value}x${$("#h").value}`, preset = SIZES.some(([s]) => s === cur);
+  $$("#sizes .chip").forEach(c => c.classList.toggle("on", c.dataset.s === "custom" ? (!preset || customOpen) : c.dataset.s === cur && !customOpen));
+  $("#customSize").hidden = preset && !customOpen;
+  $("#sizeVal").textContent = cur.replace("x", "×");
+  updateSummary();
+};
+$("#sizes").onclick = e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  if (c.dataset.s === "custom") { customOpen = !customOpen; syncChips(); if (!$("#customSize").hidden) $("#w").focus(); return; }
+  customOpen = false; const [w, h] = c.dataset.s.split("x"); $("#w").value = w; $("#h").value = h; syncChips();
+};
+$("#w").oninput = $("#h").oninput = syncChips;
+const setSize = s => { const [w, h] = s.split("x"); $("#w").value = w; $("#h").value = h; syncChips(); };
+syncChips();
+
+$("#seedRand").onclick = () => { $("#seed").value = Math.floor(Math.random() * 2 ** 31); updateSummary(); };
+$("#seedNone").onclick = () => { $("#seed").value = -1; updateSummary(); };
+
+// ---- input image ----
+let input = null; // {b64,name,preview} or {path,preview}
+function setInput(v) {
+  input = v;
+  $("#dropInner").innerHTML = v
+    ? `<img src="${esc(v.preview)}" alt=""><span>${esc(v.name || v.path)}</span> · <a href="#" id="clearInput">remove</a>`
+    : dropText();
+  $("#drop").classList.toggle("has", !!v);
+  $("#go").textContent = goLabel(); updateSummary();
+  const c = $("#clearInput"); if (c) c.onclick = e => { e.preventDefault(); e.stopPropagation(); setInput(null); };
+}
+async function readFile(f) {
+  if (!f || !f.type.startsWith("image/")) return;
+  if (!(await ensureEdit())) return;
+  const r = new FileReader();
+  r.onload = () => setInput({ b64: r.result, name: f.name, preview: r.result });
+  r.readAsDataURL(f);
+}
+const drop = $("#drop");
+drop.onclick = e => { if (e.target.tagName !== "A") $("#file").click(); };
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#file").click(); } };
+$("#file").onchange = e => readFile(e.target.files[0]);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); readFile(e.dataTransfer.files[0]); };
+document.addEventListener("paste", e => { const f = [...e.clipboardData.files][0]; if (f) readFile(f); });
+const dropText = () => model && !model.edit
+  ? `${esc(shortName(model.id))} can't edit. Drop, paste or <u>choose</u> an image to switch to ${esc(shortName(editModel()?.id || ""))} and edit it`
+  : `Drop, paste or <u>choose</u> an image, or use <b>Edit</b> on a result`;
+const useAsInput = async path => {
+  if (!(await ensureEdit())) return;
+  setInput({ path, preview: "/" + path }); scrollTo({ top: 0, behavior: "smooth" }); toast("Set as input image");
+};
+
+// ---- model: chosen here, sent with every request; sd-server loads it on the next image ----
+let MODELS = [], model = null;
+const shortName = id => (MODELS.find(m => m.id === id)?.title || id || "").split(",")[0].replace(/ \(distilled\)/, "");
+const editModel = () => MODELS.find(m => m.edit);
+const fmtS = s => s < 90 ? Math.round(s) + " s" : (s / 60).toFixed(1) + " min";
+function applyModel(m, { defaults = true } = {}) {
+  model = m; window.SD_MODELS = MODELS;
+  $("#model").value = m.id;
+  if (defaults) { $("#steps").value = m.steps; $("#cfg").value = m.cfg; }
+  const t = sz => fmtS(rawEstimate(sz, m.steps, m));
+  $("#modelSub").textContent = `${shortName(m.id)} on stable-diffusion.cpp. About ${t("768x768")} at 768×768 and ${t("1024x1024")} at 1024×1024 here, `
+    + `plus loading time on the first image after a switch. ${m.edit ? "Add an input image to edit it instead." : "Text to image only."}`;
+  $("#modelHint").textContent = (m.edit ? "Makes and edits images. " : `Text to image only; editing uses ${shortName(editModel()?.id)}. `) + (m.license ? `Licence: ${m.license}.` : "");
+  $("#modelVal").textContent = `${m.steps} steps · CFG ${m.cfg}`;
+  $("#recipeHint").textContent = `${shortName(m.id)}: ${m.steps} steps, CFG ${m.cfg}. ${m.notes || ""}`;
+  if (!m.edit && input) setInput(null);
+  if (!input) $("#dropInner").innerHTML = dropText();
+  updateSummary();
+}
+async function switchModel(id, { defaults = true, why = "" } = {}) {
+  const m = MODELS.find(x => x.id === id);
+  if (!m || m === model) return !!m;
+  await api("/api/model", { id });
+  applyModel(m, { defaults });
+  toast(why || `${shortName(id)} selected. Its first image includes loading the model.`);
+  return true;
+}
+// Editing needs a model that can edit: switch to one (with a note) when needed.
+async function ensureEdit() {
+  if (!model || model.edit) return true;
+  const e = editModel();
+  if (!e) { toast("No installed model can edit images"); return false; }
+  try { return await switchModel(e.id, { why: `Switched to ${shortName(e.id)}: it can edit images` }); }
+  catch (err) { toast(err.message); return false; }
+}
+async function loadModels() {
+  const r = await (await fetch("/api/models")).json();
+  MODELS = r.models.filter(m => m.installed);
+  $("#model").innerHTML = MODELS.map(m => `<option value="${esc(m.id)}">${esc(shortName(m.id))}${m.edit ? "" : " (text only)"}</option>`).join("");
+  const sel = MODELS.find(m => m.id === r.selected) || MODELS[0];
+  if (sel) applyModel(sel, { defaults: !prefilled });
+  if (prefillModel && prefillModel !== sel?.id) await switchModel(prefillModel, { defaults: false });
+}
+$("#model").onchange = async () => {
+  if (running) { $("#model").value = model.id; return toast("Wait for the current image to finish"); }
+  try { await switchModel($("#model").value); } catch (err) { toast(err.message); $("#model").value = model.id; }
+};
+
+// ---- mode: single image or animated GIF ----
+let mode = "image", frames = [];
+const goLabel = () => mode === "anim" ? "Generate GIF" : input ? "Edit image" : "Generate";
+const FRAME_MODES = [["prev", "Edit previous frame"], ["first", "Edit frame 1"], ["new", "New image, same seed"]];
+function setMode(m) {
+  mode = m;
+  $$("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  const anim = m === "anim";
+  $("#animBox").hidden = !anim;
+  $("#form").classList.toggle("anim", anim);
+  $("#countBox").hidden = anim;
+  $("#promptLabel").textContent = anim ? "Frame 1 prompt" : "Prompt";
+  $("#seedHint").textContent = anim ? "All frames share one seed. -1 picks one random seed for the whole animation."
+    : "-1 = random each run. With a fixed seed and Count > 1, the seed goes up by 1 per image.";
+  $("#inputLabel").textContent = anim ? "Start from an image" : "Input image";
+  $("#filenameLabel").textContent = anim ? "Name" : "Filename";
+  $("#filename").placeholder = anim ? "auto: anim-20261203-101500" : "auto: img-20261203-101500.png";
+  $("#filenameHint").innerHTML = anim ? "Frames and GIF go to <code>gen/web-ui/&lt;name&gt;/</code>" : "Saved to <code>gen/web-ui/</code>";
+  if (anim && !frames.length) frames = [{ prompt: "", mode: "prev" }, { prompt: "", mode: "prev" }];
+  renderFrames(); $("#go").textContent = goLabel(); updateSummary();
+}
+$("#modeSeg").onclick = e => { const b = e.target.closest("button"); if (b && !running) setMode(b.dataset.m); };
+const SRC = { prev: ["↳", "Previous", "Edits the frame before it (motion, flicker)"],
+              first: ["⤒", "Frame 1", "Edits frame 1 every time, so frames don't drift"],
+              new: ["✦", "New", "Generates from text again with the shared seed (a blink)"] };
+const SHORT = { prev: "Prev", first: "1st", new: "New" };
+function renderFrames() {
+  $("#frames").innerHTML = frames.map((f, k) => `
+    <div class="frame" data-k="${k}">
+      <div class="fhead"><span class="fnum">${k + 2}</span>
+        <div class="srcseg" role="radiogroup" aria-label="Frame ${k + 2} source">${Object.entries(SRC).map(([v, [ic, l, tip]]) =>
+          `<button type="button" role="radio" aria-checked="${f.mode === v}" class="${f.mode === v ? "on" : ""}" data-k="${k}" data-f="mode" data-v="${v}" title="${tip}">${ic} <span class="lg">${l}</span><span class="sm">${SHORT[v]}</span></button>`).join("")}</div>
+        <div class="factions">
+          <button type="button" data-k="${k}" data-f="up" title="Move up" ${k === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" data-k="${k}" data-f="down" title="Move down" ${k === frames.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" data-k="${k}" data-f="dup" title="Duplicate">⧉</button>
+          <button type="button" data-k="${k}" data-f="del" title="Remove" ${frames.length < 2 ? "disabled" : ""}>✕</button>
+        </div></div>
+      <div class="acwrap"><textarea rows="1" data-k="${k}" data-f="prompt" placeholder="${f.mode === "new"
+        ? "the same subject with one thing changed, e.g. eyes closed" : "same scene, one small change, keep everything else identical"}">${esc(f.prompt)}</textarea></div>
+    </div>`).join("");
+  $$("#frames textarea").forEach(ta => { Assist.autocomplete(ta); grow(ta); });
+  updateSummary();
+}
+$("#frames").addEventListener("input", e => { const t = e.target; if (t.dataset.f === "prompt") frames[+t.dataset.k].prompt = t.value; });
+$("#frames").addEventListener("click", e => {
+  const t = e.target.closest("[data-f]"); if (!t || t.tagName === "TEXTAREA") return;
+  const k = +t.dataset.k, act = t.dataset.f;
+  if (act === "mode") frames[k].mode = t.dataset.v;
+  else if (act === "del") frames.splice(k, 1);
+  else if (act === "dup") frames.splice(k + 1, 0, { ...frames[k] });
+  else if (act === "up" && k > 0) [frames[k - 1], frames[k]] = [frames[k], frames[k - 1]];
+  else if (act === "down" && k < frames.length - 1) [frames[k + 1], frames[k]] = [frames[k], frames[k + 1]];
+  else return;
+  renderFrames();
+  const focusK = act === "up" ? k - 1 : act === "down" || act === "dup" ? k + 1 : k;
+  const ta = $(`#frames textarea[data-k="${Math.min(focusK, frames.length - 1)}"]`); if (ta && act !== "del") ta.focus();
+});
+$("#frames").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("#form").requestSubmit(); } });
+
+// GIF settings: chips drive the (hidden) fps / width / loop controls
+const FPS_CHOICES = [1, 2, 4, 6, 8, 12];
+function syncGif() {
+  const fps = +$("#fps").value || 6;
+  $("#fpsChips").innerHTML = FPS_CHOICES.map(v => `<button type="button" class="chip ${fps === v ? "on" : ""}" data-v="${v}">${v}</button>`).join("");
+  $("#widthSeg").innerHTML = [...$("#gifWidth").options].map(o => `<button type="button" class="${$("#gifWidth").value === o.value ? "on" : ""}" data-v="${o.value}">${o.value ? o.value : "Full"}</button>`).join("");
+  $("#loopSeg").innerHTML = [["", "→ Forward"], ["1", "⇄ Ping-pong"]].map(([v, l]) => `<button type="button" class="${$("#pingpong").value === v ? "on" : ""}" data-v="${v}">${l}</button>`).join("");
+  const n = frames.length + 1, shown = $("#pingpong").value ? Math.max(n, 2 * n - 2) : n;
+  $("#gifVal").textContent = `${fps} fps · ${$("#gifWidth").value ? $("#gifWidth").value + " px" : "full size"} · ${$("#pingpong").value ? "ping-pong" : "forward"}`;
+  $("#gifHint").textContent = `${n} frames${$("#pingpong").value ? ` → ${shown} with ping-pong` : ""} · one loop ≈ ${(shown / fps).toFixed(1)} s`;
+}
+$("#fpsChips").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { $("#fps").value = b.dataset.v; updateSummary(); } };
+$("#widthSeg").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { $("#gifWidth").value = b.dataset.v; updateSummary(); } };
+$("#loopSeg").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { $("#pingpong").value = b.dataset.v; updateSummary(); } };
+$("#addFrame").onclick = () => {
+  const last = frames[frames.length - 1];
+  frames.push({ prompt: "", mode: last ? last.mode : "prev" }); renderFrames();
+  $$("#frames textarea").pop().focus();
+};
+
+// ---- prefill from Examples / history ----
+let prefilled = false, prefillModel = null;
+function prefill(o) {
+  prefilled = true; prefillModel = o.model || null;
+  if (o.model && MODELS.length && o.model !== model?.id) switchModel(o.model, { defaults: false }).catch(err => toast(err.message));
+  const spec = o.kind === "animation" ? (o.spec?.frames || o.frames) : null;
+  if (spec && spec.length && typeof spec[0] === "object") {
+    $("#prompt").value = spec[0].prompt;
+    frames = spec.slice(1).map(f => ({ prompt: f.prompt, mode: f.mode === "input" ? "prev" : f.mode }));
+    $("#fps").value = o.fps ?? 6; $("#pingpong").value = o.pingpong ? "1" : "";
+    if (o.width !== undefined) $("#gifWidth").value = o.width ? String(o.width) : "";
+    setSize(o.size || "768x768");
+    $("#steps").value = o.steps ?? model?.steps ?? 4; $("#cfg").value = o.cfg ?? model?.cfg ?? 1; $("#seed").value = o.seed ?? -1;
+    $("#style").value = ""; setInput(null); setMode("anim"); $("#prompt").focus();
+    return;
+  }
+  setMode("image");
+  $("#prompt").value = o.prompt || "";
+  setSize(o.size || "768x768");
+  $("#steps").value = o.steps ?? model?.steps ?? 4; $("#cfg").value = o.cfg ?? model?.cfg ?? 1; $("#seed").value = o.seed ?? -1;
+  $("#style").value = "";
+  setInput(o.input_image ? { path: o.input_image, preview: "/" + o.input_image } : null);
+  $("#prompt").focus();
+}
+const pre = sessionStorage.getItem("sdgen-prefill");
+if (pre) { sessionStorage.removeItem("sdgen-prefill"); prefill(JSON.parse(pre)); }
+
+// ---- generate ----
+let running = false;
+$("#prompt").onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("#form").requestSubmit(); } };
+$("#form").onsubmit = async e => {
+  e.preventDefault();
+  if (running) return;
+  const tidy = v => v.trim().replace(/[\s,]+$/, "");
+  $("#prompt").value = tidy($("#prompt").value);
+  frames.forEach(f => f.prompt = tidy(f.prompt));
+  let prompt = $("#prompt").value;
+  if (!prompt) return;
+  const slotTa = [$("#prompt"), ...$$("#frames textarea")].find(t => !t.closest("[hidden]") && Assist.hasSlots(t.value));
+  if (slotTa) { toast("Fill in the [placeholders] first"); Assist.selectNextSlot(slotTa, true); return; }
+  if (mode === "anim") {
+    if ((input || frames.some(f => f.mode !== "new")) && !(await ensureEdit())) return;
+    return runAnimation();
+  }
+  if ($("#style").value) prompt += ", " + $("#style").value;
+  const count = Math.max(1, Math.min(12, +$("#count").value || 1));
+  const base = {
+    prompt, size: `${$("#w").value}x${$("#h").value}`, steps: +$("#steps").value, cfg: +$("#cfg").value, model: model?.id,
+  };
+  if (input?.b64) { base.input_b64 = input.b64; base.input_name = input.name; }
+  if (input?.path) base.input_path = input.path;
+  let seed = +$("#seed").value;
+  running = true; stopAfter = false; $("#go").disabled = true;
+  let done = 0;
+  try {
+    for (let i = 0; i < count && !stopAfter; i++) {
+      const req = { ...base, seed: seed === -1 ? -1 : seed + i };
+      const fn = $("#filename").value.trim();
+      if (fn) req.filename = count > 1 ? fn.replace(/(\.png)?$/i, `-${i + 1}.png`) : fn;
+      const rec = await generateWhenFree(req, i, count);
+      showResult(rec); done++;
+      await loadHistory(true);
+    }
+    if (count > 1) toast(stopAfter && done < count ? `Stopped after ${done} of ${count}` : `Done: ${done} images`);
+  } catch (err) {
+    $("#stage").innerHTML = `<div class="err">⚠ ${esc(err.message)}</div>`;
+    $("#resultMeta").innerHTML = `<a href="help.html#troubleshooting">Troubleshooting</a>`;
+  } finally { running = false; $("#go").disabled = false; stopProgress(); }
+};
+
+// ---- animated GIF: generate frames one by one, then assemble ----
+async function runAnimation() {
+  const missing = frames.findIndex(f => !f.prompt.trim());
+  if (missing >= 0) { toast(`Frame ${missing + 2} needs a prompt`); $$("#frames textarea")[missing].focus(); return; }
+  const style = $("#style").value ? ", " + $("#style").value : "";
+  const spec = [{ prompt: $("#prompt").value.trim(), mode: input ? "input" : "new" }, ...frames.map(f => ({ prompt: f.prompt.trim(), mode: f.mode }))];
+  let seed = +$("#seed").value;
+  if (seed === -1) seed = Math.floor(Math.random() * 2 ** 31);
+  const stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14).replace(/^(\d{8})/, "$1-");
+  const name = ($("#filename").value.trim().replace(/\.gif$/i, "") || `anim-${stamp}`).replace(/[^\w.-]+/g, "-");
+  const base = { size: `${$("#w").value}x${$("#h").value}`, steps: +$("#steps").value, cfg: +$("#cfg").value, seed, folder: name, frame_of: name, model: model?.id };
+  const n = spec.length, files = [], t0 = Date.now();
+  running = true; stopAfter = false; $("#go").disabled = true;
+  renderStrip(files, n);
+  try {
+    for (let k = 0; k < n && !stopAfter; k++) {
+      const req = { ...base, prompt: spec[k].prompt + style, filename: `frame-${String(k).padStart(2, "0")}` };
+      if (k === 0 && input?.b64) { req.input_b64 = input.b64; req.input_name = input.name; }
+      if (k === 0 && input?.path) req.input_path = input.path;
+      if (k > 0 && spec[k].mode === "prev") req.input_path = files[k - 1];
+      if (k > 0 && spec[k].mode === "first") req.input_path = files[0];
+      const rec = await generateWhenFree(req, k, n, "Frame");
+      files.push(rec.file); renderStrip(files, n);
+    }
+    if (files.length < 2) throw new Error("Stopped before a second frame was made, so there's no GIF to build.");
+    stopProgress();
+    $("#stage").innerHTML = `<div class="empty"><div class="spinner"></div>Assembling GIF from ${files.length} frames…</div>`;
+    const gif = await api("/api/gif", {
+      frames: files, fps: +$("#fps").value || 6, pingpong: !!$("#pingpong").value, width: +$("#gifWidth").value || 0,
+      folder: name, name, spec: { frames: spec.slice(0, files.length) }, prompt: spec.map(f => f.prompt).join(" → "),
+      size: base.size, seed, steps: base.steps, cfg: base.cfg, model: base.model, seconds: Math.round((Date.now() - t0) / 100) / 10,
+    });
+    showResult(gif);
+    toast(stopAfter && files.length < n ? `GIF built from ${files.length} of ${n} frames` : `GIF ready: ${files.length} frames`);
+    await loadHistory(true);
+  } catch (err) {
+    stopProgress();
+    $("#stage").innerHTML = `<div class="err">⚠ ${esc(err.message)}</div>`;
+    $("#resultMeta").innerHTML = files.length ? `<span class="hint">The ${files.length} finished frame(s) are in <code>gen/web-ui/${esc(name)}/</code>.</span>` : "";
+  } finally { running = false; $("#go").disabled = false; stopProgress(); }
+}
+function renderStrip(files, n) {
+  const el = $("#strip"); el.hidden = !n;
+  el.innerHTML = Array.from({ length: n }, (_, k) => files[k]
+    ? `<button type="button" class="sf" data-src="/${esc(files[k])}" title="Frame ${k + 1}"><img src="/${esc(files[k])}" alt="Frame ${k + 1}"><span>${k + 1}</span></button>`
+    : `<div class="sf empty"><span>${k + 1}</span></div>`).join("");
+  el.onclick = e => { const b = e.target.closest("[data-src]"); if (b) lightbox(b.dataset.src, `<p><b>${esc(b.title)}</b></p><p class="hint">${esc(b.dataset.src.slice(1))}</p>`); };
+}
+
+// ---- loader: elapsed counter, estimate, "denoising" preview ----
+let timer, raf, stopAfter = false, histItems = [];
+const BASE_TITLE = document.title;
+const MP = size => { const [w, h] = size.split("x").map(Number); return w * h / 1e6; };
+// From the model's measured timings in models.json (nearest size), scaled by pixels and steps.
+function rawEstimate(size, steps, m = model) {
+  if (!m || !m.timings?.length) return 4.5 + 14.6 * MP(size) * (steps / 4);
+  const t = m.timings.reduce((a, b) => Math.abs(MP(b.size) - MP(size)) < Math.abs(MP(a.size) - MP(size)) ? b : a);
+  return t.s * (0.15 + 0.85 * (MP(size) / MP(t.size)) * (steps / t.steps));
+}
+// ...then corrected by this model's own recent history on this machine.
+function estimate(req) {
+  const edit = !!(req.input_b64 || req.input_path);
+  const singles = histItems.filter(r => r.seconds && r.kind !== "animation" && r.model === model?.id);
+  const recent = singles.filter(r => !!r.input === edit).slice(0, 12);
+  const pool = recent.length >= 2 ? recent : [];
+  if (!pool.length) return rawEstimate(req.size, req.steps) * (edit ? 2 : 1);
+  const ratios = pool.map(r => r.seconds / rawEstimate(r.size, r.steps)).sort((a, b) => a - b);
+  return rawEstimate(req.size, req.steps) * ratios[Math.floor(ratios.length / 2)];
+}
+const fmt = s => s < 60 ? s.toFixed(1) + "s" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function showProgress(i, n, req, unit = "Image") {
+  const t0 = Date.now(), est = estimate(req), edit = !!(req.input_b64 || req.input_path);
+  const [w, h] = req.size.split("x").map(Number);
+  if (i === 0 && matchMedia("(max-width: 900px)").matches) $("#stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  clearInterval(timer); cancelAnimationFrame(raf);
+  const ghostSrc = req.input_b64 || (req.input_path ? "/" + req.input_path : "");
+  const ghost = ghostSrc ? `<img class="ghost" src="${esc(ghostSrc)}" alt="">` : `<div class="ghost brandghost"></div>`;
+  $("#stage").innerHTML = `
+    <div class="loader" style="aspect-ratio:${w}/${h}">
+      ${ghost}<canvas></canvas>
+      <div class="lmeta" role="status" aria-live="polite">
+        <div class="lclock" id="lClock">0.0s</div>
+        <div class="lest" id="lEst">of ~${fmt(est)} estimated</div>
+        <div class="lbar"><i id="lBar"></i></div>
+        <div class="lsub">${edit ? "Editing" : "Generating"} · ${w}×${h} · ${req.steps} steps${req.seed !== -1 ? ` · seed ${req.seed}` : ""}</div>
+        ${n > 1 ? `<div class="lbatch">${Array.from({ length: n }, (_, k) => `<span class="${k < i ? "done" : k === i ? "now" : ""}"></span>`).join("")}
+          <em>${unit} ${i + 1} of ${n}</em></div>
+          <button type="button" class="btn sm lstop" id="lStop">${stopAfter ? "Stopping after this one" : "Stop after this one"}</button>` : ""}
+      </div>
+    </div>`;
+  $("#resultMeta").innerHTML = "";
+  if (unit !== "Frame") $("#strip").hidden = true;
+  if ($("#lStop")) $("#lStop").onclick = e => { stopAfter = true; e.target.textContent = "Stopping after this one"; e.target.disabled = true; };
+  if (stopAfter && $("#lStop")) $("#lStop").disabled = true;
+
+  const ghostEl = $("#stage .ghost"), canvas = $("#stage canvas"), ctx = canvas.getContext("2d");
+  const cw = canvas.width = 360, ch = canvas.height = Math.max(120, Math.round(360 * h / w));
+  const dots = Array.from({ length: 320 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 3.6 + 1,
+    c: ["#f4efe4", "#e0703f", "#5fa8a4"][Math.random() < .7 ? 0 : Math.random() < .5 ? 1 : 2], p: Math.random() }));
+  const progress = () => { const t = (Date.now() - t0) / 1000; return Math.min(.97, 1 - Math.exp(-2.3 * t / est)); };
+  const frame = () => {
+    const p = progress();
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = `rgba(23,33,31,${.9 - .75 * p})`; ctx.fillRect(0, 0, cw, ch);
+    const live = Math.round(dots.length * (1 - p * .9));
+    for (let k = 0; k < live; k++) {
+      const d = dots[k];
+      if (!reduceMotion) { d.x = (d.x + (Math.random() - .5) * .012 + 1) % 1; d.y = (d.y + (Math.random() - .5) * .012 + 1) % 1; }
+      ctx.globalAlpha = (.35 + .5 * d.p) * (1 - p * .7);
+      ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(d.x * cw, d.y * ch, d.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ghostEl.style.filter = `blur(${(22 * (1 - p)).toFixed(1)}px) saturate(${.4 + .6 * p})`;
+    ghostEl.style.opacity = (.25 + .75 * p).toFixed(2);
+    if (!reduceMotion) raf = requestAnimationFrame(frame);
+  };
+  frame();
+  const tick = () => {
+    const t = (Date.now() - t0) / 1000, p = progress();
+    $("#lClock").textContent = fmt(t);
+    $("#lBar").style.width = (p * 100).toFixed(1) + "%";
+    $("#lEst").textContent = t > est * 1.5 ? `taking longer than the usual ~${fmt(est)}…` : `of ~${fmt(est)} estimated`;
+    const label = `${n > 1 ? `${i + 1}/${n} · ` : ""}${fmt(t)}`;
+    $("#go").textContent = `${unit === "Frame" ? "Frame" : edit ? "Editing" : "Generating"}… ${label}`;
+    document.title = `⏳ ${label} · ${BASE_TITLE}`;
+    if (reduceMotion) frame();
+  };
+  tick(); timer = setInterval(tick, 100);
+}
+// sd-server runs one job at a time: if another tab or a CLI call via this UI holds it, wait our turn.
+async function generateWhenFree(req, i, n, unit) {
+  const w0 = Date.now();
+  for (;;) {
+    showProgress(i, n, req, unit);
+    try { return await api("/api/generate", req); }
+    catch (err) {
+      if (err.status !== 409 || stopAfter) throw err;
+      stopProgress();
+      const wait = () => {
+        const s = (Date.now() - w0) / 1000;
+        $("#stage").innerHTML = `<div class="empty"><div class="spinner"></div>Waiting for another job to finish… <b>${fmt(s)}</b>
+          <br><button type="button" class="btn sm" id="wCancel" style="margin-top:10px">Cancel</button></div>`;
+        $("#wCancel").onclick = () => { stopAfter = true; };
+        $("#go").textContent = `Waiting… ${fmt(s)}`;
+      };
+      wait(); timer = setInterval(wait, 200);
+      while (lastStatus.busy !== false && !stopAfter) { await new Promise(r => setTimeout(r, 1500)); await pollStatus(); }
+      clearInterval(timer);
+      if (stopAfter) throw new Error("Cancelled while waiting for the other job.");
+    }
+  }
+}
+function stopProgress() {
+  clearInterval(timer); cancelAnimationFrame(raf);
+  document.title = BASE_TITLE;
+  $("#go").textContent = goLabel();
+}
+function showResult(rec) {
+  stopProgress();
+  if (rec.kind === "animation") return showAnimResult(rec);
+  $("#strip").hidden = true;
+  const src = "/" + rec.file + "?t=" + Date.now();
+  $("#stage").innerHTML = `<img src="${esc(src)}" alt="">`;
+  $("#stage img").onclick = () => lightbox(src, metaHTML(rec));
+  $("#resultMeta").innerHTML = `
+    <span class="tag">${esc(rec.file.split("/").pop())}</span><span class="tag">${rec.seconds}s</span><span class="tag">seed ${rec.seed}</span>
+    <a class="btn sm" href="${esc(src)}" download="${esc(rec.file.split("/").pop())}">Download</a>
+    <button class="btn sm" id="rEdit">Edit this</button>
+    ${Assist.quotedStrings(rec.prompt || "").length ? `<button class="btn sm" id="rFixText" title="Use this image as input and correct its lettering">Fix text</button>` : ""}
+    <button class="btn sm" id="rReuse">Reuse settings</button>
+    <button class="btn sm" id="rCli">Copy CLI</button>`;
+  $("#rEdit").onclick = () => useAsInput(rec.file);
+  if ($("#rFixText")) $("#rFixText").onclick = () => startFixText(rec);
+  $("#rReuse").onclick = () => prefill({ ...rec, input_image: null });
+  $("#rCli").onclick = () => copy(cliCommand(rec), "CLI command copied");
+}
+
+function showAnimResult(rec) {
+  const src = "/" + rec.file + "?t=" + Date.now(), name = rec.file.split("/").pop();
+  $("#stage").innerHTML = `<img src="${esc(src)}" alt="Animated GIF">`;
+  $("#stage img").onclick = () => lightbox(src, metaHTML(rec));
+  renderStrip(rec.frames, rec.frames.length);
+  $("#resultMeta").innerHTML = `
+    <span class="tag">${esc(name)}</span><span class="tag">${rec.frames.length} frames</span><span class="tag">${rec.kb} KB</span>
+    ${rec.seconds ? `<span class="tag">${rec.seconds}s</span>` : ""}
+    <a class="btn sm" href="${esc(src)}" download="${esc(name)}">Download</a>
+    <button class="btn sm" id="rReuse">Reuse settings</button>
+    <button class="btn sm" id="rCli">Copy CLI</button>
+    <span class="rebuild">
+      <label>FPS <input type="number" id="rbFps" value="${rec.fps}" min="0.5" max="30" step="0.5"></label>
+      <label><input type="checkbox" id="rbPing" ${rec.pingpong ? "checked" : ""}> Ping-pong</label>
+      <select id="rbWidth" aria-label="GIF width">${[["", "Full"], ["768", "768"], ["512", "512"], ["384", "384"], ["256", "256"]].map(([v, l]) =>
+        `<option value="${v}" ${String(rec.width || "") === v ? "selected" : ""}>${l} px</option>`).join("")}</select>
+      <button class="btn sm" id="rbGo" title="Re-assemble the GIF from the same frames, nothing is regenerated">Rebuild GIF</button>
+    </span>`;
+  $("#rReuse").onclick = () => { prefill(rec); scrollTo({ top: 0, behavior: "smooth" }); };
+  $("#rCli").onclick = () => copy(cliCommand(rec), "Commands copied");
+  $("#rbGo").onclick = async () => {
+    $("#rbGo").disabled = true; $("#rbGo").textContent = "Rebuilding…";
+    try {
+      const r = await api("/api/gif", { ...rec, out: rec.file, fps: +$("#rbFps").value || rec.fps, pingpong: $("#rbPing").checked, width: +$("#rbWidth").value || 0 });
+      showAnimResult(r); loadHistory(); toast("GIF rebuilt");
+    } catch (err) { toast(err.message); $("#rbGo").disabled = false; $("#rbGo").textContent = "Rebuild GIF"; }
+  };
+}
+
+// ---- history ----
+let histPage = 1;
+const HIST_PER = 15;
+async function loadHistory(goFirst) {
+  histItems = await (await fetch("/api/history")).json();
+  if (goFirst) histPage = 1;
+  renderHistory();
+}
+function renderHistory() {
+  const items = histItems;
+  $("#histCount").textContent = items.length ? `· ${items.length}` : "";
+  histPage = renderPager($("#histPager"), { total: items.length, page: histPage, per: HIST_PER,
+    onPage: p => { histPage = p; renderHistory(); $("#history").scrollIntoView({ behavior: "smooth", block: "start" }); } });
+  const off = (histPage - 1) * HIST_PER;
+  $("#history").innerHTML = items.length ? items.slice(off, off + HIST_PER).map((r, j) => { const i = off + j; return `
+    <div class="card">
+      <div class="thumb" data-i="${i}"><img loading="lazy" src="/${esc(r.file)}" alt="">${r.kind === "animation"
+        ? `<span class="badge">GIF · ${r.frames.length} frames</span>` : r.input ? `<span class="badge">edit</span>` : ""}</div>
+      <div class="body">
+        <div class="prompt">${esc(r.prompt)}</div>
+        <div class="chips">${r.model ? `<span class="tag">${esc(shortName(r.model))}</span>` : ""}<span class="tag">${esc(r.size)}</span>${r.kind === "animation" ? `<span class="tag">${r.fps} fps</span>` : ""}${r.seconds ? `<span class="tag">${r.seconds}s</span>` : ""}</div>
+        <div class="actions">
+          <button class="btn sm" data-a="reuse" data-i="${i}">Reuse</button>
+          ${r.kind === "animation" ? `<button class="btn sm" data-a="open" data-i="${i}">Open</button>` : `<button class="btn sm" data-a="edit" data-i="${i}">Edit</button>
+          <button class="btn sm" data-a="vary" data-i="${i}" title="Variations: same prompt, 4 new seeds">×4</button>
+          ${Assist.quotedStrings(r.prompt || "").length ? `<button class="btn sm" data-a="fixtext" data-i="${i}">Fix text</button>` : ""}`}
+          <button class="btn sm" data-a="cli" data-i="${i}">CLI</button>
+        </div>
+      </div>
+    </div>`; }).join("") : `<p class="sub">Nothing yet. Images you generate here are listed with their settings.</p>`;
+  $("#history").onclick = e => {
+    const t = e.target.closest("[data-i]"); if (!t) return;
+    const r = items[+t.dataset.i];
+    if (t.classList.contains("thumb")) return lightbox("/" + r.file, metaHTML(r));
+    if (t.dataset.a === "reuse") { prefill({ ...r, input_image: null }); scrollTo({ top: 0, behavior: "smooth" }); }
+    if (t.dataset.a === "edit") useAsInput(r.file);
+    if (t.dataset.a === "fixtext") { startFixText(r); scrollTo({ top: 0, behavior: "smooth" }); }
+    if (t.dataset.a === "vary") { prefill({ ...r, input_image: null }); variations(); scrollTo({ top: 0, behavior: "smooth" }); }
+    if (t.dataset.a === "open") { showResult(r); $("#stage").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    if (t.dataset.a === "cli") copy(cliCommand(r), "CLI command copied");
+  };
+}
+loadHistory();
+loadModels().catch(() => toast("Could not load the model list"));
+
+// ---- empty canvas: a start state with a few examples to try ----
+async function showEmpty() {
+  const ex = (await fetch("examples.json").then(r => r.json()).catch(() => [])).filter(e => e.image);
+  const pick = ex.sort(() => Math.random() - .5).slice(0, 6);
+  $("#stage").innerHTML = `<div class="empty start">
+    <img class="mark" src="brand/mark.svg" alt="">
+    <h2>Start with a prompt, a template or an example</h2>
+    <p>Type on the right, press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, and your image appears here.</p>
+    <div class="inspo">${pick.map((e, i) => `<button type="button" data-i="${i}" title="${esc(e.prompt)}">
+      <img src="/${esc(e.image)}" alt="" loading="lazy"><span>${esc((e.title || "").replace(/^\d+\.\s*/, ""))}</span></button>`).join("")}</div>
+    <p class="links"><a href="examples.html">Browse all examples →</a> · <a href="#" id="emptyTpl">Templates</a></p></div>`;
+  $("#stage .inspo").onclick = e => { const b = e.target.closest("[data-i]"); if (b) prefill(pick[+b.dataset.i]); };
+  $("#emptyTpl").onclick = e => { e.preventDefault(); $("#tplBtn").click(); };
+}
+showEmpty();
+
+// ---- prompt box grows with its content (also when set from code) ----
+function grow(ta) { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 320) + "px"; }
+$("#form").addEventListener("input", e => { if (e.target.tagName === "TEXTAREA") grow(e.target); });
+const _taValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+Object.defineProperty($("#prompt"), "value", { get() { return _taValue.get.call(this); }, set(v) { _taValue.set.call(this, v); grow(this); } });
+
+// ---- prompt assistant (offline) ----
+let focusedTa = $("#prompt");
+function variations() {
+  $("#count").value = 4; $("#seed").value = Math.floor(Math.random() * 2 ** 31);
+  toast("Set up 4 variations (seeds n…n+3). Press Generate.");
+}
+function taContext(ta) {
+  const isMain = ta === $("#prompt"), k = +ta.dataset.k;
+  const edit = isMain ? !!input : frames[k]?.mode !== "new";
+  return { isMain, edit, cfg: +$("#cfg").value, size: `${$("#w").value}x${$("#h").value}`, setSize,
+           variations: mode === "image" ? variations : null, label: isMain ? (mode === "anim" ? "Frame 1" : "") : `Frame ${k + 2}` };
+}
+function refreshAssist() {
+  updateSummary();
+  const ta = focusedTa && document.body.contains(focusedTa) ? focusedTa : $("#prompt");
+  const ctx = taContext(ta), hints = Assist.lint(ta.value, ctx);
+  $("#hints").innerHTML = hints.map((h, i) => `<div class="hintrow ${h.level}">${ctx.label ? `<b>${ctx.label}:</b> ` : ""}${esc(h.msg)}
+    ${h.fix ? `<button type="button" class="btn sm" data-h="${i}">${esc(h.fix.label)}</button>` : ""}</div>`).join("");
+  $("#hints").onclick = e => { const b = e.target.closest("[data-h]"); if (b) { hints[+b.dataset.h].fix.run(ta); refreshAssist(); } };
+  renderTextCard(ta, ctx);
+  const sim = ta === $("#prompt") ? Assist.similar(ta.value) : [];
+  $("#similar").innerHTML = sim.length ? `<div class="hint">Similar examples. Tap one to compare or use it:</div><div class="simrow">${sim.map((e, i) =>
+    `<button type="button" class="simcard" data-s="${i}" title="${esc(e.prompt)}"><img src="/${esc(e.image)}" alt="" loading="lazy">
+      <span>${esc((e.title || "").replace(/^\d+\.\s*/, ""))}</span></button>`).join("")}</div>` : "";
+  $("#similar").onclick = e => {
+    const b = e.target.closest("[data-s]"); if (!b) return;
+    const ex = sim[+b.dataset.s];
+    lightbox("/" + ex.image, metaHTML({ ...ex, file: ex.image, input: ex.input_image || ex.input }) + `<button class="btn primary big" id="simUse">Use this</button>`);
+    $("#simUse").onclick = () => { closeLightbox(); prefill(ex); };
+  };
+  renderChips();
+}
+// ---- text inside the image: checklist from the text rules ----
+const TEXT_RULES = ["One text element per image, under about four words.", 'Exact string in straight quotes, and say "reads exactly".',
+  "Large, centered, high-contrast, on a plain surface. Small and curved text fails first.", "Uppercase sans-serif. Cursive and decorative fonts fail.", "Generate at 1024 px or more."];
+function renderTextCard(ta, ctx) {
+  const r = Assist.textCheck(ta.value, ctx), card = $("#textCard");
+  if (!r) { card.hidden = true; card.innerHTML = ""; return; }
+  const bad = r.items.filter(i => !i.ok).length;
+  card.hidden = false;
+  card.className = "textcard " + (bad ? "bad" : "good");
+  card.innerHTML = `
+    <div class="tchead"><b>Text in image</b>${ctx.label ? ` <span class="tag">${esc(ctx.label)}</span>` : ""}
+      ${r.strings.map(q => `<span class="tstr">"${esc(q)}"</span>`).join("")}
+      <span class="tscore">${r.items.length - bad}/${r.items.length}</span></div>
+    <ul class="tclist">${r.items.map((it, i) => it.ok ? "" : `<li class="no"><span class="tick">✗</span>
+      <div>${esc(it.label)}${it.detail ? `<div class="hint">${esc(it.detail)}</div>` : ""}</div>
+      ${it.fix ? `<button type="button" class="btn sm" data-t="${i}">${esc(it.fix.label)}</button>` : ""}</li>`).join("")}</ul>
+    ${r.items.some(it => it.ok) ? `<details class="tcpass" ${bad ? "" : "open"}><summary>✓ ${r.items.filter(it => it.ok).length} rule${r.items.filter(it => it.ok).length > 1 ? "s" : ""} met</summary>
+      <ul class="tclist">${r.items.filter(it => it.ok).map(it => `<li class="ok"><span class="tick">✓</span><div>${esc(it.label)}</div></li>`).join("")}</ul></details>` : ""}
+    <div class="tcfoot">
+      ${r.fixAll || r.sizeFix ? `<button type="button" class="btn sm primary" id="tcAll">Fix all</button>` : ""}
+      ${mode === "image" ? `<button type="button" class="btn sm" id="tcVary" title="Lettering is partly luck: 4 seeds give you options">Try 4 seeds</button>` : ""}
+      <details><summary>The rules</summary><ol>${TEXT_RULES.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>
+    </div>`;
+  const apply = fn => { ta.value = fn(ta.value); ta._quiet = true; ta.dispatchEvent(new Event("input", { bubbles: true })); syncFrame(ta); };
+  card.onclick = e => {
+    const b = e.target.closest("[data-t]");
+    if (b) { const fix = r.items[+b.dataset.t].fix; if (fix.size) setSize(fix.size); if (fix.run) apply(fix.run); refreshAssist(); return; }
+    if (e.target.id === "tcAll") { if (r.fixAll) apply(r.fixAll); if (r.sizeFix) setSize(r.sizeFix); refreshAssist(); toast("Text rules applied. Check the wording."); }
+    if (e.target.id === "tcVary") variations();
+  };
+}
+// frame textareas keep their text in frames[]; programmatic edits must update it too
+function syncFrame(ta) { if (ta.dataset.f === "prompt") frames[+ta.dataset.k].prompt = ta.value; }
+
+// Edit-mode repair for garbled lettering: use the result as input and ask for the exact string.
+function fixTextPrompt(q) {
+  return `Correct the text so it reads exactly "${q.toUpperCase()}" in large uppercase sans-serif letters, high contrast, on a plain flat surface. Keep everything else identical.`;
+}
+function startFixText(rec) {
+  const qs = Assist.quotedStrings(rec.prompt || "");
+  if (!qs.length) return;
+  setMode("image"); setSize(rec.size || "1024x1024");
+  useAsInput(rec.file);
+  $("#prompt").value = fixTextPrompt(qs[0]); focusedTa = $("#prompt"); refreshAssist();
+  toast(qs.length > 1 ? `Fixing "${qs[0]}". Do the others in later passes.` : "Ready to fix the text. Press Edit image.");
+}
+
+let assistT;
+const queueAssist = () => { clearTimeout(assistT); assistT = setTimeout(refreshAssist, 180); };
+$("#form").addEventListener("focusin", e => { if (e.target.tagName === "TEXTAREA") { focusedTa = e.target; queueAssist(); } });
+$("#form").addEventListener("input", e => { if (e.target.tagName === "TEXTAREA") queueAssist(); });
+$("#w").addEventListener("input", queueAssist); $("#h").addEventListener("input", queueAssist);
+$("#sizes").addEventListener("click", queueAssist); $("#cfg").addEventListener("input", queueAssist);
+
+// phrase chips
+let chipTab = "Style";
+$("#helperBtn").onclick = () => {
+  const open = $("#helper").hidden; $("#helper").hidden = !open;
+  $("#helperBtn").setAttribute("aria-expanded", open); $("#helperBtn").textContent = open ? "Phrases ▴" : "Phrases ▾";
+  renderChips();
+};
+function renderChips() {
+  if ($("#helper").hidden) return;
+  const ta = focusedTa && document.body.contains(focusedTa) ? focusedTa : $("#prompt");
+  const tabs = Object.keys(Assist.kit.chips);
+  $("#helperTabs").innerHTML = tabs.map(t => `<button type="button" class="chip ${t === chipTab ? "on" : ""}" data-t="${t}">${t}</button>`).join("");
+  $("#helperChips").innerHTML = (Assist.kit.chips[chipTab] || []).map(p =>
+    `<button type="button" class="chip pchip ${Assist.hasPhrase(ta.value, p) ? "on" : ""}" data-p="${esc(p)}">${esc(p)}</button>`).join("");
+  $("#helperTarget").textContent = `Adds to: ${taContext(ta).label || "Prompt"} · click again to remove`;
+}
+$("#helperTabs").onclick = e => { const b = e.target.closest("[data-t]"); if (b) { chipTab = b.dataset.t; renderChips(); } };
+$("#helperChips").addEventListener("mousedown", e => e.preventDefault());   // keep the textarea focused
+$("#helperChips").onclick = e => {
+  const b = e.target.closest("[data-p]"); if (!b) return;
+  const ta = focusedTa && document.body.contains(focusedTa) ? focusedTa : $("#prompt");
+  Assist.togglePhrase(ta, b.dataset.p); refreshAssist();
+};
+
+// idea dice
+$("#ideaBtn").onclick = () => {
+  if (mode === "anim") setMode("image");
+  $("#prompt").value = Assist.idea(); focusedTa = $("#prompt");
+  $("#prompt").focus(); refreshAssist();
+};
+
+// templates
+function renderTemplates() {
+  const q = $("#tplQ").value.trim().toLowerCase(), groups = {};
+  Assist.kit.templates.forEach((t, i) => {
+    if (q && !(t.name + " " + t.group + " " + t.prompt).toLowerCase().includes(q)) return;
+    (groups[t.group] ||= []).push([t, i]);
+  });
+  $("#tplList").innerHTML = Object.entries(groups).map(([g, ts]) => `<h3>${esc(g)}</h3><div class="tplgrid">${ts.map(([t, i]) =>
+    `<button type="button" class="tplcard" data-i="${i}"><b>${esc(t.name)}</b>${t.size ? ` <span class="tag">${t.size.replace("x", "×")}</span>` : ""}
+      ${t.anim ? `<span class="tag">GIF · ${t.frames.length + 1} frames</span>` : ""}${t.needsInput ? `<span class="tag">needs an input image</span>` : ""}
+      <span class="tplp">${esc(t.prompt)}</span></button>`).join("")}</div>`).join("") || `<p class="sub">No templates match.</p>`;
+}
+$("#tplBtn").onclick = () => { $("#tplQ").value = ""; renderTemplates(); $("#tplDlg").showModal(); $("#tplQ").focus(); };
+$("#tplClose").onclick = () => $("#tplDlg").close();
+$("#tplQ").oninput = renderTemplates;
+$("#tplDlg").onclick = e => { if (e.target.id === "tplDlg") $("#tplDlg").close(); };
+$("#tplList").onclick = e => {
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  const t = Assist.kit.templates[+b.dataset.i];
+  $("#tplDlg").close();
+  if (t.anim) {
+    frames = t.frames.map(f => ({ ...f }));
+    $("#fps").value = t.fps || 6; $("#pingpong").value = t.pingpong ? "1" : "";
+    setMode("anim");
+  } else if (mode === "anim") setMode("image");
+  if (t.size) setSize(t.size);
+  $("#prompt").value = t.prompt; focusedTa = $("#prompt");
+  refreshAssist();
+  Assist.selectNextSlot($("#prompt"), true);
+  if (t.needsInput && !input) toast("This template edits an image. Add an input image below.");
+};
+
+pageReady = true; updateSummary();
+Assist.load().then(() => { Assist.autocomplete($("#prompt")); $$("#frames textarea").forEach(ta => Assist.autocomplete(ta)); refreshAssist(); });
+</script>
+</body>
+</html>

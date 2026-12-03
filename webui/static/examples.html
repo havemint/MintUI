@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Examples · sd-gen</title>
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17211f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="sd-gen">
+</head>
+<body>
+<main>
+  <h1>Examples</h1>
+  <p class="sub">Every prompt from <code>docs/SD-GEN-PROMPTS.md</code>, shown with the image it produced. Click <b>Use</b> to load a prompt and its settings into the generator.</p>
+
+  <div class="toolbar">
+    <input type="text" id="q" placeholder="Search prompts…" aria-label="Search prompts">
+    <label class="count"><input type="checkbox" id="editsOnly"> Edit mode only</label>
+    <label class="count"><input type="checkbox" id="gifsOnly"> GIFs only</label>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="chips" id="cats" style="margin-bottom:18px"></div>
+  <div class="grid" id="grid"></div>
+  <nav class="pager" id="pager" aria-label="Pages"></nav>
+</main>
+
+<script src="common.js"></script>
+<script>
+header("examples.html");
+
+const NAMES = {
+  "01-basics": "Basics", "02-stress-tests": "Stress tests", "03-risograph-series": "Risograph series",
+  "04-character-consistency": "Character consistency", "05-3d-styles": "3D styles", "06-product-design": "Product design",
+  "07-flyers-banners": "Flyers & banners", "08-game-art": "Game art", "09-architecture": "Architecture",
+  "10-website-hero": "Website hero", "11-website-elements": "Website elements", "12-icons": "Icons",
+  "13-typography": "Typography", "14-design-domains": "Design domains", "15-resolution-tests": "Resolution tests",
+  "16-animations": "Animations", "web-ui": "Made in web UI",
+  "not-generated": "Not generated yet",
+};
+const catName = c => NAMES[c] || c.replace(/^\d+-/, "").replace(/-/g, " ");
+const cleanTitle = t => t.replace(/^\d+\.\s*/, "");
+
+const qs0 = new URLSearchParams(location.search);
+let all = [], cat = qs0.get("cat") || "all", page = +qs0.get("page") || 1, per = [25, 50, 100].includes(+localStorage.getItem("sdgen-per")) ? +localStorage.getItem("sdgen-per") : 25;
+function syncUrl() {
+  const u = new URLSearchParams();
+  if (cat !== "all") u.set("cat", cat);
+  if (page > 1) u.set("page", page);
+  history.replaceState(null, "", "?" + u);
+}
+
+fetch("examples.json").then(r => r.json()).then(d => {
+  all = d.map(e => ({ ...e, title: cleanTitle(e.title), input: e.input_image || e.input }));
+  const counts = {};
+  all.forEach(e => counts[e.category] = (counts[e.category] || 0) + 1);
+  const cats = Object.keys(counts).sort();
+  $("#cats").innerHTML = [`<button class="chip" data-c="all">All <small>${all.length}</small></button>`,
+    ...cats.map(c => `<button class="chip" data-c="${c}">${esc(catName(c))} <small>${counts[c]}</small></button>`)].join("");
+  $("#cats").onclick = e => { const c = e.target.closest(".chip"); if (c) { cat = c.dataset.c; page = 1; render(); } };
+  render();
+});
+$("#q").oninput = () => { page = 1; render(); };
+$("#editsOnly").onchange = $("#gifsOnly").onchange = () => { page = 1; render(); };
+
+function render() {
+  $$("#cats .chip").forEach(c => c.classList.toggle("on", c.dataset.c === cat));
+  const q = $("#q").value.trim().toLowerCase();
+  const list = all.filter(e => (cat === "all" || e.category === cat)
+    && (!$("#editsOnly").checked || e.input)
+    && (!$("#gifsOnly").checked || e.kind === "animation")
+    && (!q || (e.prompt + " " + e.title + " " + e.file).toLowerCase().includes(q)));
+  $("#count").textContent = `${list.length} match${list.length === 1 ? "" : "es"}`;
+  page = renderPager($("#pager"), {
+    total: list.length, page, per, perOptions: [25, 50, 100],
+    onPage: p => { page = p; render(); $("#grid").scrollIntoView({ behavior: "smooth", block: "start" }); },
+    onPer: n => { per = n; localStorage.setItem("sdgen-per", n); page = 1; render(); },
+  });
+  syncUrl();
+  $("#grid").innerHTML = list.slice((page - 1) * per, page * per).map(e => {
+    const i = all.indexOf(e);
+    return `<div class="card">
+      <div class="thumb" data-i="${i}">${e.image
+        ? `<img loading="lazy" src="/${esc(e.image)}" alt="${esc(e.title)}">`
+        : `<div class="missing">Not generated yet${e.input && !e.input_image ? `.<br>Needs <code>${esc(e.input)}</code>` : ""}</div>`}
+        ${e.kind === "animation" ? `<span class="badge">GIF · ${e.frames.length} frames · ${e.fps} fps</span>`
+          : e.input ? `<span class="badge">edit of ${esc(e.input.split("/").pop())}</span>` : ""}</div>
+      <div class="body">
+        <div class="title">${esc(e.title)} <span class="tag">${esc(e.file)}</span></div>
+        <div class="prompt" data-p="${i}" title="Click to expand">${esc(e.prompt)}</div>
+        <div class="chips">${e.size !== "768x768" ? `<span class="tag">${e.size}</span>` : `<span class="tag">768x768</span>`}
+          <span class="tag">seed ${e.seed}</span>${e.steps !== 4 ? `<span class="tag">steps ${e.steps}</span>` : ""}
+          ${e.kind === "animation" ? `<span class="tag">${e.frames.length} frames</span>` : ""}
+          ${cat === "all" ? `<span class="tag">${esc(catName(e.category))}</span>` : ""}</div>
+        <div class="actions">
+          <button class="btn sm primary" data-a="use" data-i="${i}">Use</button>
+          <button class="btn sm" data-a="prompt" data-i="${i}">Copy prompt</button>
+          <button class="btn sm" data-a="cli" data-i="${i}">Copy CLI</button>
+        </div>
+      </div></div>`;
+  }).join("") || `<p class="sub">No examples match.</p>`;
+}
+
+$("#grid").onclick = e => {
+  const p = e.target.closest("[data-p]"); if (p) return p.classList.toggle("open");
+  const t = e.target.closest("[data-i]"); if (!t) return;
+  const ex = all[+t.dataset.i];
+  if (t.classList.contains("thumb")) {
+    if (!ex.image) return;
+    const inputHTML = ex.input_image ? `<label class="f">Input image</label><img src="/${esc(ex.input_image)}" style="max-width:100%;border-radius:6px">` : "";
+    lightbox("/" + ex.image, metaHTML({ ...ex, file: ex.image }) + (ex.note ? `<p class="hint">${esc(ex.note)}</p>` : "") + inputHTML +
+      `<button class="btn primary big" id="lbUse">${ex.kind === "animation" ? "Use these frames" : "Use this prompt"}</button>`);
+    $("#lbUse").onclick = () => openInGenerator(ex);
+    return;
+  }
+  if (t.dataset.a === "use") openInGenerator(ex);
+  if (t.dataset.a === "prompt") copy(ex.kind === "animation" ? ex.frames.map(f => f.prompt).join("\n") : ex.prompt, "Prompt copied");
+  if (t.dataset.a === "cli") copy(cliCommand(ex), ex.kind === "animation" ? "Commands copied" : "CLI command copied");
+};
+</script>
+</body>
+</html>

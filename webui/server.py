@@ -1,0 +1,448 @@
+#!/usr/bin/env python3
+"""sd-gen web UI: a small, dependency-free server.
+
+- Serves the UI from ./static
+- Serves images from ../gen (read-only, path-checked)
+- Sends generate / edit jobs to the stable-diffusion.cpp sd-server through its native
+  job API (/sdcpp/v1/img_gen), selecting the model per request from ../models.json,
+  so switching models needs no restart
+- Saves results to ../gen/web-ui/ with a history.jsonl log
+
+Usage:  python3 server.py [--port 7860] [--bind 127.0.0.1] [--sd-host 127.0.0.1] [--sd-port 8080]
+
+Security: this server is meant for the local machine. It only answers requests whose
+Host header names it (blocks DNS rebinding), only accepts JSON POSTs from its own origin
+(blocks cross-site requests), and only talks to an sd-server on a loopback address
+unless started with --allow-remote-sd.
+"""
+import argparse
+import base64
+import datetime as dt
+import ipaddress
+import json
+import mimetypes
+import os
+import pathlib
+import re
+import shutil
+import struct
+import subprocess
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs, unquote
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parent
+STATIC = HERE / "static"
+GEN = ROOT / "gen"
+OUT_DIR = GEN / "web-ui"
+HISTORY = OUT_DIR / "history.jsonl"
+MODELS_JSON = ROOT / "models.json"
+MODELS_DIR = ROOT / "models"
+STATE_FILE = ROOT / "state" / "webui.json"
+SETUP_MD = ROOT / "README.md"
+PROMPTS_MD = ROOT / "docs" / "SD-GEN-PROMPTS.md"
+
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+mimetypes.add_type("image/svg+xml", ".svg")
+mimetypes.add_type("text/markdown", ".md")
+
+CFG = {"sd_host": "127.0.0.1", "sd_port": 8080}
+SEC = {"hosts": set(), "allow_remote_sd": False}   # filled in main()
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+                               "img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+}
+
+
+def is_loopback(host):
+    host = host.strip().strip("[]")
+    if host == "localhost": return True
+    try: return ipaddress.ip_address(host).is_loopback
+    except ValueError: return False
+LOCK = threading.Lock()          # sd-server handles one job at a time
+STATE = {"busy": False, "started": None, "prompt": None, "job": None, "model": None}
+SIZE_RE = re.compile(r"^(\d{2,4})x(\d{2,4})$")
+NAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def sd_url(path):
+    return f"http://{CFG['sd_host']}:{CFG['sd_port']}{path}"
+
+
+def catalog():
+    """Models from ../models.json, with their sd-server catalog paths and whether all files are present."""
+    d = json.loads(MODELS_JSON.read_text())
+    to_dir, to_slot = d["layout"]["role_to_dir"], d["layout"]["role_to_slot"]
+    out = []
+    for mid, m in d["models"].items():
+        files, installed = {}, True
+        for f in m["files"]:
+            rel = f"{to_dir[f['role']]}/{os.path.basename(f['path'])}"
+            files[to_slot[f["role"]]] = rel
+            installed = installed and (MODELS_DIR / rel).is_file()
+        r, meas = m.get("recipe", {}), m.get("measured", {})
+        timings = [{"size": t["size"], "steps": t["steps"], "s": t["wall_s"]} for t in meas.get("timings", [])
+                   if t.get("wall_s") and t.get("steps") and "edit" not in t.get("mode", "")]
+        out.append({"id": mid, "title": m["title"], "recipe": m["sdcpp_recipe"], "files": files, "installed": installed,
+                    "default": bool(m.get("default")), "edit": bool(m.get("capabilities", {}).get("edit")),
+                    "steps": r.get("steps", 4), "cfg": r.get("cfg", 1.0), "negative": bool(r.get("negative_prompt_works")),
+                    "notes": r.get("notes", ""), "timings": timings, "license": m.get("license")})
+    return out
+
+
+def model_by_id(mid):
+    return next((m for m in catalog() if m["id"] == mid), None)
+
+
+def selected_model():
+    """The model chosen in the UI (saved in ../state/webui.json), else the default one."""
+    try: mid = json.loads(STATE_FILE.read_text()).get("model")
+    except (OSError, ValueError): mid = None
+    models = [m for m in catalog() if m["installed"]]
+    return next((m for m in models if m["id"] == mid), None) or next((m for m in models if m["default"]), None) \
+        or (models[0] if models else None)
+
+
+def select_model(mid):
+    m = model_by_id(mid)
+    if not m or not m["installed"]: raise ValueError(f"Model not installed: {mid}")
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps({"model": m["id"]}))
+    return m
+
+
+def sd_json(path, body=None, timeout=30):
+    data = None if body is None else json.dumps(body).encode()
+    r = urllib.request.Request(sd_url(path), data=data, headers={"Content-Type": "application/json"} if data else {})
+    with urllib.request.urlopen(r, timeout=timeout) as resp:
+        return json.loads(resp.read())
+
+
+_GPU = {"t": 0, "ok": None}
+def gpu_ok():
+    """True if the local sd-server process can use the GPU (member of the render node's group),
+    False if it cannot (it then silently runs on the CPU), None if unknown. Cached for 30 s."""
+    if time.time() - _GPU["t"] < 30: return _GPU["ok"]
+    ok = None
+    try:
+        gid = os.stat("/dev/dri/renderD128").st_gid
+        for pid in filter(str.isdigit, os.listdir("/proc")):
+            try:
+                cmd = open(f"/proc/{pid}/cmdline", "rb").read().split(b"\0")
+                if not cmd[0].endswith(b"sd-server") or str(CFG["sd_port"]).encode() not in cmd: continue
+                groups = next(l for l in open(f"/proc/{pid}/status") if l.startswith("Groups:")).split()[1:]
+                ok = str(gid) in groups or os.stat(f"/proc/{pid}").st_gid == gid
+                break
+            except (OSError, StopIteration):
+                continue
+    except OSError:
+        pass
+    _GPU.update(t=time.time(), ok=ok)
+    return ok
+
+
+def png_clean(png):
+    """Drop the 'dgl' iTXt chunk (it holds absolute model paths, i.e. your username) and return
+    (png, seed) with the seed read from the 'parameters' chunk, which keeps only file basenames."""
+    out, seed, i = [png[:8]], None, 8
+    while i < len(png):
+        n = struct.unpack(">I", png[i:i + 4])[0]
+        chunk, kind = png[i:i + 12 + n], png[i + 4:i + 8]
+        i += 12 + n
+        if kind == b"iTXt":
+            key, rest = png[i - n - 4:i - 4].split(b"\0", 1)
+            if key == b"dgl": continue
+            if key == b"parameters":
+                m = re.search(rb"Seed: (-?\d+)", rest)
+                if m: seed = int(m[1])
+        out.append(chunk)
+    return b"".join(out), seed
+
+
+def safe_gen_path(rel):
+    """Resolve a path under gen/ (accepts 'gen/..' or bare), or None."""
+    rel = unquote(rel).lstrip("/")
+    if rel.startswith("gen/"): rel = rel[4:]
+    p = (GEN / rel).resolve()
+    return p if p.is_file() and GEN.resolve() in p.parents else None
+
+
+def out_folder(folder):
+    """A subfolder of gen/web-ui/ (one level, sanitized) or web-ui itself."""
+    folder = NAME_RE.sub("-", folder or "").strip("-.")
+    d = OUT_DIR / folder if folder else OUT_DIR
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def unique_name(name, folder=None, ext=".png"):
+    name = NAME_RE.sub("-", name).strip("-.") or "image"
+    if not name.lower().endswith(ext): name += ext
+    d = out_folder(folder)
+    p = d / name
+    stem, n = p.stem, 2
+    while p.exists():
+        p = d / f"{stem}-{n}{ext}"; n += 1
+    return p
+
+
+def make_gif(req):
+    """Assemble frames (paths under gen/) into an animated GIF with ffmpeg
+    (palettegen/paletteuse, as in the prompts file) or ImageMagick as fallback."""
+    frames = [safe_gen_path(f) for f in req.get("frames") or []]
+    if len(frames) < 2 or not all(frames): raise ValueError("Need at least two existing frames")
+    fps = max(0.5, min(30.0, float(req.get("fps", 6))))
+    seq = frames + (frames[-2:0:-1] if req.get("pingpong") else [])
+    width = int(req.get("width") or 0)
+    if width and not 64 <= width <= 2048: raise ValueError("GIF width must be 64-2048 px")
+    out = None
+    if req.get("out"):  # rebuild: overwrite a GIF we made before
+        p = (ROOT / req["out"]).resolve()
+        if p.suffix == ".gif" and OUT_DIR.resolve() in p.parents: out = p
+    if not out:
+        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        out = unique_name(req.get("name") or f"anim-{stamp}", req.get("folder"), ".gif")
+    ffmpeg, magick = shutil.which("ffmpeg"), shutil.which("magick") or shutil.which("convert")
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, f in enumerate(seq): os.symlink(f, os.path.join(tmp, f"f{i:04d}.png"))
+        if ffmpeg:
+            cmd = [ffmpeg, "-y", "-v", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%04d.png"),
+                   "-vf", (f"scale={width}:-2:flags=lanczos," if width else "") + "split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse", "-loop", "0", str(out)]
+        elif magick:
+            cmd = [magick, "-delay", str(round(100 / fps)), "-loop", "0", *sorted(
+                os.path.join(tmp, n) for n in os.listdir(tmp)), *(["-resize", f"{width}x"] if width else []), "-layers", "Optimize", str(out)]
+        else:
+            raise RuntimeError("Install ffmpeg (or ImageMagick) to build GIFs")
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        if r.returncode: raise RuntimeError(f"GIF assembly failed: {r.stderr[-400:]}")
+    rec = {"kind": "animation", "file": str(out.relative_to(ROOT)), "frames": [str(f.relative_to(ROOT)) for f in frames],
+           "fps": fps, "pingpong": bool(req.get("pingpong")), "width": width or None, "spec": req.get("spec"),
+           "prompt": req.get("prompt") or "", "size": req.get("size"), "seed": req.get("seed"),
+           "steps": req.get("steps", 4), "cfg": req.get("cfg", 1), "seconds": req.get("seconds"),
+           "model": str(req["model"])[:40] if req.get("model") else None,
+           "kb": round(out.stat().st_size / 1024), "created": dt.datetime.now().isoformat(timespec="seconds")}
+    with HISTORY.open("a") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return rec
+
+
+def generate(req):
+    prompt = (req.get("prompt") or "").strip()
+    if not prompt: raise ValueError("Prompt is empty")
+    size = req.get("size") or "768x768"
+    m = SIZE_RE.match(size)
+    if not m: raise ValueError("Size must look like 1024x1024")
+    w, h = int(m[1]), int(m[2])
+    if w % 16 or h % 16 or w < 256 or h < 256 or w * h > 2048 * 2048:
+        raise ValueError("Width/height must be multiples of 16, from 256 up to 2048x2048")
+    steps = int(req.get("steps", 4)); cfg = float(req.get("cfg", 1)); seed = int(req.get("seed", -1))
+    if seed < 0: seed = int.from_bytes(os.urandom(4), "big") >> 1   # pick it here so it stays exact in JS
+    model = model_by_id(req["model"]) if req.get("model") else selected_model()
+    if not model or not model["installed"]: raise ValueError("No installed model selected")
+
+    input_bytes, input_label = None, None
+    if req.get("input_b64"):
+        input_bytes = base64.b64decode(req["input_b64"].split(",", 1)[-1])
+        input_label = req.get("input_name") or "upload.png"
+    elif req.get("input_path"):
+        p = safe_gen_path(req["input_path"])
+        if not p: raise ValueError(f"Input image not found: {req['input_path']}")
+        input_bytes, input_label = p.read_bytes(), str(p.relative_to(ROOT))
+    if input_bytes and not model["edit"]:
+        raise ValueError(f"{model['title']} can't edit images. Switch to a model that can (FLUX.2 klein 4B).")
+
+    # Native job API: the prompt goes in exactly as typed, so results match `sd-gen` (OpenAI API) pixel for pixel.
+    body = {"prompt": prompt, "width": w, "height": h, "seed": seed, "output_format": "png",
+            "sample_params": {"sample_steps": steps, "guidance": {"txt_cfg": cfg}},
+            "model": {"recipe": model["recipe"], "models": model["files"]}}
+    if input_bytes: body["ref_images"] = [base64.b64encode(input_bytes).decode()]
+
+    if not LOCK.acquire(blocking=False):
+        raise Busy("Another image is being generated. Wait for it to finish.")
+    STATE.update(busy=True, started=time.time(), prompt=prompt, model=model["id"])
+    t0 = time.time()
+    try:
+        job = sd_json("/sdcpp/v1/img_gen", body)
+        STATE["job"] = job["id"]
+        while True:
+            j = sd_json(job["poll_url"])
+            if j["status"] in ("completed", "failed", "cancelled"): break
+            if time.time() - t0 > 1800: raise RuntimeError("Gave up after 30 minutes")
+            time.sleep(0.4)
+        if j["status"] == "cancelled": raise Cancelled("Cancelled")
+        if j["status"] != "completed": raise RuntimeError(f"sd-server: {(j.get('error') or {}).get('message', j['status'])}")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"sd-server returned {e.code}: {e.read()[:500].decode(errors='replace')}")
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"Cannot reach sd-server at {CFG['sd_host']}:{CFG['sd_port']} ({e.reason})")
+    finally:
+        STATE.update(busy=False, started=None, prompt=None, job=None)
+        LOCK.release()
+    elapsed = round(time.time() - t0, 1)
+
+    png, used_seed = png_clean(base64.b64decode(j["result"]["images"][0]["b64_json"]))
+    if used_seed is not None: seed = used_seed
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    out = unique_name(req.get("filename") or f"img-{stamp}", req.get("folder"))
+    out.write_bytes(png)
+    rec = {"file": str(out.relative_to(ROOT)), "model": model["id"], "prompt": prompt, "size": size, "steps": steps,
+           "cfg": cfg, "seed": seed, "input": input_label, "seconds": elapsed,
+           "created": dt.datetime.now().isoformat(timespec="seconds")}
+    if req.get("frame_of"): rec["frame_of"] = str(req["frame_of"])[:80]
+    with HISTORY.open("a") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return rec
+
+
+def history():
+    """Newest first, one entry per file (a rebuilt GIF replaces its older entry).
+    Animation frames are listed inside their GIF, not on their own."""
+    if not HISTORY.exists(): return []
+    latest = {}
+    for ln in HISTORY.read_text().splitlines():
+        try:
+            rec = json.loads(ln)
+            if rec.get("frame_of") or not (ROOT / rec["file"]).exists(): continue
+            latest.pop(rec["file"], None); latest[rec["file"]] = rec
+        except (ValueError, KeyError):
+            pass
+    return list(latest.values())[::-1]
+
+
+def server_status():
+    m = selected_model()
+    extra = {"selected": m["id"] if m else None, "gpu": gpu_ok() if is_loopback(CFG["sd_host"]) else None}
+    try:
+        with urllib.request.urlopen(sd_url("/v1/models"), timeout=3) as r:
+            ok = r.status == 200
+    except Exception as e:
+        return {"online": False, "error": str(getattr(e, "reason", e)), **CFG, **STATE, **extra}
+    return {"online": ok, **CFG, **STATE, **extra}
+
+
+def cancel():
+    if not STATE.get("job"): return {"cancelled": False}
+    sd_json(f"/sdcpp/v1/jobs/{STATE['job']}/cancel", {})
+    return {"cancelled": True}
+
+
+class Busy(Exception):
+    pass
+
+
+class Cancelled(Exception):
+    pass
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *a):
+        if "/api/status" not in (a[0] if a else ""): super().log_message(fmt, *a)
+
+    def send(self, code, body, ctype="application/json", extra=None):
+        if isinstance(body, (dict, list)): body = json.dumps(body, ensure_ascii=False).encode()
+        elif isinstance(body, str): body = body.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        for k, v in {**SECURITY_HEADERS, **(extra or {})}.items(): self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def host_ok(self):
+        """Reject requests for other host names (DNS rebinding)."""
+        if (self.headers.get("Host") or "").lower() in SEC["hosts"]: return True
+        self.send(421, {"error": "Misdirected request: unknown Host header"})
+        return False
+
+    def same_origin_json(self):
+        """POSTs must be JSON (forces a CORS preflight, which we never grant) and, when the
+        browser says where they come from, come from this server's own origin."""
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        origin = self.headers.get("Origin")
+        if ctype != "application/json":
+            self.send(415, {"error": "Content-Type must be application/json"}); return False
+        if origin and urlparse(origin).netloc.lower() not in SEC["hosts"]:
+            self.send(403, {"error": "Cross-origin request refused"}); return False
+        return True
+
+    def do_GET(self):
+        if not self.host_ok(): return
+        u = urlparse(self.path); path = u.path
+        if path == "/api/status": return self.send(200, server_status())
+        if path == "/api/history": return self.send(200, history())
+        if path == "/api/models":
+            m = selected_model()
+            return self.send(200, {"models": catalog(), "selected": m["id"] if m else None})
+        if path == "/api/doc":
+            which = parse_qs(u.query).get("name", ["setup"])[0]
+            f = {"setup": SETUP_MD, "prompts": PROMPTS_MD}.get(which)
+            return self.send(200, f.read_text(), "text/markdown; charset=utf-8") if f and f.exists() \
+                else self.send(404, {"error": "not found"})
+        if path.startswith("/gen/"):
+            p = safe_gen_path(path)
+            if not p: return self.send(404, {"error": "not found"})
+            return self.send(200, p.read_bytes(), mimetypes.guess_type(p.name)[0] or "application/octet-stream",
+                             {"Cache-Control": "max-age=300"})
+        if path == "/": path = "/index.html"
+        p = (STATIC / path.lstrip("/")).resolve()
+        if STATIC.resolve() in p.parents and p.is_file():
+            ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+            if ctype.startswith("text/") or p.suffix in (".js", ".json"): ctype += "; charset=utf-8"
+            return self.send(200, p.read_bytes(), ctype, {"Cache-Control": "no-cache"})
+        self.send(404, {"error": "not found"})
+
+    def do_POST(self):
+        if not self.host_ok() or not self.same_origin_json(): return
+        path = urlparse(self.path).path
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 40 * 1024 * 1024: return self.send(413, {"error": "Request too large"})
+            req = json.loads(self.rfile.read(n) or b"{}")
+            if path == "/api/generate": return self.send(200, generate(req))
+            if path == "/api/gif": return self.send(200, make_gif(req))
+            if path == "/api/model": return self.send(200, select_model(str(req.get("id") or "")))
+            if path == "/api/cancel": return self.send(200, cancel())
+            if path == "/api/config":
+                host = str(req.get("sd_host") or CFG["sd_host"]).strip()
+                if not SEC["allow_remote_sd"] and not is_loopback(host):
+                    raise ValueError("Only a local sd-server (127.0.0.1 / localhost) is allowed. Start with --allow-remote-sd to change that.")
+                CFG["sd_host"] = host
+                if req.get("sd_port"): CFG["sd_port"] = int(req["sd_port"])
+                return self.send(200, server_status())
+            self.send(404, {"error": "not found"})
+        except ValueError as e:
+            self.send(400, {"error": str(e)})
+        except Busy as e:
+            self.send(409, {"error": str(e), "busy": True})
+        except Cancelled as e:
+            self.send(409, {"error": str(e), "cancelled": True})
+        except Exception as e:
+            self.send(502, {"error": str(e)})
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--port", type=int, default=7860)
+    ap.add_argument("--bind", default="127.0.0.1", help="address to listen on (default: this machine only)")
+    ap.add_argument("--allow-remote-sd", action="store_true", help="allow an sd-server that is not on this machine")
+    ap.add_argument("--sd-host", default=CFG["sd_host"])
+    ap.add_argument("--sd-port", type=int, default=CFG["sd_port"])
+    a = ap.parse_args()
+    SEC["allow_remote_sd"] = a.allow_remote_sd
+    if not a.allow_remote_sd and not is_loopback(a.sd_host):
+        ap.error("--sd-host must be a loopback address unless --allow-remote-sd is given")
+    CFG.update(sd_host=a.sd_host, sd_port=a.sd_port)
+    names = {"127.0.0.1", "localhost", "[::1]"} | ({a.bind} if a.bind not in ("0.0.0.0", "::") else set())
+    SEC["hosts"] = {f"{n}:{a.port}" for n in names} | ({n for n in names} if a.port == 80 else set())
+    print(f"sd-gen web UI on http://{a.bind}:{a.port}  ->  sd-server {a.sd_host}:{a.sd_port}")
+    ThreadingHTTPServer((a.bind, a.port), H).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

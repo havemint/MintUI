@@ -15,6 +15,10 @@ Engine (built from source by the installer)
   - stb, miniz, nlohmann/json, cpp-httplib — public domain / MIT
   See the LICENSE files in each sd.cpp submodule for the full texts.
 
+Web UI and CLI
+- webui/ and cli/ use only the Python standard library and plain browser JavaScript; no third-party code, fonts or CDNs.
+- ffmpeg (GIF assembly) is installed as a system package by the installer, not bundled — LGPL/GPL, https://ffmpeg.org
+
 Model weights (downloaded by the user, never redistributed by this project)
 - FLUX.2 klein 4B — Apache 2.0 (default). GGUF: leejet/FLUX.2-klein-4B-GGUF
 - Qwen3-4B (klein 4B text encoder) — Apache 2.0. GGUF: unsloth/Qwen3-4B-GGUF

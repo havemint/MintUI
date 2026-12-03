@@ -38,3 +38,9 @@ __pycache__/
 
 # Engine checkout/build made by install.sh
 engine/
+
+# WebUI: generated images, history and runtime state stay on this machine
+gen/
+state/
+# but keep the WebUI's own icons
+!webui/static/brand/*.png

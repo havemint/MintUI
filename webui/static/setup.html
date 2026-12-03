@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Setup & how-to · sd-gen</title>
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17211f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="sd-gen">
+</head>
+<body>
+<main>
+  <div class="docs">
+    <nav class="toc" id="toc" aria-label="Contents">
+      <div class="tabs" id="tabs">
+        <button class="chip" data-doc="webui">Web UI</button>
+        <button class="chip" data-doc="setup">Server setup</button>
+        <button class="chip" data-doc="prompts">Prompts file</button>
+      </div>
+      <details id="tocBox" open><summary>Contents</summary><div id="tocLinks"></div></details>
+    </nav>
+    <article class="md" id="doc">Loading…</article>
+  </div>
+</main>
+
+<script src="common.js"></script>
+<script src="md.js"></script>
+<script>
+header("setup.html");
+
+const SOURCES = {
+  webui: () => fetch("webui-howto.md").then(r => r.text()),
+  setup: () => fetch("/api/doc?name=setup").then(r => r.text()),
+  prompts: () => fetch("/api/doc?name=prompts").then(r => r.text())
+    .then(t => "# Prompts file\n\nThe raw `docs/SD-GEN-PROMPTS.md`, which the [Examples](examples.html) page is built from.\n\n```bash\n" + t + "\n```"),
+};
+
+let current;
+async function show(name, hash) {
+  current = name;
+  $$("#tabs .chip").forEach(c => c.classList.toggle("on", c.dataset.doc === name));
+  const { html, toc } = renderMarkdown(await SOURCES[name]());
+  $("#doc").innerHTML = html;
+  $("#tocLinks").innerHTML = toc.map(t => `<a href="#${t.id}" class="h${t.n}">${esc(t.text)}</a>`).join("");
+  $$("#doc pre .copy").forEach(b => b.onclick = () => copy(b.nextElementSibling.textContent));
+  if (hash && document.getElementById(hash)) document.getElementById(hash).scrollIntoView();
+  else scrollTo(0, 0);
+  spy();
+}
+$("#tabs").onclick = e => { const c = e.target.closest(".chip"); if (c) { history.replaceState(null, "", "?doc=" + c.dataset.doc); show(c.dataset.doc); } };
+
+function spy() {
+  const hs = $$("#doc h2, #doc h3"); let on = hs[0];
+  for (const h of hs) if (h.getBoundingClientRect().top < 120) on = h;
+  $$("#tocLinks a").forEach(a => a.classList.toggle("on", on && a.getAttribute("href") === "#" + on.id));
+}
+addEventListener("scroll", spy, { passive: true });
+const mobile = matchMedia("(max-width: 720px)");
+if (mobile.matches) $("#tocBox").open = false;
+$("#tocLinks").addEventListener("click", () => { if (mobile.matches) $("#tocBox").open = false; });
+
+// Links like setup.html#9-troubleshooting open the server doc at that heading.
+const params = new URLSearchParams(location.search), hash = location.hash.slice(1);
+show(params.get("doc") || (hash ? "setup" : "webui"), hash);
+</script>
+</body>
+</html>
