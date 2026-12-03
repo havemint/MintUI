@@ -1,0 +1,249 @@
+#!/usr/bin/env bash
+# sd-studio installer v0.1 — Linux (Debian/Ubuntu).
+# Detects OS, GPU and memory, installs build dependencies, builds stable-diffusion.cpp at a
+# pinned commit, downloads the models of a profile (pinned + sha256-verified), runs a smoke test.
+# Safe to re-run: finished steps are verified and skipped.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MODELS_JSON="$ROOT/models.json"
+ENGINE_DIR="${SD_STUDIO_ENGINE:-$ROOT/engine/stable-diffusion.cpp}"
+MODELS_DIR="${SD_STUDIO_MODELS:-$ROOT/models}"
+OUT_DIR="$ROOT/outputs/smoke"
+
+PROFILE=auto BACKEND=auto DRY=0
+SKIP_DEPS=0 SKIP_BUILD=0 SKIP_MODELS=0 SKIP_SMOKE=0
+NEED_RELOGIN=0
+
+usage() {
+  cat <<'EOF'
+usage: ./install.sh [options]
+
+  --profile <lite|standard|auto>  models to download (default: auto, from detected memory)
+  --backend <vulkan|cpu|auto>     sd.cpp backend (default: auto, from detected GPU)
+  --dry-run                       show what would happen; change nothing
+  --skip-deps                     do not install system packages
+  --skip-build                    do not build stable-diffusion.cpp
+  --skip-models                   do not download models
+  --skip-smoke                    do not run the smoke test
+  -h, --help                      this help
+
+Environment: SD_STUDIO_ENGINE (sd.cpp checkout), SD_STUDIO_MODELS (model folder).
+Only tested on: Ubuntu 26.04, AMD Radeon 8060S (Vulkan). Everything else is untested.
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --profile) PROFILE="${2:?}"; shift 2 ;;
+    --backend) BACKEND="${2:?}"; shift 2 ;;
+    --dry-run) DRY=1; shift ;;
+    --skip-deps) SKIP_DEPS=1; shift ;;
+    --skip-build) SKIP_BUILD=1; shift ;;
+    --skip-models) SKIP_MODELS=1; shift ;;
+    --skip-smoke) SKIP_SMOKE=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "unknown option: $1 (see --help)" >&2; exit 2 ;;
+  esac
+done
+case "$PROFILE" in lite|standard|auto) ;; *) echo "bad --profile: $PROFILE" >&2; exit 2 ;; esac
+case "$BACKEND" in vulkan|cpu|auto) ;; *) echo "bad --backend: $BACKEND" >&2; exit 2 ;; esac
+
+if [ -t 1 ]; then B=$'\033[1m' Y=$'\033[33m' R=$'\033[31m' N=$'\033[0m'; else B='' Y='' R='' N=''; fi
+step() { printf '\n%s==> %s%s\n' "$B" "$*" "$N"; }
+info() { printf '    %s\n' "$*"; }
+warn() { printf '%s    warning: %s%s\n' "$Y" "$*" "$N" >&2; }
+die()  { printf '%serror: %s%s\n' "$R" "$*" "$N" >&2; exit 1; }
+run()  { if [ "$DRY" = 1 ]; then printf '    [dry-run] %s\n' "$*"; else "$@"; fi; }
+
+command -v python3 >/dev/null || die "python3 is required (sudo apt-get install python3)"
+[ -f "$MODELS_JSON" ] || die "models.json not found next to install.sh"
+
+# json <python expression over `d`> — prints the result of reading models.json
+json() { python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=eval(sys.argv[2]); print("\n".join(map(str,r)) if isinstance(r,list) else r)' "$MODELS_JSON" "$1"; }
+
+# ---------------------------------------------------------------- detect
+step "Detecting system"
+# shellcheck source=/dev/null
+[ -r /etc/os-release ] && . /etc/os-release
+OS_ID="${ID:-unknown}"; OS_LIKE="${ID_LIKE:-}"
+APT=0; case " $OS_ID $OS_LIKE " in *" debian "*|*" ubuntu "*) APT=1 ;; esac
+info "OS: ${PRETTY_NAME:-$OS_ID} ($(uname -m))"
+[ "$(uname -s)" = Linux ] || die "this installer is for Linux; macOS/Windows are not supported yet"
+
+RAM_GIB=$(awk '/^MemTotal:/ {printf "%d", $2/1048576 + 0.5}' /proc/meminfo)
+GPU_VENDOR=none VRAM_GIB=0 GPU_NOTE=""
+for dev in /sys/class/drm/card[0-9]*/device; do
+  [ -r "$dev/vendor" ] || continue
+  case "$(cat "$dev/vendor")" in
+    0x1002) GPU_VENDOR=amd ;;
+    0x8086) if [ "$GPU_VENDOR" = none ]; then GPU_VENDOR=intel; fi ;;
+    0x10de) GPU_VENDOR=nvidia ;;
+    *) continue ;;
+  esac
+  if [ -r "$dev/mem_info_vram_total" ]; then
+    v=$(awk '{printf "%d", $1/1073741824 + 0.5}' "$dev/mem_info_vram_total")
+    if [ "$v" -gt "$VRAM_GIB" ]; then VRAM_GIB=$v; fi
+  fi
+done
+TOTAL_GIB=$((RAM_GIB + VRAM_GIB))
+info "Memory: ${RAM_GIB} GiB RAM + ${VRAM_GIB} GiB dedicated VRAM = ${TOTAL_GIB} GiB"
+
+if [ "$BACKEND" = auto ]; then
+  case "$GPU_VENDOR" in
+    amd)    BACKEND=vulkan; GPU_NOTE="tested (Radeon 8060S only)" ;;
+    intel)  BACKEND=vulkan; GPU_NOTE="untested" ;;
+    nvidia) BACKEND=vulkan; GPU_NOTE="untested; CUDA would likely be faster but is not supported by this installer yet" ;;
+    none)   BACKEND=cpu;    GPU_NOTE="no GPU found; CPU generation is very slow" ;;
+  esac
+fi
+info "GPU: $GPU_VENDOR -> backend $BACKEND ${GPU_NOTE:+($GPU_NOTE)}"
+
+if [ "$PROFILE" = auto ]; then
+  MIN=$(json 'd["auto_profile"]["min_total_gib"]')
+  if [ "$TOTAL_GIB" -ge "$MIN" ]; then PROFILE=standard; else PROFILE=lite; fi
+  info "Profile: $PROFILE (auto: standard needs >= ${MIN} GiB total; threshold not yet validated)"
+else
+  info "Profile: $PROFILE"
+fi
+mapfile -t MODEL_IDS < <(json "d['profiles']['$PROFILE']['models']")
+info "Models: ${MODEL_IDS[*]}"
+
+# ---------------------------------------------------------------- deps
+step "System packages"
+mapfile -t PKGS < <(json 'd["engine"]["apt_build_deps"]')
+[ "$BACKEND" = vulkan ] && mapfile -t -O "${#PKGS[@]}" PKGS < <(json 'd["engine"]["apt_vulkan_deps"]')
+if [ "$SKIP_DEPS" = 1 ]; then
+  info "skipped (--skip-deps). Needed: ${PKGS[*]}"
+elif [ "$APT" != 1 ]; then
+  die "automatic package install supports Debian/Ubuntu only. Install the equivalents of: ${PKGS[*]} then re-run with --skip-deps"
+else
+  MISSING=()
+  for p in "${PKGS[@]}"; do
+    dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed' || MISSING+=("$p")
+  done
+  if [ "${#MISSING[@]}" -eq 0 ]; then
+    info "all present: ${PKGS[*]}"
+  else
+    info "installing: ${MISSING[*]}"
+    run sudo apt-get update -q
+    run sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q "${MISSING[@]}"
+  fi
+fi
+
+if [ "$BACKEND" = vulkan ]; then
+  RENDER_NODE=""
+  for n in /dev/dri/renderD*; do if [ -e "$n" ]; then RENDER_NODE=$n; break; fi; done
+  if [ -z "$RENDER_NODE" ]; then
+    warn "no /dev/dri/renderD* device; the GPU driver may not be loaded"
+  elif [ ! -r "$RENDER_NODE" ] || [ ! -w "$RENDER_NODE" ]; then
+    NODE_GROUP=$(stat -c %G "$RENDER_NODE")
+    if id -nG "$USER" | tr ' ' '\n' | grep -qx "$NODE_GROUP"; then
+      info "$USER is in group $NODE_GROUP, but this session started before that (fresh login needed)"
+    else
+      info "adding $USER to the render and video groups (GPU access)"
+      run sudo usermod -aG render,video "$USER"
+    fi
+    NEED_RELOGIN=1
+  else
+    info "GPU access OK ($RENDER_NODE)"
+  fi
+fi
+
+# ---------------------------------------------------------------- build
+step "stable-diffusion.cpp"
+SD_REPO=$(json 'd["engine"]["repo"]')
+SD_COMMIT=$(json 'd["engine"]["commit"]')
+SD_CLI="$ENGINE_DIR/build/bin/sd-cli"
+STAMP="$ENGINE_DIR/build/.sd-studio-build"
+WANT_STAMP="$SD_COMMIT $BACKEND"
+if [ "$SKIP_BUILD" = 1 ]; then
+  info "skipped (--skip-build)"
+elif [ -x "$SD_CLI" ] && [ "$(cat "$STAMP" 2>/dev/null)" = "$WANT_STAMP" ]; then
+  info "already built: ${SD_COMMIT:0:7} ($BACKEND) in $ENGINE_DIR"
+else
+  if [ ! -d "$ENGINE_DIR/.git" ]; then
+    run mkdir -p "$(dirname "$ENGINE_DIR")"
+    run git clone --quiet --recursive "$SD_REPO" "$ENGINE_DIR"
+  fi
+  run git -C "$ENGINE_DIR" fetch --quiet origin
+  run git -C "$ENGINE_DIR" checkout --quiet "$SD_COMMIT"
+  run git -C "$ENGINE_DIR" submodule update --quiet --init --recursive
+  CMAKE_FLAGS=(-DCMAKE_BUILD_TYPE=Release)
+  [ "$BACKEND" = vulkan ] && CMAKE_FLAGS+=(-DSD_VULKAN=ON)
+  info "building ${SD_COMMIT:0:7} ($BACKEND); takes a few minutes. Log: $ENGINE_DIR/build.log"
+  if [ "$DRY" = 1 ]; then
+    run cmake -S "$ENGINE_DIR" -B "$ENGINE_DIR/build" "${CMAKE_FLAGS[@]}"
+    run cmake --build "$ENGINE_DIR/build" --config Release -j"$(nproc)"
+  else
+    t0=$SECONDS
+    { cmake -S "$ENGINE_DIR" -B "$ENGINE_DIR/build" "${CMAKE_FLAGS[@]}" &&
+      cmake --build "$ENGINE_DIR/build" --config Release -j"$(nproc)"; } > "$ENGINE_DIR/build.log" 2>&1 ||
+      { tail -20 "$ENGINE_DIR/build.log" >&2; die "build failed; see $ENGINE_DIR/build.log"; }
+    echo "$WANT_STAMP" > "$STAMP"
+    info "built in $((SECONDS - t0)) s"
+  fi
+fi
+if [ "$DRY" = 0 ] && [ "$SKIP_BUILD" = 0 ]; then
+  # a session that predates the render-group change cannot see the GPU; sudo -u starts a fresh one
+  AS_USER=(); if [ "$NEED_RELOGIN" = 1 ]; then AS_USER=(sudo -u "$USER"); fi
+  DEVICES=$("${AS_USER[@]}" "$SD_CLI" --list-devices 2>/dev/null | grep -vE '^ggml_' || true)
+  printf '%s\n' "$DEVICES" | sed 's/^/    device: /'
+  if [ "$BACKEND" = vulkan ] && ! grep -q '^Vulkan' <<<"$DEVICES"; then
+    warn "built for Vulkan but no Vulkan device is visible; generation would fall back to the CPU"
+  fi
+fi
+
+# ---------------------------------------------------------------- models
+step "Models ($PROFILE)"
+# one line per file: model_id<TAB>repo<TAB>revision<TAB>path<TAB>sha256<TAB>size
+mapfile -t FILES < <(json "[f'{m}\t{f[\"repo\"]}\t{f[\"revision\"]}\t{f[\"path\"]}\t{f[\"sha256\"]}\t{f[\"size\"]}' for m in d['profiles']['$PROFILE']['models'] for f in d['models'][m]['files']]")
+if [ "$SKIP_MODELS" = 1 ]; then
+  info "skipped (--skip-models)"
+else
+  NEED=0
+  for line in "${FILES[@]}"; do
+    IFS=$'\t' read -r mid repo rev path sha size <<<"$line"
+    [ -f "$MODELS_DIR/$mid/$(basename "$path")" ] || NEED=$((NEED + size))
+  done
+  mkdir -p "$MODELS_DIR"
+  FREE=$(df -B1 --output=avail "$MODELS_DIR" | tail -1)
+  info "to download: $((NEED / 1073741824)) GiB, free: $((FREE / 1073741824)) GiB"
+  [ "$NEED" -lt "$FREE" ] || die "not enough disk space in $MODELS_DIR"
+  for line in "${FILES[@]}"; do
+    IFS=$'\t' read -r mid repo rev path sha size <<<"$line"
+    run python3 -I "$ROOT/scripts/hf_fetch.py" "$repo" "$path" "$MODELS_DIR/$mid" --revision "$rev" --expect-sha256 "$sha"
+  done
+fi
+
+# ---------------------------------------------------------------- smoke test
+step "Smoke test (klein 4B, 512x512, 4 steps)"
+if [ "$SKIP_SMOKE" = 1 ] || [ "$DRY" = 1 ]; then
+  info "skipped"
+else
+  K="$MODELS_DIR/flux2-klein-4b"
+  mkdir -p "$OUT_DIR"
+  SMOKE=("$SD_CLI" --diffusion-model "$K/flux-2-klein-4b-Q8_0.gguf" --llm "$K/Qwen3-4B-Q8_0.gguf"
+         --vae "$K/flux2-vae.safetensors" -p "a red apple on a wooden table, photo"
+         --steps 4 --cfg-scale 1 -s 42 -W 512 -H 512 -o "$OUT_DIR/install-smoke.png")
+  # new group membership only applies to new logins; sudo -u starts a fresh one
+  if [ "$NEED_RELOGIN" = 1 ]; then SMOKE=(sudo -u "$USER" "${SMOKE[@]}"); fi
+  rm -f "$OUT_DIR/install-smoke.png"
+  t0=$SECONDS
+  "${SMOKE[@]}" > "$OUT_DIR/install-smoke.log" 2>&1 ||
+    { tail -20 "$OUT_DIR/install-smoke.log" >&2; die "smoke test failed; see $OUT_DIR/install-smoke.log"; }
+  python3 -I -c 'import sys,struct; d=open(sys.argv[1],"rb").read(24); assert d[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",d[16:24])==(512,512)' \
+    "$OUT_DIR/install-smoke.png" || die "smoke test produced no valid 512x512 PNG"
+  if [ "$BACKEND" = vulkan ] && ! grep -q 'Vulkan0' "$OUT_DIR/install-smoke.log"; then
+    die "smoke test ran, but not on the GPU (no Vulkan0 in $OUT_DIR/install-smoke.log)"
+  fi
+  info "OK in $((SECONDS - t0)) s -> $OUT_DIR/install-smoke.png"
+fi
+
+# ---------------------------------------------------------------- done
+step "Done"
+info "sd-cli:    $SD_CLI"
+info "sd-server: $ENGINE_DIR/build/bin/sd-server"
+info "models:    $MODELS_DIR (${MODEL_IDS[*]})"
+[ "$NEED_RELOGIN" = 1 ] && warn "log out and back in so your user can use the GPU without sudo"
+info "next: see README.md (start the server on 127.0.0.1, then: source cli/sd-gen.sh; sd-gen \"a prompt\" out.png)"

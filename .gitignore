@@ -1,0 +1,40 @@
+# Model weights and large binaries — never commit
+*.gguf
+*.safetensors
+*.ckpt
+*.pt
+*.bin
+*.onnx
+models/
+
+# Generated output
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.avi
+*.mp4
+!docs/**/*.png
+outputs/
+
+# Logs and runtime
+*.log
+logs/
+*.pid
+
+# Secrets — never commit
+.env
+*.token
+hf_token*
+id_*
+*.pem
+
+# Build / editor
+build/
+__pycache__/
+.venv/
+.DS_Store
+
+# Engine checkout/build made by install.sh
+engine/

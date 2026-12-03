@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "notes": [
+    "Every number under 'measured' was measured on the hardware named in that block. Anything not measured is absent or marked untested.",
+    "Files are pinned to a repo commit and sha256. install.sh refuses a file whose hash differs.",
+    "Licences were checked on 2026-12-03 via the Hugging Face API. Re-verify at every release."
+  ],
+  "engine": {
+    "name": "stable-diffusion.cpp",
+    "repo": "https://github.com/leejet/stable-diffusion.cpp",
+    "commit": "95bb623c301d6d7ececcc70c474bec8958afe36f",
+    "license": "MIT",
+    "apt_build_deps": ["build-essential", "cmake", "git", "libcurl4-openssl-dev", "python3"],
+    "apt_vulkan_deps": ["libvulkan-dev", "vulkan-tools", "glslc", "spirv-headers"]
+  },
+  "profiles": {
+    "lite": {
+      "models": ["flux2-klein-4b"],
+      "description": "klein 4B only. About 8.6 GB of downloads."
+    },
+    "standard": {
+      "models": ["flux2-klein-4b", "qwen-image"],
+      "description": "klein 4B for speed, Qwen Image for text. About 37 GB of downloads."
+    }
+  },
+  "auto_profile": {
+    "rule": "standard if (system RAM + dedicated VRAM) >= min_total_gib, else lite",
+    "min_total_gib": 48,
+    "status": "proposed, untested below 62 GiB: only one machine (30 GiB RAM + 32 GiB VRAM) has run Qwen Image Q8"
+  },
+  "models": {
+    "flux2-klein-4b": {
+      "title": "FLUX.2 klein 4B (distilled), Q8_0",
+      "license": "apache-2.0",
+      "default": true,
+      "family": "flux2_klein",
+      "files": [
+        {"role": "diffusion_model", "flag": "--diffusion-model", "repo": "leejet/FLUX.2-klein-4B-GGUF", "revision": "3b1f5a9dc3abb32238b053aeb3d823c30afdacbd", "path": "flux-2-klein-4b-Q8_0.gguf", "size": 4300629440, "sha256": "0bba6951258ec8f92d51114a8fa13e66828297bfff58a738f52729b3ef66fa28", "license": "apache-2.0"},
+        {"role": "text_encoder", "flag": "--llm", "repo": "unsloth/Qwen3-4B-GGUF", "revision": "22c9fc8a8c7700b76a1789366280a6a5a1ad1120", "path": "Qwen3-4B-Q8_0.gguf", "size": 4280405792, "sha256": "eed555233267a33c7e8ee31682762cc7751b3f6d224039086e0e846f05fffa5d", "license": "apache-2.0"},
+        {"role": "vae", "flag": "--vae", "repo": "Comfy-Org/flux2-klein-4B", "revision": "5b3abca5c0dc1ecd4eaf3340868d09063fc1c965", "path": "split_files/vae/flux2-vae.safetensors", "size": 336211292, "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3", "license": "apache-2.0", "note": "Same file as ae.safetensors in the gated black-forest-labs/FLUX.2-dev repo; this copy needs no login."}
+      ],
+      "recipe": {
+        "steps": 4,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "extra_flags": [],
+        "negative_prompt_works": false,
+        "notes": "Distilled: CFG 1, so negative prompts have no effect."
+      },
+      "measured": {
+        "hardware": "GMKtec EVO-X2, Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM, Vulkan RADV Mesa 26.0.8, sd.cpp 95bb623",
+        "date": "2026-12-03",
+        "timings": [
+          {"mode": "sd-cli txt2img", "size": "768x768", "steps": 4, "sampling_s": 5.4, "vae_decode_s": 1.2, "wall_s": 7.8},
+          {"mode": "sd-cli txt2img", "size": "1024x1024", "steps": 4, "sampling_s": 9.6, "vae_decode_s": 1.9, "wall_s": 12.9},
+          {"mode": "sd-server txt2img", "size": "1024x1024", "steps": 4, "wall_s": 12},
+          {"mode": "sd-server edit", "size": "1024x1024", "steps": 4, "wall_s": 25}
+        ],
+        "max_tested_size": "1024x1024",
+        "text_ladder": "3/5 exact, seed 5: OPEN, FRESH BREAD, ДОБРЕ ДОШЛИ correct; TRAIL RUN 2026 and the long sentence misspelled"
+      }
+    },
+    "qwen-image": {
+      "title": "Qwen Image, Q8_0",
+      "license": "apache-2.0",
+      "default": false,
+      "family": "qwen_image",
+      "files": [
+        {"role": "diffusion_model", "flag": "--diffusion-model", "repo": "QuantStack/Qwen-Image-GGUF", "revision": "257f261fa92593bed760aa6fa3f7921a49fea00f", "path": "Qwen_Image-Q8_0.gguf", "size": 21761817120, "sha256": "43142b32778dc0568c27395abc6f8291ac53f1de0b98eed919712cf161f248de", "license": "apache-2.0"},
+        {"role": "text_encoder", "flag": "--llm", "repo": "mradermacher/Qwen2.5-VL-7B-Instruct-GGUF", "revision": "cfa2baa09946b211c107e6e104948987a64dd2c1", "path": "Qwen2.5-VL-7B-Instruct.Q8_0.gguf", "size": 8098524160, "sha256": "577bfb3e41f93f00414e594c56a38bbe91207b3b636ab7faf343e34a20aa73ca", "license": "apache-2.0", "note": "GGUF repo declares no licence; upstream Qwen/Qwen2.5-VL-7B-Instruct is apache-2.0. The sd.cpp docs spell this file with a dash (-Q8_0), which does not exist."},
+        {"role": "vae", "flag": "--vae", "repo": "Comfy-Org/Qwen-Image_ComfyUI", "revision": "1f12b17be14c89b026c51a91d67c32f84bb047bc", "path": "split_files/vae/qwen_image_vae.safetensors", "size": 253806246, "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f", "license": "apache-2.0"}
+      ],
+      "recipe": {
+        "steps": 20,
+        "cfg": 3.0,
+        "sampler": "euler",
+        "extra_flags": ["--flow-shift", "3", "--offload-to-cpu", "--flash-attn", "off,diffusion=on"],
+        "negative_prompt_works": true,
+        "default_negative": "gibberish text, extra buttons, extra menu items, small unreadable text, random icons, lorem ipsum, watermark, clutter",
+        "notes": "CFG > 1 runs two passes per step. Needs the klein server stopped on 64 GB machines (loading both together is untested)."
+      },
+      "measured": {
+        "hardware": "GMKtec EVO-X2, Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM, Vulkan RADV Mesa 26.0.8, sd.cpp 95bb623",
+        "date": "2026-12-03",
+        "timings": [
+          {"mode": "sd-cli txt2img", "size": "1024x640", "steps": 20, "s_per_it": 6.70, "sampling_s": 149.5, "vae_decode_s": 2.1, "wall_s": 156}
+        ],
+        "max_tested_size": "1024x640",
+        "text_test": "Landing-page prompt: all requested text correct (Home, Shop, About, Run Higher, Shop Now); also invented a logo, a subheadline and a second button with unreadable text"
+      }
+    }
+  }
+}
