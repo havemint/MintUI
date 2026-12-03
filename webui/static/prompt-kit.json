@@ -1,0 +1,453 @@
+{
+ "chips": {
+  "Style": [
+   "photograph",
+   "documentary photo, 35mm",
+   "flat vector illustration",
+   "risograph-style flat illustration, grainy print texture",
+   "isometric 3D render",
+   "claymation, plasticine texture",
+   "low-poly 3D",
+   "linocut print",
+   "cyanotype",
+   "stained glass",
+   "papercraft diorama",
+   "pixel art, 32-bit style",
+   "watercolor illustration",
+   "art deco poster",
+   "technical drawing",
+   "blueprint, white linework on blue paper",
+   "hand-painted",
+   "Pixar-like stylization",
+   "glossy plastic 3D",
+   "storyboard frame in loose ink"
+  ],
+  "Lighting": [
+   "golden hour",
+   "soft studio lighting",
+   "soft key light",
+   "soft rim light",
+   "natural window light",
+   "dramatic side lighting",
+   "moody lighting",
+   "warm street light",
+   "soft overcast light",
+   "backlit by sunlight",
+   "moonlight",
+   "warm afternoon light",
+   "neon glow",
+   "even lighting, no shadows",
+   "sunrise"
+  ],
+  "Camera": [
+   "85mm lens",
+   "35mm",
+   "24mm tilt-shift lens",
+   "wide-angle",
+   "macro photograph",
+   "shallow depth of field",
+   "tilt-shift depth of field",
+   "top-down view",
+   "aerial view",
+   "three-quarter view",
+   "side view",
+   "close-up",
+   "long exposure motion blur",
+   "cinematic composition"
+  ],
+  "Composition": [
+   "centered composition",
+   "generous padding",
+   "plain light background",
+   "seamless light grey background",
+   "plain white background",
+   "the left third calm and uncluttered for overlaid text",
+   "lots of breathing room",
+   "evenly spaced grid",
+   "symmetrical",
+   "minimal background"
+  ],
+  "Palette": [
+   "limited palette of teal, orange and cream",
+   "deep indigo, violet, warm coral and cream",
+   "muted forest green and cream",
+   "bold saturated colors",
+   "clean pastel colors",
+   "monochrome black on white",
+   "warm retro 1970s film look",
+   "terracotta and cream palette",
+   "jewel tones",
+   "two-color orange and cream"
+  ],
+  "Detail": [
+   "ultra detailed",
+   "high detail",
+   "grainy texture",
+   "soft shadows",
+   "ambient occlusion",
+   "ray-traced reflections",
+   "visible fingerprints",
+   "distressed texture",
+   "fine grain",
+   "clean edges"
+  ],
+  "Edit": [
+   "keep everything else identical",
+   "change nothing else",
+   "keep the composition",
+   "same camera angle",
+   "keep the face and clothing identical",
+   "matching the existing lighting and perspective",
+   "keep the exact silhouette and proportions"
+  ],
+  "Text": [
+   "large centered uppercase sans-serif letters",
+   "high contrast",
+   "on a plain flat surface",
+   "one line of text"
+  ]
+ },
+ "templates": [
+  {
+   "group": "Photo",
+   "name": "Portrait",
+   "prompt": "close-up portrait of [a person], [expression or action], natural window light, 85mm photograph"
+  },
+  {
+   "group": "Photo",
+   "name": "Product shot",
+   "prompt": "studio product shot of [a product] on [a surface], soft rim light, minimal background, commercial photography",
+   "size": "1024x1024"
+  },
+  {
+   "group": "Photo",
+   "name": "Food flat lay",
+   "prompt": "top-down flat lay of [foods] on [a table], natural window light, food photography",
+   "size": "1024x1024"
+  },
+  {
+   "group": "Photo",
+   "name": "Landscape",
+   "prompt": "[a landscape] at [time of day], [weather], wide-angle photograph, ultra detailed",
+   "size": "1344x768"
+  },
+  {
+   "group": "Photo",
+   "name": "Architecture",
+   "prompt": "modern [building] in [a setting], floor-to-ceiling glazing, golden hour, wide-angle architectural photograph",
+   "size": "1344x768"
+  },
+  {
+   "group": "Photo",
+   "name": "Interior",
+   "prompt": "[a room] with [key materials], [furniture], warm afternoon light, interior design photography",
+   "size": "1344x768"
+  },
+  {
+   "group": "Illustration",
+   "name": "Flat vector",
+   "prompt": "flat vector illustration of [a subject] [doing something], bold shapes, limited palette of [three colors]"
+  },
+  {
+   "group": "Illustration",
+   "name": "Risograph series",
+   "prompt": "[a subject], risograph-style flat illustration, grainy print texture, limited palette of deep teal, burnt orange, cream and charcoal, bold simple shapes, soft paper texture, centered composition",
+   "size": "1024x1024"
+  },
+  {
+   "group": "Illustration",
+   "name": "Isometric feature",
+   "prompt": "isometric illustration of [an object] with [details], flat modern illustration style, soft gradients, rounded shapes",
+   "size": "1024x1024"
+  },
+  {
+   "group": "Illustration",
+   "name": "Line icon",
+   "prompt": "[an object] icon, line style, single black icon glyph centered on a plain white background, flat monochrome, uniform thick rounded stroke, generous padding",
+   "size": "512x512"
+  },
+  {
+   "group": "3D",
+   "name": "Diorama",
+   "prompt": "isometric 3D render of a tiny [scene] on a floating square island, miniature details, soft studio lighting, clean pastel colors, tilt-shift depth of field"
+  },
+  {
+   "group": "3D",
+   "name": "Claymation",
+   "prompt": "a cute 3D claymation [character] [doing something], plasticine texture with visible fingerprints, soft shadows, shallow depth of field, studio backdrop"
+  },
+  {
+   "group": "3D",
+   "name": "App icon",
+   "prompt": "a 3D rendered app icon of [an object], soft glossy plastic, rounded edges, subtle gradient, ambient occlusion, centered on a plain light background"
+  },
+  {
+   "group": "Design",
+   "name": "Poster with headline",
+   "prompt": "a vertical poster for [an event], headline that reads exactly \"[2-4 WORDS]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat surface, [a visual motif] in [two colors], grainy screen-print style, generous margins",
+   "size": "1024x1440"
+  },
+  {
+   "group": "Design",
+   "name": "Website hero (no text)",
+   "prompt": "a wide website hero image of [a scene], the left third calm and uncluttered for overlaid text, soft depth of field",
+   "size": "1536x512"
+  },
+  {
+   "group": "Design",
+   "name": "Social post",
+   "prompt": "an Instagram post design for [a business], headline that reads exactly \"[2-3 WORDS]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat surface, flat illustration of [an object], [palette], lots of breathing room",
+   "size": "1024x1280"
+  },
+  {
+   "group": "Design",
+   "name": "Seamless pattern",
+   "prompt": "a seamless repeating pattern of [motifs] in [colors] on [background color], flat design",
+   "size": "1024x1024"
+  },
+  {
+   "group": "Text & lettering",
+   "name": "Sign",
+   "size": "1024x1024",
+   "prompt": "a [material] sign on [a wall or post] that reads exactly \"[1-4 WORDS]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat surface, [lighting], photograph"
+  },
+  {
+   "group": "Text & lettering",
+   "name": "Storefront",
+   "size": "1344x1024",
+   "prompt": "a [type of shop] storefront with one large sign above the door that reads exactly \"[SHOP NAME]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat panel, [time of day], photograph"
+  },
+  {
+   "group": "Text & lettering",
+   "name": "Word mark / logo",
+   "size": "1024x1024",
+   "prompt": "a minimal logo: the word that reads exactly \"[BRAND]\" in large centered bold uppercase sans-serif letters, [color] on a plain [background color] background, high contrast, flat vector, generous padding"
+  },
+  {
+   "group": "Text & lettering",
+   "name": "Book or album cover",
+   "size": "1024x1440",
+   "prompt": "a [genre] book cover, title that reads exactly \"[2-4 WORDS]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat band of color, [illustration below the title]"
+  },
+  {
+   "group": "Text & lettering",
+   "name": "T-shirt print",
+   "size": "1024x1024",
+   "prompt": "a t-shirt graphic: [a simple illustration] above the word that reads exactly \"[WORD]\" in large centered uppercase sans-serif letters, high contrast, isolated on a plain background, screen-print style"
+  },
+  {
+   "group": "Text & lettering",
+   "name": "Fix garbled text (edit)",
+   "needsInput": true,
+   "prompt": "Correct the text so it reads exactly \"[EXACT TEXT]\" in large uppercase sans-serif letters, high contrast, on a plain flat surface. Keep everything else identical."
+  },
+  {
+   "group": "Text & lettering",
+   "name": "Add a second text (edit)",
+   "needsInput": true,
+   "prompt": "Add one line of text that reads exactly \"[1-4 WORDS]\" in large uppercase sans-serif letters, [where], high contrast, on a plain flat surface. Keep everything else identical."
+  },
+  {
+   "group": "Game art",
+   "name": "Character turnaround",
+   "prompt": "character turnaround sheet of [a character]: front, side and back views side by side, same character, neutral pose, plain white background, even lighting",
+   "size": "1344x768"
+  },
+  {
+   "group": "Game art",
+   "name": "Sprite sheet",
+   "prompt": "pixel art sprite sheet of [a character]: idle, run, jump and fall poses in a row, 32-bit style, limited palette, plain background",
+   "size": "1344x768"
+  },
+  {
+   "group": "Game art",
+   "name": "Level environment",
+   "prompt": "a colorful 3D platformer level: [terrain] connected by [bridges or paths], [landmarks], collectible glowing gems, bright blue sky, game screenshot",
+   "size": "1344x768"
+  },
+  {
+   "group": "Edit an image",
+   "name": "Time of day",
+   "prompt": "Same scene and camera angle, now at [time of day] with [lighting]. Change nothing else.",
+   "needsInput": true
+  },
+  {
+   "group": "Edit an image",
+   "name": "Material / color swap",
+   "prompt": "Same product, same shape and camera angle. Change the [part] to [material or color]. Change nothing else.",
+   "needsInput": true
+  },
+  {
+   "group": "Edit an image",
+   "name": "Add an object",
+   "prompt": "Add [an object] [where], matching the existing lighting and perspective. Change nothing else.",
+   "needsInput": true
+  },
+  {
+   "group": "Edit an image",
+   "name": "White background",
+   "prompt": "Remove the background completely and replace it with a solid pure white background. Keep the [subject] exactly the same: same shape, colors, lighting and reflections. Clean, sharp edges.",
+   "needsInput": true
+  },
+  {
+   "group": "Edit an image",
+   "name": "Sketch to render",
+   "prompt": "Turn this sketch into a [photorealistic render or style]. Keep the exact silhouette and proportions. [Material or finish], studio lighting.",
+   "needsInput": true
+  },
+  {
+   "group": "Edit an image",
+   "name": "Same character, new scene",
+   "prompt": "The same character, same outfit and style, now [new scene or action]. Keep the face, colors and proportions identical.",
+   "needsInput": true
+  },
+  {
+   "group": "Animated GIF",
+   "name": "Flicker (chained edits)",
+   "anim": true,
+   "fps": 6,
+   "prompt": "[a campfire at night in a forest], photo",
+   "frames": [
+    {
+     "prompt": "same [campfire], [flames leaning left], keep everything else identical",
+     "mode": "prev"
+    },
+    {
+     "prompt": "same [campfire], [flames leaning right], keep everything else identical",
+     "mode": "prev"
+    },
+    {
+     "prompt": "same [campfire], [flames tall and straight], keep everything else identical",
+     "mode": "prev"
+    }
+   ]
+  },
+  {
+   "group": "Animated GIF",
+   "name": "Blink (same seed)",
+   "anim": true,
+   "fps": 2,
+   "prompt": "[a cat sitting on a windowsill], eyes open, photo",
+   "frames": [
+    {
+     "prompt": "[a cat sitting on a windowsill], eyes closed, photo",
+     "mode": "new"
+    }
+   ]
+  },
+  {
+   "group": "Animated GIF",
+   "name": "Day to night",
+   "anim": true,
+   "fps": 2,
+   "pingpong": true,
+   "prompt": "[a mountain village] in the afternoon, photograph",
+   "frames": [
+    {
+     "prompt": "same scene at sunset, warm orange light, keep the composition",
+     "mode": "prev"
+    },
+    {
+     "prompt": "same scene at dusk with warm lights on in the windows, keep the composition",
+     "mode": "prev"
+    },
+    {
+     "prompt": "same scene at night with a starry sky, keep the composition",
+     "mode": "prev"
+    }
+   ]
+  },
+  {
+   "group": "Animated GIF",
+   "name": "Four seasons",
+   "anim": true,
+   "fps": 1.5,
+   "prompt": "[a lone tree on a hill] in spring, blossoms, photograph",
+   "frames": [
+    {
+     "prompt": "same scene in summer, lush green, keep the composition",
+     "mode": "first"
+    },
+    {
+     "prompt": "same scene in autumn, orange leaves, keep the composition",
+     "mode": "first"
+    },
+    {
+     "prompt": "same scene in winter, covered in snow, keep the composition",
+     "mode": "first"
+    }
+   ]
+  }
+ ],
+ "ideas": {
+  "subjects": [
+   "a red fox",
+   "a trail runner",
+   "an alpine cabin with a smoking chimney",
+   "a vintage camper van",
+   "a lighthouse on a cliff",
+   "an otter explorer with brass goggles",
+   "a steam train on a stone viaduct",
+   "a compact espresso machine",
+   "a lone hiker",
+   "a tiny robot gardener",
+   "a ceramic teapot",
+   "a mountain village",
+   "a restored stone barn",
+   "a sleeping orange cat",
+   "a hot air balloon",
+   "a bakery storefront",
+   "a wooden fishing boat",
+   "a treehouse",
+   "a vintage bicycle",
+   "an astronaut",
+   "a glass greenhouse",
+   "a cozy reading nook",
+   "a mountain bike",
+   "a paper lantern festival"
+  ],
+  "settings": [
+   "on a misty ridge at dawn",
+   "in fresh snow",
+   "on a rainy street at night",
+   "in a sunlit meadow",
+   "on a marble counter",
+   "beside a still mountain lake",
+   "in a cluttered workshop",
+   "under a starry sky",
+   "in an autumn forest",
+   "on a desert road",
+   "at a cozy mountain cafe",
+   "on a floating island",
+   "in a foggy harbor",
+   "among giant mushrooms",
+   "on a windowsill"
+  ],
+  "styles": [
+   "photograph",
+   "flat vector illustration",
+   "risograph-style flat illustration, grainy print texture",
+   "isometric 3D render",
+   "claymation, plasticine texture",
+   "low-poly 3D",
+   "linocut print",
+   "papercraft diorama",
+   "watercolor illustration",
+   "art deco poster",
+   "pixel art, 32-bit style",
+   "stained glass",
+   "cinematic film still"
+  ],
+  "lighting": [
+   "golden hour",
+   "soft studio lighting",
+   "natural window light",
+   "dramatic side lighting",
+   "moonlight",
+   "soft overcast light",
+   "backlit by sunlight",
+   "warm street light",
+   "neon glow"
+  ]
+ }
+}

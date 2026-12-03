@@ -1,6 +1,9 @@
 # Test prompts for sd-gen
 
-Run against your own server: `source cli/sd-gen.sh` (host from `$SD_HOST`, default 127.0.0.1).
+Run against your own server: source cli/sd-gen.sh first (host from $SD_HOST, default 127.0.0.1).
+Add -m z-image-turbo or -m qwen-image to try another model; editing (-i) needs the default, flux2-klein-4b.
+
+---
 
 sd-gen "Remove the background completely and replace it with a solid pure white background. Keep the coffee grinder exactly the same: same shape, colors, lighting and reflections. Clean, sharp edges." t3-nobg.png -i t3.png -S 42
 

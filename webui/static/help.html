@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Help · sd-gen</title>
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17211f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="sd-gen">
+</head>
+<body>
+<main>
+  <div class="docs">
+    <nav class="toc" aria-label="Contents">
+      <details id="tocBox" open><summary>Contents</summary><div id="tocLinks"></div></details>
+    </nav>
+
+    <article class="md help" id="doc">
+      <h1>Help</h1>
+      <p class="lead">How to make images and animated GIFs with the web UI. Everything runs on your own machines: the prompt help works offline in the browser, and images are made by <code>sd-server</code> on your GPU box. For installing and running the server, see <a href="setup.html">Setup &amp; how-to</a>.</p>
+
+      <h2 id="quick-start">Quick start</h2>
+      <ol class="steps">
+        <li><b>Describe the picture.</b> Type a prompt on the Generate page, or click <b>Templates</b> or <b>🎲 Idea</b> for a starting point.</li>
+        <li><b>Pick a size.</b> <i>Square S</i> (768×768) for quick drafts in about 13 s, <i>Square</i> (1024×1024) or larger for keepers.</li>
+        <li><b>Press Generate</b> (or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>). The image appears on the left, and it's saved to <code>gen/web-ui/</code> and listed under <b>History</b>.</li>
+      </ol>
+      <div class="tip"><b>Tip:</b> not sure what to write? Open <a href="examples.html">Examples</a>, find something close, and press <b>Use</b>. It loads the prompt and all its settings.</div>
+
+      <h2 id="the-generate-screen">The Generate screen</h2>
+      <figure class="shot annotated">
+        <div class="pins">
+          <img src="help/overview.webp" alt="The Generate page with a generated fox image on the left and the settings sidebar on the right">
+          <span class="pin" style="left:86.5%;top:3.1%">1</span>
+          <span class="pin" style="left:68.6%;top:21.7%">2</span>
+          <span class="pin" style="left:68.6%;top:34.5%">3</span>
+          <span class="pin" style="left:68.6%;top:45.2%">4</span>
+          <span class="pin" style="left:68.6%;top:60.4%">5</span>
+          <span class="pin" style="left:68.6%;top:74.4%">6</span>
+          <span class="pin" style="left:68.6%;top:80.8%">7</span>
+          <span class="pin" style="left:68.6%;top:94%">8</span>
+          <span class="pin" style="left:11%;top:22%">9</span>
+          <span class="pin" style="left:3%;top:94.8%">10</span>
+        </div>
+      </figure>
+      <ol class="legend">
+        <li><b>Server status.</b> Green means <code>sd-server</code> answers. Click it to change the host or port.</li>
+        <li><b>Image / Animated GIF.</b> Switch between a single image and a frame-by-frame GIF.</li>
+        <li><b>Prompt.</b> The box grows as you type. Suggestions pop up as you write (see <a href="#writing-prompts">Writing prompts</a>).</li>
+        <li><b>Prompt tools.</b> Templates, a random idea, phrase chips and a style that keeps a set of images matching.</li>
+        <li><b>Size.</b> Presets for common uses; <i>Custom…</i> for any width and height (multiples of 16, up to 1536).</li>
+        <li><b>Input image.</b> Optional. Add one to <a href="#editing-an-image">edit it</a> instead of starting from scratch.</li>
+        <li><b>Advanced.</b> Steps, CFG, seed and filename. The line on the right sums them up, so you rarely need to open it.</li>
+        <li><b>Generate bar.</b> A summary of what will run, how many images (− 1 +), and the Generate button.</li>
+        <li><b>Viewer.</b> The result, the live progress while it renders, and some examples to try when it's empty. Click the image to see it full size.</li>
+        <li><b>Result actions.</b> Download, <b>Edit this</b> (use it as the input), <b>Reuse settings</b> and <b>Copy CLI</b> (the same request as an <code>sd-gen</code> command).</li>
+      </ol>
+
+      <h2 id="writing-prompts">Writing prompts</h2>
+      <p>These models read plain sentences well. A good prompt names, in this order:</p>
+      <div class="formula">
+        <span><b>Subject</b>a red fox</span><span><b>Action / setting</b>standing at the edge of a still lake</span><span><b>Details</b>perfect mirror reflection</span><span><b>Light &amp; time</b>dawn, soft mist</span><span><b>Style / camera</b>photograph, 85mm</span>
+      </div>
+      <div class="dodont">
+        <div class="do"><h4>Works well</h4><ul>
+          <li>Concrete nouns and positions: <i>"a blue cube on the left, a yellow sphere in the middle"</i></li>
+          <li>One clear style: <i>"risograph-style flat illustration"</i></li>
+          <li>Light and mood words: <i>"golden hour"</i>, <i>"overcast"</i>, <i>"neon glow"</i></li>
+          <li>Short prompts for drafts, then add detail</li></ul></div>
+        <div class="dont"><h4>Works poorly</h4><ul>
+          <li>"no …" / "without …" — at CFG 1 the model often adds the thing. Say what you want instead.</li>
+          <li>Long sentences of lettering (see <a href="#text-in-images">Text in images</a>)</li>
+          <li>Many mixed styles in one prompt</li>
+          <li>Exact counts above about five</li></ul></div>
+      </div>
+
+      <h3 id="autocomplete">Autocomplete</h3>
+      <figure class="shot side"><img src="help/autocomplete.webp" alt="Autocomplete suggesting phrases after a comma">
+        <figcaption>
+          <p>Start typing and phrases from the prompts file and your own history appear. After a comma it suggests phrases that often go with what you wrote.</p>
+          <p><kbd>Tab</kbd> adds the top one · <kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Esc</kbd> closes · <kbd>Ctrl</kbd>+<kbd>Space</kbd> opens it any time.</p>
+          <p>Below the prompt, <b>Similar examples</b> shows up to three images with a close prompt. Tap one to compare it or load it.</p>
+        </figcaption></figure>
+
+      <h3 id="templates">Templates</h3>
+      <figure class="shot"><img src="help/templates.webp" alt="The templates dialog with grouped prompt templates"></figure>
+      <p>Ready-made prompts for photos, illustration, 3D, design, game art, lettering, image edits and GIFs. Many also set the right size. Fill the <b>[placeholders]</b>: <kbd>Tab</kbd> jumps to the next one, and Generate waits until none are left.</p>
+
+      <h3 id="phrases-idea-style">Phrases, Idea and Style</h3>
+      <figure class="shot side"><img src="help/phrases.webp" alt="Phrase chips for style, lighting and camera">
+        <figcaption>
+          <p><b>Phrases ▾</b> opens chips for Style, Lighting, Camera, Composition, Palette, Detail and Edit. Click one to add it, click again to remove it. They go into whichever prompt box you used last.</p>
+          <p><b>🎲 Idea</b> writes a random subject, setting, style and lighting. Press it a few times for inspiration.</p>
+          <p><b>Style</b> appends one shared style (risograph, product render, flat web illustration, line icon) so a series of images looks like a set.</p>
+        </figcaption></figure>
+
+      <h2 id="text-in-images">Text in images</h2>
+      <figure class="shot side"><img src="help/textcheck.webp" alt="The Text in image checklist with fix buttons">
+        <figcaption>
+          <p>Lettering is where the model fails most. When your prompt has quoted text, a <b>Text in image</b> checklist appears and scores it against these rules:</p>
+          <ol>
+            <li>One text element, under about four words.</li>
+            <li>The exact string in straight quotes, with <i>"reads exactly"</i>.</li>
+            <li>Large, centered, high contrast, on a plain surface.</li>
+            <li>Uppercase sans-serif — script and decorative fonts fail.</li>
+            <li>Generate at 1024 px or more.</li>
+          </ol>
+          <p>Press <b>Fix</b> next to a rule, or <b>Fix all</b>. <b>Try 4 seeds</b> runs the same prompt four times, since lettering is partly luck.</p>
+          <p>If the letters still come out wrong, press <b>Fix text</b> on the result: it edits the image to correct the spelling.</p>
+        </figcaption></figure>
+      <div class="tip"><b>Trade-off:</b> "on a plain flat surface" makes letters crisp but the shot flatter and more frontal. For moody scenes, apply the other fixes and leave that one out.</div>
+
+      <h2 id="size-count-and-advanced">Size, count and advanced settings</h2>
+      <figure class="shot side"><img src="help/settings.webp" alt="Size presets, custom size and the Advanced section">
+        <figcaption>
+          <table>
+            <tr><th>Setting</th><th>When to change it</th></tr>
+            <tr><td><b>Size</b></td><td>Match the use: Hero for website headers, Poster for flyers, Banner 3:1 for strips. Bigger takes longer: ~13 s at 768², ~20 s at 1024².</td></tr>
+            <tr><td><b>Count</b></td><td>Make several at once and keep the best.</td></tr>
+            <tr><td><b>Steps / CFG</b></td><td>Picking a model sets its values: FLUX.2 klein 4 / 1, Z-Image Turbo 8 / 1, Qwen Image 20 / 3. Leave them unless you are experimenting.</td></tr>
+            <tr><td><b>Seed</b></td><td><code>-1</code> = new image each time. Fix a seed (🎲) to change only the prompt and compare. With a fixed seed and Count &gt; 1, each image gets seed +1.</td></tr>
+            <tr><td><b>Filename</b></td><td>Optional. Otherwise <code>img-date-time.png</code>.</td></tr>
+          </table>
+        </figcaption></figure>
+
+      <h2 id="editing-an-image">Editing an image</h2>
+      <p>Add an input image and the prompt becomes an instruction for changing it:</p>
+      <ol class="steps">
+        <li><b>Add the image:</b> drop a file on <i>Input image</i>, click to choose one, paste from the clipboard, or press <b>Edit this</b> on a result (<b>Edit</b> on a history card).</li>
+        <li><b>Say what changes and what stays:</b> <i>"Same building and camera angle, now at dusk with warm lights in the windows. Change nothing else."</i></li>
+        <li><b>Generate.</b> To go further, press <b>Edit this</b> on the new result and repeat.</li>
+      </ol>
+      <div class="tip"><b>Ideas:</b> sketch → finished illustration, day → night, summer → winter, add or remove an object, restyle a photo. Filter Examples by <i>Edit mode only</i> for more.</div>
+
+      <h2 id="while-it-generates">While it generates</h2>
+      <p>The viewer shows a live preview with a timer and an estimate based on the size. With Count &gt; 1 or a GIF, it shows "2 of 4" and the finished images fill a strip below. <b>Stop after this one</b> ends the run cleanly once the current image is done.</p>
+      <p>The GPU runs one job at a time. If another tab or person is generating, the page waits and starts as soon as the server is free.</p>
+
+      <h2 id="animated-gifs">Animated GIFs</h2>
+      <figure class="shot side"><img src="help/anim.webp" alt="The animated GIF frame timeline">
+        <figcaption>
+          <p>Switch to <b>Animated GIF</b>. Each frame is an image; the server joins them into a looping GIF.</p>
+          <ol>
+            <li><b>Frame 1 (Base image)</b> describes the starting picture. With an input image, frame 1 edits it.</li>
+            <li><b>+ Add frame</b> for each next step, and choose its source:
+              <ul>
+                <li><b>↳ Previous</b> edits the frame before: motion, flicker, gradual change.</li>
+                <li><b>⤒ Frame 1</b> edits frame 1 every time, so frames don't drift.</li>
+                <li><b>✦ New</b> draws again from text with the same seed: blinks and on/off states.</li>
+              </ul></li>
+            <li>Reorder with ↑ ↓, duplicate with ⧉, remove with ✕.</li>
+          </ol>
+          <p>Keep each change small and say what stays: <i>"same campfire, flames leaning left, keep everything else identical"</i>.</p>
+        </figcaption></figure>
+      <figure class="shot side"><img src="help/gifsettings.webp" alt="GIF speed, width and loop settings">
+        <figcaption>
+          <p><b>Speed</b> is frames per second: 2 for a blink, 6 for flames. <b>Width</b> 512 keeps files around 0.5 MB. <b>Ping-pong</b> plays forward then back, which smooths motion that doesn't loop by itself.</p>
+          <p>The line below shows how long one loop lasts, and the Generate bar estimates the total time.</p>
+          <p>After it's done, <b>Rebuild GIF</b> changes speed, width or loop in a second or two without generating the frames again.</p>
+        </figcaption></figure>
+
+      <h2 id="history">History</h2>
+      <figure class="shot"><img src="help/history.webp" alt="History cards with Reuse, Edit, ×4 and CLI buttons"></figure>
+      <p>Everything made in the web UI, newest first, 15 per page. On each card:</p>
+      <ul>
+        <li><b>Reuse</b> loads its prompt and settings into the form.</li>
+        <li><b>Edit</b> uses the image as the input for an edit.</li>
+        <li><b>×4</b> makes four variations: same prompt, four new seeds.</li>
+        <li><b>Fix text</b> (for prompts with quoted text) corrects the lettering.</li>
+        <li><b>CLI</b> copies the matching <code>sd-gen</code> command.</li>
+      </ul>
+      <p>The files are in <code>gen/web-ui/</code>; GIFs and their frames are in a subfolder named after the GIF.</p>
+
+      <h2 id="examples-page">Examples page</h2>
+      <figure class="shot"><img src="help/examples.webp" alt="Examples page with category chips and example cards"></figure>
+      <p>Every prompt from <code>docs/SD-GEN-PROMPTS.md</code> with the image it made. Filter by category, search, or show only edits or GIFs; 25 per page by default (50 or 100 in the page picker). <b>Use</b> loads an example into the generator, including its input image or GIF frames. Click an image to see it full size with its prompt.</p>
+
+      <h2 id="shortcuts">Keyboard shortcuts</h2>
+      <table>
+        <tr><th>Keys</th><th>Action</th></tr>
+        <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd></td><td>Generate (in any prompt or frame box)</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>Accept the top suggestion, or jump to the next [placeholder]</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move through suggestions</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>Space</kbd></td><td>Show suggestions</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close suggestions, dialogs or the full-size view</td></tr>
+        <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>V</kbd></td><td>Paste an image as the input</td></tr>
+      </table>
+
+      <h2 id="faq">Questions and problems</h2>
+      <details class="faq"><summary>The status pill is red</summary><p><code>sd-server</code> doesn't answer. Check the GPU machine is on and the service runs (<a href="setup.html?doc=setup">Server setup</a>), and that the host in the pill is right.</p></details>
+      <details class="faq"><summary>It says another image is being generated</summary><p>The server makes one image at a time. Your job starts automatically when the current one finishes.</p></details>
+      <details class="faq"><summary>The text in my image is misspelled</summary><p>Follow the Text in image checklist, generate at 1024+, try a few seeds, then use <b>Fix text</b> on the best one.</p></details>
+      <details class="faq"><summary>How do I get the same image again?</summary><p>Use the same prompt, size and seed. <b>Reuse</b> on a history card does it in one click. A seed of -1 is random, so check the seed shown on the result.</p></details>
+      <details class="faq"><summary>My GIF frames jump around</summary><p>Use <b>⤒ Frame 1</b> as the source so every frame starts from the same picture, keep each change small, and end prompts with "keep everything else identical".</p></details>
+      <details class="faq"><summary>Can I make bigger images?</summary><p>Up to 1536 px per side. Larger sizes crash the server; generate at 1536 and upscale instead.</p></details>
+      <details class="faq"><summary>Does anything leave my network?</summary><p>No. Suggestions, templates and checks run in your browser, and images are made by your own <code>sd-server</code>.</p></details>
+    </article>
+  </div>
+</main>
+
+<script src="common.js"></script>
+<script>
+header("help.html");
+const doc = $("#doc");
+$("#tocLinks").innerHTML = $$("#doc h2, #doc h3").map(h => `<a href="#${h.id}" class="${h.tagName.toLowerCase()}">${esc(h.textContent)}</a>`).join("");
+function spy() {
+  const hs = $$("#doc h2, #doc h3"); let on = hs[0];
+  for (const h of hs) if (h.getBoundingClientRect().top < 120) on = h;
+  $$("#tocLinks a").forEach(a => a.classList.toggle("on", on && a.getAttribute("href") === "#" + on.id));
+}
+addEventListener("scroll", spy, { passive: true }); spy();
+const mobile = matchMedia("(max-width: 720px)");
+if (mobile.matches) $("#tocBox").open = false;
+$("#tocLinks").addEventListener("click", () => { if (mobile.matches) $("#tocBox").open = false; });
+doc.addEventListener("click", e => { const img = e.target.closest(".shot img"); if (img) lightbox(img.src, `<p>${esc(img.alt)}</p>`); });
+if (location.hash && document.getElementById(location.hash.slice(1))) document.getElementById(location.hash.slice(1)).scrollIntoView();
+</script>
+</body>
+</html>
