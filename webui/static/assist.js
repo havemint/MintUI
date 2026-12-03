@@ -113,7 +113,12 @@ const Assist = (() => {
       ta.dispatchEvent(new Event("input", { bubbles: true }));
     };
     ta.addEventListener("input", refresh);
-    ta.addEventListener("click", close);
+    ta.addEventListener("click", () => {   // a click inside a [placeholder] selects all of it, so typing replaces it
+      close();
+      if (ta.selectionStart !== ta.selectionEnd) return;
+      const m = slotAt(ta);
+      if (m && ta.selectionStart > m.index && ta.selectionStart < m.index + m[0].length) ta.setSelectionRange(m.index, m.index + m[0].length);
+    });
     ta.addEventListener("blur", () => setTimeout(close, 120));
     ta.addEventListener("keydown", e => {
       if (e.key === " " && e.ctrlKey) { e.preventDefault(); refresh(); return; }
@@ -143,6 +148,15 @@ const Assist = (() => {
     return true;
   }
   const hasSlots = s => /\[[^\]\n]{1,60}\]/.test(s);
+  // the [slot] that holds the caret or the selection, or null
+  function slotAt(ta) {
+    const re = /\[[^\]\n]{1,60}\]/g, a = ta.selectionStart, b = ta.selectionEnd; let m;
+    while ((m = re.exec(ta.value))) {
+      const s = m.index, e = s + m[0].length;
+      if (a === b ? a > s && a < e : a >= s && b <= e) return m;   // a caret must be strictly inside; a selection within it
+    }
+    return null;
+  }
 
   // ---------- chips ----------
   const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -150,12 +164,22 @@ const Assist = (() => {
   function hasPhrase(text, p) { return phraseRe(p).test(norm(text)); }   // whole words: "photograph" ≠ "photography"
   function togglePhrase(ta, p) {
     let v = ta.value;
+    const slot = slotAt(ta);
+    if (slot) {   // fill the selected [placeholder], then move on to the next one
+      const end = slot.index + p.length;
+      ta.value = v.slice(0, slot.index) + p + v.slice(slot.index + slot[0].length);
+      ta._quiet = true; ta.dispatchEvent(new Event("input", { bubbles: true }));
+      ta.focus(); ta.setSelectionRange(end, end);
+      selectNextSlot(ta);
+      if (!slotAt(ta)) ta.setSelectionRange(end, end);
+      return;
+    }
     if (hasPhrase(v, p)) {
       const re = new RegExp(`\\s*,?\\s*${escRe(p).replace(/ /g, "\\s+")}(?=$|[^\\p{L}\\p{N}])`, "iu");
       v = v.replace(re, "").replace(/^\s*,\s*/, "");
     } else {
       v = v.replace(/[\s,]+$/, "");
-      v = v ? `${v}, ${p}` : p;
+      v = !v ? p : /[.!?:]$/.test(v) ? `${v} ${p}` : `${v}, ${p}`;   // after a full sentence, no comma
     }
     ta.value = v; ta._quiet = true; ta.dispatchEvent(new Event("input", { bubbles: true }));
   }
@@ -306,6 +330,6 @@ const Assist = (() => {
     return `${pick(i.subjects)} ${pick(i.settings)}, ${pick(i.styles)}, ${pick(i.lighting)}`;
   }
 
-  return { load, autocomplete, textCheck, textFixes: fixes, quotedStrings, textSafeSize, selectNextSlot, hasSlots, togglePhrase, hasPhrase, lint, similar, idea,
+  return { load, autocomplete, textCheck, textFixes: fixes, quotedStrings, textSafeSize, selectNextSlot, hasSlots, slotAt, togglePhrase, hasPhrase, lint, similar, idea,
            get kit() { return kit; } };
 })();
