@@ -14,7 +14,7 @@ Your own private image generation server, set up with one script. It wraps
 - One server for all installed models: each request names its model and the server loads it on demand, so switching needs no restart.
 - A web UI, sdstudio (`webui/`), for generating, editing and making GIFs, with a model picker, prompt helpers, history
   and about 150 worked examples (rendered with the installed models; `scripts/render_examples.py` re-renders them).
-- `cli/sd-gen.sh`: a shell client for text-to-image and image editing, giving the same images as the web UI.
+- `cli/sd-gen.sh`: shell commands for the terminal. `sd-gen` makes and edits images, `sd-anim` makes animated GIFs; both give the same images as the web UI.
 - Optional systemd services that start both at boot, on 127.0.0.1 only.
 
 No model weights are included in this repository. They are downloaded to your machine by the installer.
@@ -57,7 +57,8 @@ source cli/sd-gen.sh
 sd-gen "a serene mountain lake at sunrise" lake.png -r 1024x1024
 sd-gen "make it night time, keep the composition" night.png -i lake.png -r 1024x1024
 sd-gen 'a shop sign that reads exactly "OPEN"' sign.png -m z-image-turbo -r 1024x1024
-sd-gen --help
+sd-anim "a cat on a windowsill, eyes open, photo" "Close its eyes. Change nothing else." -o blink.gif --fps 2
+sd-gen --help; sd-anim --help
 ```
 
 `-m` picks a model from `models.json` (default `flux2-klein-9b`) and sets its steps and CFG. Only klein can edit (`-i`).
@@ -122,7 +123,8 @@ Earlier single-seed tests:
 Short, large text works. Text the prompt does not spell out (dates, venues, labels, packaging) is invented, and usually comes out as gibberish with every model.
 For real designs, generate the layout without text and add the text in HTML/CSS.
 
-Not yet tested: NVIDIA, Intel, macOS, Windows, other AMD GPUs, machines with less memory, sizes above 1024 with Z-Image Turbo and Qwen Image (klein 9B up to 2048x2048 was run by the owner).
+Sizes above 1024 work with all three models (run by the owner, klein 9B up to 2048x2048); times above 1024 are not measured.
+Not yet tested: NVIDIA, Intel, macOS, Windows, other AMD GPUs, machines with less memory.
 No video support for now.
 
 ## Known issues
