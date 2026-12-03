@@ -26,7 +26,7 @@ sd-gen 'studio product shot of a matte black coffee grinder on a marble counter,
 sd-gen 'close-up portrait of an elderly fisherman mending a net, weathered hands, natural window light, 85mm photograph' basics-fisherman.png -S 42
 
 # Complex scene with many objects
-sd-gen 'a cluttered inventor workshop at night: brass gears, a glowing blue vacuum tube, a sleeping orange cat on a workbench, rain on the window' basics-workshop.png -S 42
+sd-gen 'a cluttered inventor workshop at night: brass gears on the wall, a glowing blue vacuum tube, one single orange cat asleep and curled up on the workbench, rain on the window' basics-workshop.png -S 3
 
 # Flat illustration
 sd-gen 'flat vector illustration of a trail runner crossing a ridge at dawn, bold shapes, limited palette of teal, orange and cream' basics-runner.png -S 42
@@ -88,7 +88,7 @@ sd-gen 'a vintage enamel sign on a brick wall that reads exactly "OPEN 24 HOURS"
 
 ## Hard cases
 
-# Exact counts and positions
+# Exact counts and positions (counting fails: two apples, not three, on every seed tried)
 sd-gen 'a wooden table with exactly three red apples on the left, two green pears in the middle, and one yellow lemon on the right, a blue ceramic bowl behind them, top-down view' hard-counting.png -S 42
 
 # Spatial relations
@@ -97,8 +97,8 @@ sd-gen 'a blue cube on the left, a yellow sphere in the middle, a green pyramid 
 # Crowd with small faces
 sd-gen 'a busy farmers market from above, dozens of shoppers with colorful umbrellas, stalls of vegetables, rain, shallow puddles reflecting the stalls' hard-market.png -r 1344x768 -S 42
 
-# Hands in motion
-sd-gen 'a pianist mid-performance, both hands visible on the keys, dramatic side lighting, concert hall, long exposure motion blur on the fingers' hard-pianist.png -S 42
+# Hands on a keyboard (hands come out right; the keys do not: black keys not in groups of 2 and 3)
+sd-gen 'a pianist mid-performance seen from the side, his two hands on the keys of a black grand piano, five fingers on each hand, dramatic side lighting, concert hall in the background' hard-pianist.png -S 3
 
 # Hands up close
 sd-gen 'close-up of two hands tying running shoe laces, detailed fingers, natural light' hard-laces.png -r 1024x1024 -S 42
@@ -107,10 +107,10 @@ sd-gen 'close-up of two hands tying running shoe laces, detailed fingers, natura
 sd-gen 'a glass of water and a crystal decanter on a mirror table, sunlight creating caustic patterns, macro photograph, ultra detailed' hard-glass.png -S 42
 
 # Mirror consistency
-sd-gen 'a woman holding a red umbrella standing in front of a large mirror, the reflection shows her from behind, both consistent, moody lighting' hard-mirror.png -S 42
+sd-gen 'a woman holding a red umbrella stands with her back to us in front of a large antique mirror; in the mirror we see her reflection facing us, her face and the front of her dress, holding the same red umbrella; moody lighting' hard-mirror.png -S 3
 
 # Water reflection
-sd-gen 'a red fox standing at the edge of a still lake, perfect mirror reflection in the water, dawn' hard-reflection.png -r 1024x768 -S 42
+sd-gen 'one single red fox standing at the edge of a still lake, seen from the side, its mirror reflection upside down in the water below it, dawn' hard-reflection.png -r 1024x768 -S 1
 
 # Same seed, one word changed: red fox
 sd-gen 'a red fox sitting in a meadow, photograph' hard-fox-red.png -S 7
@@ -130,7 +130,7 @@ while IFS= read -r subject; do
   i=$((i+1))
 done <<'EOF'
 a trail runner crossing a ridge at dawn
-a lone alpine cabin with smoking chimney in fresh snow
+one single small alpine cabin with a smoking chimney in fresh snow
 a red fox curled up asleep under a pine tree
 a mountain lake with a small wooden rowing boat
 a hiker's backpack, boots and thermos resting on a rock
@@ -146,7 +146,7 @@ sd-gen 'a young woman with a red beanie and teal jacket, risograph style' series
 sd-gen 'The same woman, same outfit and style, now drinking coffee at a mountain cafe. Keep her face and clothing identical.' series-hero-cafe.png -i series-hero.png -S 7
 
 # The same character from the back
-sd-gen 'the same character shown from the back, same outfit and colors, plain background' series-hero-back.png -i series-hero.png -S 7
+sd-gen 'Turn her around: the same woman seen from directly behind. We see the back of her red beanie, her long black hair falling down over the back of the teal jacket, and the plain back of the jacket with a center seam. No face, no buttons, no pockets visible. Same risograph style and colors, plain background.' series-hero-back.png -i series-hero.png -S 3
 
 ---
 
@@ -162,7 +162,7 @@ sd-gen 'risograph poster of a trail runner on a ridge, grainy halftone, misregis
 sd-gen 'cyanotype photogram of ferns and wildflowers, deep Prussian blue, white silhouettes, botanical print' style-cyanotype.png -r 1024x1024 -S 42
 
 # Stained glass
-sd-gen 'stained glass window of a fox in a forest, leaded lines, jewel tones, backlit by sunlight' style-stained-glass.png -r 1024x1024 -S 42
+sd-gen 'stained glass window of a red fox sitting upright on a mossy rock in a forest, seen from the side, its tail curled around its paws, leaded lines, jewel tones, backlit by sunlight' style-stained-glass.png -r 1024x1024 -S 2
 
 # Papercraft
 sd-gen 'papercraft diorama of a snowy cabin, layered cut paper, soft shadows, tilt-shift macro photo' style-papercraft.png -r 1024x1024 -S 42
@@ -177,7 +177,7 @@ sd-gen 'vintage travel poster of alpine mountains and a lake, flat gouache color
 sd-gen 'blueprint style cutaway of a stone cottage, white linework on blue paper, architectural section drawing, no text' style-blueprint.png -r 1280x768 -S 42
 
 # Exploded technical view
-sd-gen 'exploded view of a mechanical watch, parts floating apart along a vertical axis, technical illustration without labels, white background' style-exploded-watch.png -r 1024x1024 -S 42
+sd-gen 'exploded view of one mechanical wristwatch: from top to bottom the glass crystal, the bezel, the dial with its hands, the movement, the case and the case back, each part shown once, directly above the next along one vertical axis, technical line illustration, white background, no labels' style-exploded-watch.png -r 1024x1024 -S 4
 
 ---
 
@@ -224,10 +224,10 @@ sd-gen 'Same product, same shape and camera angle. Change the body to matte terr
 sd-gen 'Place this exact product on a kitchen counter in a bright modern apartment, morning light, a cup and croissant nearby. Keep the product unchanged.' product-lifestyle.png -i product-concept-01.png -S 42
 
 # Another angle
-sd-gen 'Show the same product from a three-quarter rear view on the same grey background. Keep every design detail consistent.' product-rear.png -i product-concept-01.png -S 42
+sd-gen "Rotate the product: show the same machine from behind at a three-quarter rear angle. From the back we only see its smooth rounded rear shell; the handle and spout on the front are hidden. Same color, material and grey background., $STYLE" product-rear.png -i product-concept-01.png -S 1
 
-# Exploded view
-sd-gen 'exploded view technical illustration of a compact espresso machine, parts floating apart along a vertical axis, clean white background, thin leader lines, isometric' product-exploded.png -S 42
+# Exploded view (the layout works, but parts repeat: here the drip tray is drawn twice)
+sd-gen 'exploded view of a compact espresso machine: from top to bottom the water tank lid, the body with control buttons, the group head with the portafilter, and the drip tray, each part shown once, floating apart along one vertical axis, thin line technical illustration, white background, no labels' product-exploded.png -S 3
 
 # Packaging without text
 sd-gen 'a minimalist cardboard packaging box for a coffee grinder on a table, embossed geometric pattern, soft shadow, no text' product-box.png -S 42
@@ -283,10 +283,10 @@ sd-gen 'a set of six 3D game collectible icons on a plain background: a golden a
 sd-gen 'set of 9 fantasy RPG item icons in a 3x3 grid: potion, sword, key, scroll, shield, gem, bow, ring, helmet, painted style, dark background' game-items.png -r 1024x1024 -S 42
 
 # Isometric game asset
-sd-gen 'isometric low-poly tavern building, game asset, plain light gray background, soft shadows, clean edges' game-tavern.png -r 1024x1024 -S 42
+sd-gen 'isometric low-poly tavern building with a blank hanging wooden sign, game asset, plain light gray background, soft shadows, clean edges' game-tavern.png -r 1024x1024 -S 3
 
 # Pixel-art sprites
-sd-gen 'pixel art sprite sheet of an otter hero: idle, run, jump and fall poses in a row, 32-bit style, limited palette, plain flat background' game-sprites.png -r 1344x768 -S 42
+sd-gen 'pixel art sprite sheet: the same small brown otter hero shown four times in one row, all the same size and facing right, in four poses: standing idle, running, jumping, falling; 32-bit style, limited palette, plain flat background' game-sprites.png -r 1344x768 -S 4
 
 # Battle map
 sd-gen 'top-down fantasy dungeon map with stone corridors, a round chamber with a dais, torches and scattered bones, hand-painted battle-map style, no text' game-map.png -r 1024x1024 -S 42
@@ -389,21 +389,24 @@ sd-gen "a seamless repeating pattern of small geometric shapes (circles, half-ci
 
 STYLE='single black icon glyph centered on a plain white background, flat monochrome, uniform thick rounded stroke, geometric and minimal, simple silhouette, generous padding, no shading, no gradients, no text'
 
-for name in "house" "magnifying glass" "shopping cart" "person head and shoulders" "heart" "bell" "gear" "envelope" "chat bubble" "calendar" "cloud upload" "camera" "padlock" "arrow pointing down into an open tray" "trash bin" "pencil"; do
+for name in "house" "magnifying glass" "shopping cart" "person head and shoulders" "heart" "bell" "gear" "envelope" "chat bubble" "calendar" "camera" "padlock" "arrow pointing down into an open tray" "trash bin" "pencil"; do
   file="icon-$(printf '%s' "$name" | tr ' ' '-').png"
   sd-gen "$name icon, line style, $STYLE" "$file" -r 512x512 -S 42 </dev/null
 done
 
+# Cloud upload (spell out the arrow direction: "cloud upload" alone drew a download arrow)
+sd-gen "cloud upload, an upward arrow rising from a cloud icon, line style, $STYLE" icon-cloud-upload.png -r 512x512 -S 42
+
 # Icon sheet
-sd-gen 'a sheet of nine black line icons in a 3x3 grid on a white background: home, search, cart, user, heart, bell, gear, mail, calendar, uniform stroke weight, rounded caps, equal size, evenly spaced, no labels, no text' icon-sheet.png -r 1024x1024 -S 42
+sd-gen 'a sheet of nine black line icons in a 3x3 grid on a white background: house, magnifying glass, shopping cart, person silhouette, heart, bell, gear, envelope, calendar, each icon different, uniform stroke weight, rounded caps, equal size, evenly spaced, no labels, no text' icon-sheet.png -r 1024x1024 -S 3
 
 ---
 
 ## Typography
 
-for style in "geometric monoline sans-serif, perfect circles and straight lines" "high-contrast elegant serif with sharp wedge serifs" "rounded friendly bold display, soft corners" "stencil industrial condensed, bold slab" "brush-pen hand-lettered with ink texture"; do
+for style in "geometric monoline sans-serif in a thin light weight, one even thin stroke, perfect circles and straight lines" "high-contrast elegant serif with sharp wedge serifs" "rounded friendly bold display, soft corners" "stencil industrial lettering with visible gaps (bridges) cutting through every stroke, condensed" "brush-pen hand-lettered with ink texture"; do
   slug=$(printf '%s' "$style" | cut -d, -f1 | cut -d' ' -f1-2 | tr ' ' '-')
-  sd-gen "a single large black capital letter \"R\" in $style, centered on a plain white background, flat specimen, no other text" "type-R-$slug.png" -m z-image-turbo -r 768x768 -S 42 </dev/null
+  sd-gen "a single large black capital letter \"R\" in $style, centered on a plain white background, flat specimen, no other text" "type-R-$slug.png" -r 768x768 -S 42 </dev/null
 done
 
 # Specimen line
@@ -461,7 +464,7 @@ ffmpeg -framerate 6 -i fire-%02d.png -vf "scale=512:-2:flags=lanczos,split[s0][s
 
 ## Animations
 
-# Blink (same seed, one word changed)
+# Blink (frame 2 is an edit of frame 1, so nothing else moves)
 sd-gen 'a cat sitting on a windowsill, eyes open, photo' blink-0.png -S 7
-sd-gen 'a cat sitting on a windowsill, eyes closed, photo' blink-1.png -S 7
+sd-gen "Close the cat's eyes as if blinking. Change nothing else: same cat, same pose, same window and light." blink-1.png -i blink-0.png -S 1
 ffmpeg -framerate 2 -i blink-%d.png -vf "scale=512:-2:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop 0 blink.gif
