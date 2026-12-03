@@ -43,28 +43,28 @@
       <figure class="shot annotated">
         <div class="pins">
           <img src="help/overview.webp" alt="The Generate page: a generated fox image on the left, the model picker, prompt and settings on the right">
-          <span class="pin" style="left:86.5%;top:3.1%">1</span>
-          <span class="pin" style="left:65.7%;top:13.7%">2</span>
-          <span class="pin" style="left:66.7%;top:26.0%">3</span>
-          <span class="pin" style="left:67.5%;top:33.7%">4</span>
-          <span class="pin" style="left:66.8%;top:42.3%">5</span>
-          <span class="pin" style="left:65.7%;top:64.0%">6</span>
-          <span class="pin" style="left:65.7%;top:80.8%">7</span>
-          <span class="pin" style="left:65.7%;top:89.1%">8</span>
-          <span class="pin" style="left:65.7%;top:93.1%">9</span>
-          <span class="pin" style="left:2.9%;top:14.5%">10</span>
-          <span class="pin" style="left:2%;top:95.0%">11</span>
+          <span class="pin" style="left:87.4%;top:1.5%">1</span>
+          <span class="pin" style="left:66.8%;top:17.4%">2</span>
+          <span class="pin" style="left:66.8%;top:22.6%">3</span>
+          <span class="pin" style="left:67.5%;top:35.1%">4</span>
+          <span class="pin" style="left:66.8%;top:45.0%">5</span>
+          <span class="pin" style="left:66.8%;top:70.0%">6</span>
+          <span class="pin" style="left:65.7%;top:75.3%">7</span>
+          <span class="pin" style="left:65.7%;top:87.2%">8</span>
+          <span class="pin" style="left:65.7%;top:91.9%">9</span>
+          <span class="pin" style="left:2.9%;top:17.0%">10</span>
+          <span class="pin" style="left:2%;top:94.2%">11</span>
         </div>
       </figure>
       <ol class="legend">
         <li><b>Server status.</b> Green means <code>sd-server</code> answers; it shows "generating…" while a job runs. Click it to change the port.</li>
-        <li><b>Model.</b> Which model makes the image (see <a href="#choosing-a-model">Choosing a model</a>). Picking one also sets its steps and CFG.</li>
         <li><b>Image / Animated GIF.</b> Switch between a single image and a frame-by-frame GIF.</li>
+        <li><b>Model.</b> Which model makes the image (see <a href="#choosing-a-model">Choosing a model</a>). Picking one also sets its steps and CFG; the line below says whether it can edit and its licence.</li>
         <li><b>Prompt.</b> The box grows as you type. Suggestions pop up as you write (see <a href="#writing-prompts">Writing prompts</a>).</li>
         <li><b>Prompt tools.</b> Templates, a random idea, phrase chips and a style that keeps a set of images matching.</li>
-        <li><b>Size.</b> Presets for common uses; <i>Custom…</i> for any width and height (multiples of 16, from 256 up to 2048).</li>
-        <li><b>Input image.</b> Optional. Add one to <a href="#editing-an-image">edit it</a> instead of starting from scratch (FLUX.2 klein only).</li>
-        <li><b>Advanced.</b> Steps, CFG, seed and filename. The line on the right sums them up, so you rarely need to open it.</li>
+        <li><b>Input image.</b> Optional. <b>+ Add an image to edit</b>, or drop or paste an image anywhere on the form, to <a href="#editing-an-image">edit it</a> instead of starting from scratch (FLUX.2 klein only).</li>
+        <li><b>Size.</b> Four common presets; <b>More ▾</b> shows the rest and <i>Custom…</i> for any width and height (multiples of 16, from 256 up to 2048).</li>
+        <li><b>More options.</b> Steps, CFG, seed and filename. The line on the right sums them up, so you rarely need to open it.</li>
         <li><b>Generate bar.</b> A summary of what will run, how many images (− 1 +), and the Generate button.</li>
         <li><b>Viewer.</b> The result, the live progress with a time estimate while it renders, and a few examples to try when it's empty. Click the image to see it full size.</li>
         <li><b>Result actions.</b> Download, <b>Edit this</b> (use it as the input), <b>Reuse settings</b> and <b>Copy CLI</b> (the same request as an <code>sd-gen</code> command).</li>
@@ -135,8 +135,8 @@
         </figcaption></figure>
       <div class="tip"><b>Trade-off:</b> "on a plain flat surface" makes letters crisp but the shot flatter and more frontal. For moody scenes, apply the other fixes and leave that one out.</div>
 
-      <h2 id="size-count-and-advanced">Size, count and advanced settings</h2>
-      <figure class="shot side"><img src="help/settings.webp" alt="Size presets, custom size and the Advanced section">
+      <h2 id="size-count-and-advanced">Size, count and more options</h2>
+      <figure class="shot side"><img src="help/settings.webp" alt="All size presets, custom size and the More options section">
         <figcaption>
           <table>
             <tr><th>Setting</th><th>When to change it</th></tr>
@@ -151,7 +151,7 @@
       <h2 id="editing-an-image">Editing an image</h2>
       <p>Add an input image and the prompt becomes an instruction for changing it. Editing uses FLUX.2 klein 9B; if another model is selected, the page switches to klein when you add the image.</p>
       <ol class="steps">
-        <li><b>Add the image:</b> drop a file on <i>Input image</i>, click to choose one, paste from the clipboard, or press <b>Edit this</b> on a result (<b>Edit</b> on a history card).</li>
+        <li><b>Add the image:</b> press <b>+ Add an image to edit</b> under the prompt, drop a file anywhere on the form, paste from the clipboard, or press <b>Edit this</b> on a result (<b>Edit</b> on a history card).</li>
         <li><b>Say what changes and what stays:</b> <i>"Same building and camera angle, now at dusk with warm lights in the windows. Change nothing else."</i></li>
         <li><b>Generate.</b> To go further, press <b>Edit this</b> on the new result and repeat.</li>
       </ol>
@@ -179,6 +179,7 @@
         </figcaption></figure>
       <figure class="shot side"><img src="help/gifsettings.webp" alt="GIF speed, width and loop settings">
         <figcaption>
+          <p>The <b>GIF</b> line sums up the settings (for example <i>6 fps · 512 px · forward</i>); click it to change them.</p>
           <p><b>Speed</b> is frames per second: 2 for a blink, 6 for flames. <b>Width</b> 512 keeps files around 0.5 MB. <b>Ping-pong</b> plays forward then back, which smooths motion that doesn't loop by itself.</p>
           <p>The line below shows how long one loop lasts, and the Generate bar estimates the total time.</p>
           <p>After it's done, <b>Rebuild GIF</b> changes speed, width or loop in a second or two without generating the frames again.</p>

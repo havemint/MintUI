@@ -19,26 +19,28 @@
 
   <div class="gen">
     <form class="panel genform" id="form" autocomplete="off">
-      <section class="fsec" id="modelBox">
-        <div class="fhead"><label class="f" for="model">Model</label><span class="fval" id="modelVal"></span></div>
-        <select id="model" aria-describedby="modelHint"><option>Loading…</option></select>
+      <div class="toprow">
+        <div class="seg" id="modeSeg" role="tablist" aria-label="What to make">
+          <button type="button" data-m="image" class="on" role="tab">Image</button>
+          <button type="button" data-m="anim" role="tab">Animated GIF</button>
+        </div>
+        <div class="modelpick" id="modelBox">
+          <label for="model">Model</label>
+          <select id="model" aria-describedby="modelHint"><option>Loading…</option></select>
+          <span id="modelVal" hidden></span>
+        </div>
         <div class="hint" id="modelHint"></div>
-      </section>
-
-      <div class="seg" id="modeSeg" role="tablist" aria-label="What to make">
-        <button type="button" data-m="image" class="on" role="tab">Image</button>
-        <button type="button" data-m="anim" role="tab">Animated GIF</button>
       </div>
 
       <section class="fsec">
         <label class="f" for="prompt" id="promptLabel">Prompt</label>
         <div class="timeline" id="timeline">
-        <div class="frame f1" id="frame1">
-          <div class="fhead anim-only"><span class="fnum">1</span><b>Base image</b><span class="fsrc" id="f1src">from text</span></div>
-          <div class="acwrap"><textarea id="prompt" rows="3" placeholder="Describe the image… or pick a template" required></textarea></div>
-        </div>
-        <div id="frames"></div>
-        <button type="button" class="btn sm addframe anim-only" id="addFrame">+ Add frame</button>
+          <div class="frame f1" id="frame1">
+            <div class="fhead anim-only"><span class="fnum">1</span><b>Base image</b><span class="fsrc" id="f1src">from text</span></div>
+            <div class="acwrap"><textarea id="prompt" rows="3" placeholder="Describe the image… or pick a template" required></textarea></div>
+          </div>
+          <div id="frames"></div>
+          <button type="button" class="btn sm addframe anim-only" id="addFrame">+ Add frame</button>
         </div>
         <div class="ptools">
           <button type="button" class="btn sm" id="tplBtn">Templates</button>
@@ -54,19 +56,11 @@
         <div class="textcard" id="textCard" hidden aria-live="polite"></div>
         <div class="hints" id="hints" aria-live="polite"></div>
         <div class="similar" id="similar"></div>
-
-      </section>
-
-      <section class="fsec" id="animBox" hidden>
-        <div class="fhead"><span class="f">GIF</span><span class="fval" id="gifVal"></span></div>
-        <div class="gifrow"><span class="glabel">Speed</span>
-          <div class="chips" id="fpsChips"></div>
-          <input type="number" id="fps" value="6" min="0.5" max="30" step="0.5" aria-label="Frames per second" class="mininum"></div>
-        <div class="gifrow"><span class="glabel">Width</span><div class="segs" id="widthSeg"></div>
-          <select id="gifWidth" hidden><option value="">Full</option><option value="768">768</option><option value="512" selected>512</option><option value="384">384</option><option value="256">256</option></select></div>
-        <div class="gifrow"><span class="glabel">Loop</span><div class="segs" id="loopSeg"></div>
-          <select id="pingpong" hidden><option value="">Forward</option><option value="1">Ping-pong</option></select></div>
-        <div class="hint" id="gifHint"></div>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-labelledby="inputLabel">
+          <span class="dlabel" id="inputLabel">Input image</span>
+          <div id="dropInner">+ Add an image to edit</div>
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
       </section>
 
       <section class="fsec">
@@ -78,31 +72,39 @@
         </div>
       </section>
 
-      <section class="fsec">
-        <div class="fhead"><span class="f" id="inputLabel">Input image</span><span class="fval">optional · edits it</span></div>
-        <div class="drop" id="drop" tabindex="0">
-          <div id="dropInner">Drop, paste or <u>choose</u> an image, or use <b>Edit</b> on a result</div>
+      <details class="fsec adv" id="animBox" hidden>
+        <summary><span class="f">GIF</span><span class="fval" id="gifVal"></span></summary>
+        <div class="advbody">
+          <div class="gifrow"><span class="glabel">Speed</span>
+            <div class="chips" id="fpsChips"></div>
+            <input type="number" id="fps" value="6" min="0.5" max="30" step="0.5" aria-label="Frames per second" class="mininum"></div>
+          <div class="gifrow"><span class="glabel">Width</span><div class="segs" id="widthSeg"></div>
+            <select id="gifWidth" hidden><option value="">Full</option><option value="768">768</option><option value="512" selected>512</option><option value="384">384</option><option value="256">256</option></select></div>
+          <div class="gifrow"><span class="glabel">Loop</span><div class="segs" id="loopSeg"></div>
+            <select id="pingpong" hidden><option value="">Forward</option><option value="1">Ping-pong</option></select></div>
+          <div class="hint" id="gifHint"></div>
         </div>
-        <input type="file" id="file" accept="image/*" hidden>
-      </section>
+      </details>
 
       <details class="fsec adv" id="adv">
-        <summary><span class="f">Advanced</span><span class="fval" id="advSum">4 steps · CFG 1 · random seed</span></summary>
-        <div class="row">
-          <div><label class="f" for="steps">Steps</label><input type="number" id="steps" value="4" min="1" max="60"></div>
-          <div><label class="f" for="cfg">CFG</label><input type="number" id="cfg" value="1" min="0" max="20" step="0.5"></div>
+        <summary><span class="f">More options</span><span class="fval" id="advSum">4 steps · CFG 1 · random seed</span></summary>
+        <div class="advbody">
+          <div class="row">
+            <div><label class="f" for="steps">Steps</label><input type="number" id="steps" value="4" min="1" max="60"></div>
+            <div><label class="f" for="cfg">CFG</label><input type="number" id="cfg" value="1" min="0" max="20" step="0.5"></div>
+          </div>
+          <div class="hint" id="recipeHint"></div>
+          <label class="f" for="seed">Seed</label>
+          <div class="inline">
+            <input type="number" id="seed" value="-1">
+            <button type="button" class="btn" id="seedRand" title="Pick a fixed random seed">🎲</button>
+            <button type="button" class="btn" id="seedNone" title="New random seed every time">-1</button>
+          </div>
+          <div class="hint" id="seedHint">-1 = random each run. With a fixed seed and Count &gt; 1, the seed goes up by 1 per image.</div>
+          <label class="f" for="filename" id="filenameLabel">Filename</label>
+          <input type="text" id="filename" placeholder="auto: img-20261203-101500.png">
+          <div class="hint" id="filenameHint">Saved to <code>gen/web-ui/</code></div>
         </div>
-        <div class="hint" id="recipeHint"></div>
-        <label class="f" for="seed">Seed</label>
-        <div class="inline">
-          <input type="number" id="seed" value="-1">
-          <button type="button" class="btn" id="seedRand" title="Pick a fixed random seed">🎲</button>
-          <button type="button" class="btn" id="seedNone" title="New random seed every time">-1</button>
-        </div>
-        <div class="hint" id="seedHint">-1 = random each run. With a fixed seed and Count &gt; 1, the seed goes up by 1 per image.</div>
-        <label class="f" for="filename" id="filenameLabel">Filename</label>
-        <input type="text" id="filename" placeholder="auto: img-20261203-101500.png">
-        <div class="hint" id="filenameHint">Saved to <code>gen/web-ui/</code></div>
       </details>
 
       <div class="gobar">
@@ -177,20 +179,27 @@ $("#form").addEventListener("input", e => { if (e.target.tagName === "INPUT" || 
 $("#countDown").onclick = () => { $("#count").value = Math.max(1, (+$("#count").value || 1) - 1); };
 $("#countUp").onclick = () => { $("#count").value = Math.min(12, (+$("#count").value || 1) + 1); };
 
-const SIZES = [["768x768", "Square S"], ["1024x1024", "Square"], ["1344x768", "Wide 16:9"], ["1536x864", "Hero"],
-  ["1536x512", "Banner 3:1"], ["1216x640", "OG image"], ["768x1088", "Poster"], ["864x1088", "Social 4:5"], ["512x512", "Icon"]];
-$("#sizes").innerHTML = SIZES.map(([s, l]) => `<button type="button" class="chip" data-s="${s}">${l} <small>${s.replace("x", "×")}</small></button>`).join("")
-  + `<button type="button" class="chip" data-s="custom">Custom…</button>`;
-let customOpen = false;
+// The first four sizes are always shown; the rest and Custom sit behind "More".
+const SIZES = [["768x768", "Square S"], ["1024x1024", "Square"], ["1344x768", "Wide 16:9"], ["768x1088", "Poster"],
+  ["1536x864", "Hero"], ["1536x512", "Banner 3:1"], ["1216x640", "OG image"], ["864x1088", "Social 4:5"], ["512x512", "Icon"]];
+const MAIN_SIZES = 4;
+$("#sizes").innerHTML = SIZES.map(([s, l], i) => `<button type="button" class="chip${i >= MAIN_SIZES ? " extra" : ""}" data-s="${s}">${l} <small>${s.replace("x", "×")}</small></button>`).join("")
+  + `<button type="button" class="chip extra" data-s="custom">Custom…</button><button type="button" class="chip more" data-s="more" aria-expanded="false">More ▾</button>`;
+let customOpen = false, sizesOpen = false;
 const syncChips = () => {
-  const cur = `${$("#w").value}x${$("#h").value}`, preset = SIZES.some(([s]) => s === cur);
+  const cur = `${$("#w").value}x${$("#h").value}`, idx = SIZES.findIndex(([s]) => s === cur), preset = idx >= 0;
   $$("#sizes .chip").forEach(c => c.classList.toggle("on", c.dataset.s === "custom" ? (!preset || customOpen) : c.dataset.s === cur && !customOpen));
   $("#customSize").hidden = preset && !customOpen;
+  const forced = customOpen || !preset || idx >= MAIN_SIZES;   // the size in use is never hidden
+  $("#sizes").classList.toggle("all", sizesOpen || forced);
+  const more = $("#sizes .more"); more.hidden = forced;
+  more.textContent = sizesOpen ? "Less ▴" : "More ▾"; more.setAttribute("aria-expanded", sizesOpen);
   $("#sizeVal").textContent = cur.replace("x", "×");
   updateSummary();
 };
 $("#sizes").onclick = e => {
   const c = e.target.closest(".chip"); if (!c) return;
+  if (c.dataset.s === "more") { sizesOpen = !sizesOpen; syncChips(); return; }
   if (c.dataset.s === "custom") { customOpen = !customOpen; syncChips(); if (!$("#customSize").hidden) $("#w").focus(); return; }
   customOpen = false; const [w, h] = c.dataset.s.split("x"); $("#w").value = w; $("#h").value = h; syncChips();
 };
@@ -219,17 +228,18 @@ async function readFile(f) {
   r.onload = () => setInput({ b64: r.result, name: f.name, preview: r.result });
   r.readAsDataURL(f);
 }
-const drop = $("#drop");
+const drop = $("#drop"), form = $("#form");
 drop.onclick = e => { if (e.target.tagName !== "A") $("#file").click(); };
 drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#file").click(); } };
 $("#file").onchange = e => readFile(e.target.files[0]);
-drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
-drop.ondragleave = () => drop.classList.remove("over");
-drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); readFile(e.dataTransfer.files[0]); };
+// Drop an image anywhere on the form (not only on the input line).
+const isFileDrag = e => [...(e.dataTransfer?.types || [])].includes("Files");
+form.addEventListener("dragover", e => { if (!isFileDrag(e)) return; e.preventDefault(); form.classList.add("dropping"); });
+form.addEventListener("dragleave", e => { if (!form.contains(e.relatedTarget)) form.classList.remove("dropping"); });
+form.addEventListener("drop", e => { if (!isFileDrag(e)) return; e.preventDefault(); form.classList.remove("dropping"); readFile(e.dataTransfer.files[0]); });
 document.addEventListener("paste", e => { const f = [...e.clipboardData.files][0]; if (f) readFile(f); });
-const dropText = () => model && !model.edit
-  ? `${esc(shortName(model.id))} can't edit. Drop, paste or <u>choose</u> an image to switch to ${esc(shortName(editModel()?.id || ""))} and edit it`
-  : `Drop, paste or <u>choose</u> an image, or use <b>Edit</b> on a result`;
+const dropText = () => (mode === "anim" ? "+ Start from an image" : "+ Add an image to edit")
+  + `<span class="dsub">drop or paste anywhere${model && !model.edit ? ` · switches to ${esc(shortName(editModel()?.id || ""))}` : ""}</span>`;
 const useAsInput = async path => {
   if (!(await ensureEdit())) return;
   setInput({ path, preview: "/" + path }); scrollTo({ top: 0, behavior: "smooth" }); toast("Set as input image");
@@ -247,7 +257,8 @@ function applyModel(m, { defaults = true } = {}) {
   const t = sz => fmtS(rawEstimate(sz, m.steps, m));
   $("#modelSub").textContent = `${shortName(m.id)} on stable-diffusion.cpp. About ${t("768x768")} at 768×768 and ${t("1024x1024")} at 1024×1024 here, `
     + `plus loading time on the first image after a switch. ${m.edit ? "Add an input image to edit it instead." : "Text to image only."}`;
-  $("#modelHint").textContent = (m.edit ? "Makes and edits images. " : `Text to image only; editing uses ${shortName(editModel()?.id)}. `) + (m.license ? `Licence: ${({"apache-2.0": "Apache 2.0", "flux-non-commercial-license": "FLUX Non-Commercial (model only; images free to use)"})[m.license] || m.license}.` : "");
+  const lic = ({"apache-2.0": "Apache 2.0 licence", "flux-non-commercial-license": "FLUX Non-Commercial licence, images free to use"})[m.license] || m.license || "";
+  $("#modelHint").textContent = [m.edit ? "Makes and edits images" : "Text to image only", lic].filter(Boolean).join(" · ");
   $("#modelVal").textContent = `${m.steps} steps · CFG ${m.cfg}`;
   $("#recipeHint").textContent = `${shortName(m.id)}: ${m.steps} steps, CFG ${m.cfg}. ${m.notes || ""}`;
   if (!m.edit && input) setInput(null);
@@ -303,6 +314,7 @@ function setMode(m) {
   $("#filename").placeholder = anim ? "auto: anim-20261203-101500" : "auto: img-20261203-101500.png";
   $("#filenameHint").innerHTML = anim ? "Frames and GIF go to <code>gen/web-ui/&lt;name&gt;/</code>" : "Saved to <code>gen/web-ui/</code>";
   if (anim && !frames.length) frames = [{ prompt: "", mode: "prev" }, { prompt: "", mode: "prev" }];
+  if (!input) $("#dropInner").innerHTML = dropText();
   renderFrames(); $("#go").textContent = goLabel(); updateSummary();
 }
 $("#modeSeg").onclick = e => { const b = e.target.closest("button"); if (b && !running) setMode(b.dataset.m); };
