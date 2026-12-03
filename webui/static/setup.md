@@ -133,7 +133,7 @@ same image. `sd-anim` works like **Animated GIF** in the web UI: each extra fram
 
 | Path | What |
 |---|---|
-| `gen/web-ui/` | Everything you make in the web UI; `history.jsonl` lists it. Delete files here to tidy up |
+| `gen/web-ui/` | Everything you make in the web UI; `history.jsonl` lists it. Delete with ✕ or **Clear history** in the UI, or remove files here |
 | `state/webui.json` | The model selected in the web UI |
 | `models/` | Model files, sorted into `diffusion_models/`, `text_encoders/` and `vae/` |
 | `docs/SD-GEN-PROMPTS.md` | The prompt library behind the Examples page (also a runnable script) |

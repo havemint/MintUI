@@ -125,7 +125,7 @@
     </section>
   </div>
 
-  <h2>History <span class="count" id="histCount"></span></h2>
+  <h2>History <span class="count" id="histCount"></span><button type="button" class="btn sm histclear" id="histClear" hidden>Clear history</button></h2>
   <div class="grid" id="history"></div>
   <nav class="pager" id="histPager" aria-label="History pages"></nav>
 </main>
@@ -277,6 +277,7 @@ async function loadModels() {
   const sel = MODELS.find(m => m.id === r.selected) || MODELS[0];
   if (sel) applyModel(sel, { defaults: !prefilled });
   if (prefillModel && prefillModel !== sel?.id) await switchModel(prefillModel, { defaults: false });
+  if (histItems.length) renderHistory();   // history may have loaded first: show model names, not ids
 }
 $("#model").onchange = async () => {
   if (running) { $("#model").value = model.id; return toast("Wait for the current image to finish"); }
@@ -652,12 +653,13 @@ async function loadHistory(goFirst) {
 function renderHistory() {
   const items = histItems;
   $("#histCount").textContent = items.length ? `· ${items.length}` : "";
+  $("#histClear").hidden = !items.length;
   histPage = renderPager($("#histPager"), { total: items.length, page: histPage, per: HIST_PER,
     onPage: p => { histPage = p; renderHistory(); $("#history").scrollIntoView({ behavior: "smooth", block: "start" }); } });
   const off = (histPage - 1) * HIST_PER;
   $("#history").innerHTML = items.length ? items.slice(off, off + HIST_PER).map((r, j) => { const i = off + j; return `
     <div class="card">
-      <div class="thumb" data-i="${i}"><img loading="lazy" src="/${esc(r.file)}" alt="">${r.kind === "animation"
+      <div class="thumb" data-i="${i}"><img loading="lazy" src="/${esc(r.file)}" alt=""><button type="button" class="tdel" data-a="del" data-i="${i}" title="Delete this ${r.kind === "animation" ? "GIF and its frames" : "image"}" aria-label="Delete">✕</button>${r.kind === "animation"
         ? `<span class="badge">GIF · ${r.frames.length} frames</span>` : r.input ? `<span class="badge">edit</span>` : ""}</div>
       <div class="body">
         <div class="prompt">${esc(r.prompt)}</div>
@@ -681,8 +683,19 @@ function renderHistory() {
     if (t.dataset.a === "vary") { prefill({ ...r, input_image: null }); variations(); scrollTo({ top: 0, behavior: "smooth" }); }
     if (t.dataset.a === "open") { showResult(r); $("#stage").scrollIntoView({ behavior: "smooth", block: "start" }); }
     if (t.dataset.a === "cli") copy(cliCommand(r), "CLI command copied");
+    if (t.dataset.a === "del") {
+      const what = r.kind === "animation" ? `this GIF and its ${r.frames.length} frames` : "this image";
+      if (!confirm(`Delete ${what}? The file is removed from disk; this can't be undone.`)) return;
+      api("/api/delete", { file: r.file }).then(() => { toast("Deleted"); loadHistory(); }).catch(err => toast(err.message));
+    }
   };
 }
+$("#histClear").onclick = () => {
+  const n = histItems.length;
+  if (!confirm(n === 1 ? "Delete the only item in History and its file? This can't be undone."
+    : `Delete all ${n} items in History, with their files and GIF frames? This can't be undone.`)) return;
+  api("/api/clear", {}).then(j => { toast(`Deleted ${j.deleted} file${j.deleted === 1 ? "" : "s"}`); histPage = 1; loadHistory(); }).catch(err => toast(err.message));
+};
 loadHistory();
 loadModels().catch(() => toast("Could not load the model list"));
 
