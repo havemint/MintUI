@@ -36,12 +36,12 @@
   "id": "1-basics-fisherman"
  },
  {
-  "prompt": "a cluttered inventor workshop at night: brass gears, a glowing blue vacuum tube, a sleeping orange cat on a workbench, rain on the window",
+  "prompt": "a cluttered inventor workshop at night: brass gears on the wall, a glowing blue vacuum tube, one single orange cat asleep and curled up on the workbench, rain on the window",
   "file": "basics-workshop.png",
   "size": "768x768",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 3,
   "input": null,
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -356,7 +356,7 @@
   "category": "04-hard-cases",
   "category_label": "Hard cases",
   "input_image": null,
-  "title": "Exact counts and positions",
+  "title": "Exact counts and positions (counting fails: two apples, not three, on every seed tried)",
   "id": "4-hard-counting"
  },
  {
@@ -396,12 +396,12 @@
   "id": "4-hard-market"
  },
  {
-  "prompt": "a pianist mid-performance, both hands visible on the keys, dramatic side lighting, concert hall, long exposure motion blur on the fingers",
+  "prompt": "a pianist mid-performance seen from the side, his two hands on the keys of a black grand piano, five fingers on each hand, dramatic side lighting, concert hall in the background",
   "file": "hard-pianist.png",
   "size": "768x768",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 3,
   "input": null,
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -410,7 +410,7 @@
   "category": "04-hard-cases",
   "category_label": "Hard cases",
   "input_image": null,
-  "title": "Hands in motion",
+  "title": "Hands on a keyboard (hands come out right; the keys do not: black keys not in groups of 2 and 3)",
   "id": "4-hard-pianist"
  },
  {
@@ -450,12 +450,12 @@
   "id": "4-hard-glass"
  },
  {
-  "prompt": "a woman holding a red umbrella standing in front of a large mirror, the reflection shows her from behind, both consistent, moody lighting",
+  "prompt": "a woman holding a red umbrella stands with her back to us in front of a large antique mirror; in the mirror we see her reflection facing us, her face and the front of her dress, holding the same red umbrella; moody lighting",
   "file": "hard-mirror.png",
   "size": "768x768",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 3,
   "input": null,
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -468,12 +468,12 @@
   "id": "4-hard-mirror"
  },
  {
-  "prompt": "a red fox standing at the edge of a still lake, perfect mirror reflection in the water, dawn",
+  "prompt": "one single red fox standing at the edge of a still lake, seen from the side, its mirror reflection upside down in the water below it, dawn",
   "file": "hard-reflection.png",
   "size": "1024x768",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 1,
   "input": null,
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -540,7 +540,7 @@
   "id": "5-series-01"
  },
  {
-  "prompt": "a lone alpine cabin with smoking chimney in fresh snow, risograph-style flat illustration, grainy print texture, limited palette of deep teal, burnt orange, cream and charcoal, bold simple shapes, soft paper texture, centered composition, no text",
+  "prompt": "one single small alpine cabin with a smoking chimney in fresh snow, risograph-style flat illustration, grainy print texture, limited palette of deep teal, burnt orange, cream and charcoal, bold simple shapes, soft paper texture, centered composition, no text",
   "file": "series-02.png",
   "size": "1024x1024",
   "steps": 4,
@@ -554,7 +554,7 @@
   "category": "05-consistent-series",
   "category_label": "Consistent series",
   "input_image": null,
-  "title": "A lone alpine cabin with smoking chimney in fresh snow",
+  "title": "One single small alpine cabin with a smoking chimney in fres",
   "id": "5-series-02"
  },
  {
@@ -702,12 +702,12 @@
   "id": "5-series-hero-cafe"
  },
  {
-  "prompt": "the same character shown from the back, same outfit and colors, plain background",
+  "prompt": "Turn her around: the same woman seen from directly behind. We see the back of her red beanie, her long black hair falling down over the back of the teal jacket, and the plain back of the jacket with a center seam. No face, no buttons, no pockets visible. Same risograph style and colors, plain background.",
   "file": "series-hero-back.png",
   "size": "768x768",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 7,
+  "seed": 3,
   "input": "series-hero.png",
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -774,12 +774,12 @@
   "id": "6-style-cyanotype"
  },
  {
-  "prompt": "stained glass window of a fox in a forest, leaded lines, jewel tones, backlit by sunlight",
+  "prompt": "stained glass window of a red fox sitting upright on a mossy rock in a forest, seen from the side, its tail curled around its paws, leaded lines, jewel tones, backlit by sunlight",
   "file": "style-stained-glass.png",
   "size": "1024x1024",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 2,
   "input": null,
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -864,12 +864,12 @@
   "id": "6-style-blueprint"
  },
  {
-  "prompt": "exploded view of a mechanical watch, parts floating apart along a vertical axis, technical illustration without labels, white background",
+  "prompt": "exploded view of one mechanical wristwatch: from top to bottom the glass crystal, the bezel, the dial with its hands, the movement, the case and the case back, each part shown once, directly above the next along one vertical axis, technical line illustration, white background, no labels",
   "file": "style-exploded-watch.png",
   "size": "1024x1024",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 4,
   "input": null,
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -1098,12 +1098,12 @@
   "id": "8-product-lifestyle"
  },
  {
-  "prompt": "Show the same product from a three-quarter rear view on the same grey background. Keep every design detail consistent.",
+  "prompt": "Rotate the product: show the same machine from behind at a three-quarter rear angle. From the back we only see its smooth rounded rear shell; the handle and spout on the front are hidden. Same color, material and grey background., studio product render, soft key light, seamless light grey background, 85mm lens, ultra detailed, no text",
   "file": "product-rear.png",
   "size": "768x768",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 1,
   "input": "product-concept-01.png",
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -1116,12 +1116,12 @@
   "id": "8-product-rear"
  },
  {
-  "prompt": "exploded view technical illustration of a compact espresso machine, parts floating apart along a vertical axis, clean white background, thin leader lines, isometric",
+  "prompt": "exploded view of a compact espresso machine: from top to bottom the water tank lid, the body with control buttons, the group head with the portafilter, and the drip tray, each part shown once, floating apart along one vertical axis, thin line technical illustration, white background, no labels",
   "file": "product-exploded.png",
   "size": "768x768",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 3,
   "input": null,
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -1130,7 +1130,7 @@
   "category": "08-product-design",
   "category_label": "Product design",
   "input_image": null,
-  "title": "Exploded view",
+  "title": "Exploded view (the layout works, but parts repeat: here the drip tray is drawn twice)",
   "id": "8-product-exploded"
  },
  {
@@ -1404,12 +1404,12 @@
   "id": "10-game-items"
  },
  {
-  "prompt": "isometric low-poly tavern building, game asset, plain light gray background, soft shadows, clean edges",
+  "prompt": "isometric low-poly tavern building with a blank hanging wooden sign, game asset, plain light gray background, soft shadows, clean edges",
   "file": "game-tavern.png",
   "size": "1024x1024",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 3,
   "input": null,
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -1422,12 +1422,12 @@
   "id": "10-game-tavern"
  },
  {
-  "prompt": "pixel art sprite sheet of an otter hero: idle, run, jump and fall poses in a row, 32-bit style, limited palette, plain flat background",
+  "prompt": "pixel art sprite sheet: the same small brown otter hero shown four times in one row, all the same size and facing right, in four poses: standing idle, running, jumping, falling; 32-bit style, limited palette, plain flat background",
   "file": "game-sprites.png",
   "size": "1344x768",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 4,
   "input": null,
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -2106,24 +2106,6 @@
   "id": "14-icon-calendar"
  },
  {
-  "prompt": "cloud upload icon, line style, single black icon glyph centered on a plain white background, flat monochrome, uniform thick rounded stroke, geometric and minimal, simple silhouette, generous padding, no shading, no gradients, no text",
-  "file": "icon-cloud-upload.png",
-  "size": "512x512",
-  "steps": 4,
-  "cfg": 1.0,
-  "seed": 42,
-  "input": null,
-  "model": "flux2-klein-9b",
-  "kind": "image",
-  "image": "examples/14-icons/icon-cloud-upload.webp",
-  "section": 14,
-  "category": "14-icons",
-  "category_label": "Icons",
-  "input_image": null,
-  "title": "Cloud upload icon",
-  "id": "14-icon-cloud-upload"
- },
- {
   "prompt": "camera icon, line style, single black icon glyph centered on a plain white background, flat monochrome, uniform thick rounded stroke, geometric and minimal, simple silhouette, generous padding, no shading, no gradients, no text",
   "file": "icon-camera.png",
   "size": "512x512",
@@ -2214,12 +2196,30 @@
   "id": "14-icon-pencil"
  },
  {
-  "prompt": "a sheet of nine black line icons in a 3x3 grid on a white background: home, search, cart, user, heart, bell, gear, mail, calendar, uniform stroke weight, rounded caps, equal size, evenly spaced, no labels, no text",
+  "prompt": "cloud upload, an upward arrow rising from a cloud icon, line style, single black icon glyph centered on a plain white background, flat monochrome, uniform thick rounded stroke, geometric and minimal, simple silhouette, generous padding, no shading, no gradients, no text",
+  "file": "icon-cloud-upload.png",
+  "size": "512x512",
+  "steps": 4,
+  "cfg": 1.0,
+  "seed": 42,
+  "input": null,
+  "model": "flux2-klein-9b",
+  "kind": "image",
+  "image": "examples/14-icons/icon-cloud-upload.webp",
+  "section": 14,
+  "category": "14-icons",
+  "category_label": "Icons",
+  "input_image": null,
+  "title": "Cloud upload (spell out the arrow direction: \"cloud upload\" alone drew a download arrow)",
+  "id": "14-icon-cloud-upload"
+ },
+ {
+  "prompt": "a sheet of nine black line icons in a 3x3 grid on a white background: house, magnifying glass, shopping cart, person silhouette, heart, bell, gear, envelope, calendar, each icon different, uniform stroke weight, rounded caps, equal size, evenly spaced, no labels, no text",
   "file": "icon-sheet.png",
   "size": "1024x1024",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 42,
+  "seed": 3,
   "input": null,
   "model": "flux2-klein-9b",
   "kind": "image",
@@ -2232,14 +2232,14 @@
   "id": "14-icon-sheet"
  },
  {
-  "prompt": "a single large black capital letter \"R\" in geometric monoline sans-serif, perfect circles and straight lines, centered on a plain white background, flat specimen, no other text",
+  "prompt": "a single large black capital letter \"R\" in geometric monoline sans-serif in a thin light weight, one even thin stroke, perfect circles and straight lines, centered on a plain white background, flat specimen, no other text",
   "file": "type-R-geometric-monoline.png",
   "size": "768x768",
-  "steps": 8,
+  "steps": 4,
   "cfg": 1.0,
   "seed": 42,
   "input": null,
-  "model": "z-image-turbo",
+  "model": "flux2-klein-9b",
   "kind": "image",
   "image": "examples/15-typography/type-R-geometric-monoline.webp",
   "section": 15,
@@ -2253,11 +2253,11 @@
   "prompt": "a single large black capital letter \"R\" in high-contrast elegant serif with sharp wedge serifs, centered on a plain white background, flat specimen, no other text",
   "file": "type-R-high-contrast-elegant.png",
   "size": "768x768",
-  "steps": 8,
+  "steps": 4,
   "cfg": 1.0,
   "seed": 42,
   "input": null,
-  "model": "z-image-turbo",
+  "model": "flux2-klein-9b",
   "kind": "image",
   "image": "examples/15-typography/type-R-high-contrast-elegant.webp",
   "section": 15,
@@ -2271,11 +2271,11 @@
   "prompt": "a single large black capital letter \"R\" in rounded friendly bold display, soft corners, centered on a plain white background, flat specimen, no other text",
   "file": "type-R-rounded-friendly.png",
   "size": "768x768",
-  "steps": 8,
+  "steps": 4,
   "cfg": 1.0,
   "seed": 42,
   "input": null,
-  "model": "z-image-turbo",
+  "model": "flux2-klein-9b",
   "kind": "image",
   "image": "examples/15-typography/type-R-rounded-friendly.webp",
   "section": 15,
@@ -2286,14 +2286,14 @@
   "id": "15-type-R-rounded-friendly"
  },
  {
-  "prompt": "a single large black capital letter \"R\" in stencil industrial condensed, bold slab, centered on a plain white background, flat specimen, no other text",
+  "prompt": "a single large black capital letter \"R\" in stencil industrial lettering with visible gaps (bridges) cutting through every stroke, condensed, centered on a plain white background, flat specimen, no other text",
   "file": "type-R-stencil-industrial.png",
   "size": "768x768",
-  "steps": 8,
+  "steps": 4,
   "cfg": 1.0,
   "seed": 42,
   "input": null,
-  "model": "z-image-turbo",
+  "model": "flux2-klein-9b",
   "kind": "image",
   "image": "examples/15-typography/type-R-stencil-industrial.webp",
   "section": 15,
@@ -2307,11 +2307,11 @@
   "prompt": "a single large black capital letter \"R\" in brush-pen hand-lettered with ink texture, centered on a plain white background, flat specimen, no other text",
   "file": "type-R-brush-pen-hand-lettered.png",
   "size": "768x768",
-  "steps": 8,
+  "steps": 4,
   "cfg": 1.0,
   "seed": 42,
   "input": null,
-  "model": "z-image-turbo",
+  "model": "flux2-klein-9b",
   "kind": "image",
   "image": "examples/15-typography/type-R-brush-pen-hand-lettered.webp",
   "section": 15,
@@ -2669,7 +2669,7 @@
   "category_label": "Animations",
   "model": "flux2-klein-9b",
   "title": "Animated GIF: blink",
-  "prompt": "a cat sitting on a windowsill, eyes open, photo → a cat sitting on a windowsill, eyes closed, photo",
+  "prompt": "a cat sitting on a windowsill, eyes open, photo → Close the cat's eyes as if blinking. Change nothing else: same cat, same pose, same window and light.",
   "size": "768x768",
   "steps": 4,
   "cfg": 1.0,
@@ -2681,8 +2681,8 @@
     "mode": "new"
    },
    {
-    "prompt": "a cat sitting on a windowsill, eyes closed, photo",
-    "mode": "new"
+    "prompt": "Close the cat's eyes as if blinking. Change nothing else: same cat, same pose, same window and light.",
+    "mode": "prev"
    }
   ],
   "frame_images": [
@@ -2712,25 +2712,25 @@
   "category": "17-animations",
   "category_label": "Animations",
   "input_image": null,
-  "title": "Blink (same seed, one word changed)",
+  "title": "Blink (frame 2 is an edit of frame 1, so nothing else moves)",
   "id": "18-blink-0"
  },
  {
-  "prompt": "a cat sitting on a windowsill, eyes closed, photo",
+  "prompt": "Close the cat's eyes as if blinking. Change nothing else: same cat, same pose, same window and light.",
   "file": "blink-1.png",
   "size": "768x768",
   "steps": 4,
   "cfg": 1.0,
-  "seed": 7,
-  "input": null,
+  "seed": 1,
+  "input": "blink-0.png",
   "model": "flux2-klein-9b",
   "kind": "image",
   "image": "examples/17-animations/blink-1.webp",
   "section": 18,
   "category": "17-animations",
   "category_label": "Animations",
-  "input_image": null,
-  "title": "A cat sitting on a windowsill",
+  "input_image": "examples/17-animations/blink-0.webp",
+  "title": "Close the cat's eyes as if blinking. change nothing else: sa",
   "id": "18-blink-1"
  }
 ]
