@@ -122,12 +122,19 @@ sd-gen "a calm mountain lake at golden hour" lake.png -r 1024x1024
 sd-gen "same scene in winter, keep the composition" winter.png -i lake.png
 sd-gen 'a sign that reads exactly "OPEN"' sign.png -m z-image-turbo
 sd-anim "a cat on a windowsill, eyes open, photo" "Close its eyes. Change nothing else." -o blink.gif --fps 2
-sd-gen --help; sd-anim --help
+sd-bench                                                # time a fixed set of images (see below)
+sd-gen --help; sd-anim --help; sd-bench --help
 ```
 
 `sd-gen` and the web UI send the same request, so the same prompt, model, size and seed give the
 same image. `sd-anim` works like **Animated GIF** in the web UI: each extra frame edits frame 1
 (`--from first`, the default), the frame before (`--from prev`), or is drawn again (`--from new`). Every image in the UI has a **Copy CLI** button with its command.
+
+`sd-bench` makes the same fixed images every time (one prompt, seed 42, each model's own steps and CFG) and
+times them: text to image and edit with FLUX.2 klein 9B at 768×768 and 1024×1024, and with `--suite full`
+also Z-Image Turbo and Qwen Image if installed. Run it on the machine with `sd-server` while nothing else is
+generating. It prints a table and saves `gen/bench/bench-<date>.json` with the OS, CPU, RAM, GPU, engine
+version and times. The file has no hostname, username, paths or IP addresses, so it can be shared as is.
 
 ## Where things are
 
