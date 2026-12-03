@@ -77,8 +77,26 @@ def sd_url(path):
     return f"http://{CFG['sd_host']}:{CFG['sd_port']}{path}"
 
 
+_ENGINE_FILES = {"at": 0.0, "key": None, "files": frozenset()}
+
+
+def engine_files():
+    """Model files sd-server reports in its --model-dir (cached 30 s). Lets a web UI on another machine,
+    reaching sd-server through an SSH tunnel, offer the models that are installed where the engine runs."""
+    key = (CFG["sd_host"], CFG["sd_port"])
+    if _ENGINE_FILES["key"] != key or time.time() - _ENGINE_FILES["at"] > 30:
+        try:
+            with urllib.request.urlopen(sd_url("/sdcpp/v1/model-files"), timeout=3) as r:
+                files = frozenset(f["relative_path"] for f in json.load(r).get("files", []))
+        except (OSError, ValueError, KeyError, TypeError):
+            files = frozenset()
+        _ENGINE_FILES.update(at=time.time(), key=key, files=files)
+    return _ENGINE_FILES["files"]
+
+
 def catalog():
-    """Models from ../models.json, with their sd-server catalog paths and whether all files are present."""
+    """Models from ../models.json, with their sd-server catalog paths and whether all files are present,
+    either in ../models or in the model folder of the sd-server this UI talks to."""
     d = json.loads(MODELS_JSON.read_text())
     to_dir, to_slot = d["layout"]["role_to_dir"], d["layout"]["role_to_slot"]
     out = []
@@ -87,7 +105,7 @@ def catalog():
         for f in m["files"]:
             rel = f"{to_dir[f['role']]}/{os.path.basename(f['path'])}"
             files[to_slot[f["role"]]] = rel
-            installed = installed and (MODELS_DIR / rel).is_file()
+            installed = installed and ((MODELS_DIR / rel).is_file() or rel in engine_files())
         r, meas = m.get("recipe", {}), m.get("measured", {})
         timings = [{"size": t["size"], "steps": t["steps"], "s": t["wall_s"]} for t in meas.get("timings", [])
                    if t.get("wall_s") and t.get("steps") and "edit" not in t.get("mode", "")]
