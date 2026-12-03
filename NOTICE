@@ -1,0 +1,32 @@
+sd-studio — third-party notices
+================================
+
+sd-studio itself bundles no third-party code and no model weights.
+The installer fetches or builds the components below on the user's machine.
+This list is a snapshot (2026-12-03) and must be re-verified at every release. Not legal advice.
+
+Engine (built from source by the installer)
+- stable-diffusion.cpp — MIT, Copyright (c) 2023 leejet — https://github.com/leejet/stable-diffusion.cpp
+  Tested commit: 95bb623 (master-1173). It vendors, under their own licences:
+  - ggml — MIT, Copyright (c) 2023-2026 The ggml authors
+  - libwebp, libwebm — BSD-3-Clause, Copyright (c) 2010 Google Inc.
+  - oniguruma — BSD-2-Clause; utf8proc — MIT-style; darts-clone — BSD-2-Clause
+  - cutlass (NVIDIA) — BSD-3-Clause (CUDA builds only)
+  - stb, miniz, nlohmann/json, cpp-httplib — public domain / MIT
+  See the LICENSE files in each sd.cpp submodule for the full texts.
+
+Model weights (downloaded by the user, never redistributed by this project)
+- FLUX.2 klein 4B — Apache 2.0 (default). GGUF: leejet/FLUX.2-klein-4B-GGUF
+- Qwen3-4B (klein 4B text encoder) — Apache 2.0. GGUF: unsloth/Qwen3-4B-GGUF
+- FLUX.2 VAE (flux2-vae.safetensors) — fetched from Comfy-Org/flux2-klein-4B (Apache 2.0, not gated).
+  The same file is also in black-forest-labs/FLUX.2-dev (gated, non-commercial licence). Confirm the VAE's licence with BFL at release.
+- Qwen Image — Apache 2.0. GGUF: QuantStack/Qwen-Image-GGUF; VAE: Comfy-Org/Qwen-Image_ComfyUI
+- Qwen2.5-VL-7B-Instruct (Qwen Image text encoder) — Apache 2.0 upstream (Qwen/Qwen2.5-VL-7B-Instruct);
+  the GGUF repo mradermacher/Qwen2.5-VL-7B-Instruct-GGUF declares no licence of its own.
+- Z-Image / Z-Image Turbo — Apache 2.0 (not yet tested)
+- FLUX.2 klein 9B — FLUX Non-Commercial License, gated on Hugging Face. Opt-in only; the user must accept the licence themselves.
+- Wan 2.2 TI2V 5B — LICENCE NOT YET VERIFIED. Do not ship video support until checked.
+
+Optional tools (user-installed)
+- Real-ESRGAN ncnn-vulkan — licence to be verified before release.
+- ffmpeg — the user's system ffmpeg is used; not bundled.
