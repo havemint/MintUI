@@ -7,8 +7,8 @@ function header(active) {
   const pages = [["index.html", "Generate"], ["examples.html", "Examples"], ["setup.html", "Setup"], ["help.html", "Help"]];
   document.body.insertAdjacentHTML("afterbegin", `
     <header class="top">
-      <a class="brand" href="index.html" aria-label="sd-gen home">
-        <img src="brand/mark.svg" alt=""><span class="wm">sd<b>gen</b></span><span class="tagline">local image studio</span></a>
+      <a class="brand" href="index.html" aria-label="sdstudio home">
+        <img src="brand/mark.svg" alt=""><span class="wm">sd<b>studio</b></span><span class="tagline">local image generation</span></a>
       <nav>${pages.map(([h, t]) => `<a href="${h}" class="${h === active ? "on" : ""}">${t}</a>`).join("")}</nav>
       <button class="status" id="status" title="sd-server connection, click to change">
         <span class="dot" id="dot"></span><span id="statusText">checking…</span></button>
@@ -25,7 +25,7 @@ function header(active) {
       <div class="imgwrap"><img id="lbImg" alt=""></div><aside id="lbInfo"></aside></div>
     <div class="toast" id="toast"></div>`);
   document.body.insertAdjacentHTML("beforeend", `<footer class="foot">
-      <img src="brand/mark.svg" alt=""><span><b>sd-studio</b> · local image generation on stable-diffusion.cpp</span>
+      <img src="brand/mark.svg" alt=""><span><b>sdstudio</b> · runs on this machine with stable-diffusion.cpp</span>
       <span class="sp"></span><a href="help.html">Help</a><a href="setup.html">Setup</a><a href="examples.html">Examples</a></footer>`);
   $("#status").onclick = () => { $("#cfgDlg").showModal(); };
   $("#cfgSave").onclick = async () => {

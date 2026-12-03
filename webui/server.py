@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sd-gen web UI: a small, dependency-free server.
+"""sdstudio web UI: a small, dependency-free server.
 
 - Serves the UI from ./static
 - Serves images from ../gen (read-only, path-checked)
@@ -168,11 +168,14 @@ def png_clean(png):
 
 
 def safe_gen_path(rel):
-    """Resolve a path under gen/ (accepts 'gen/..' or bare), or None."""
+    """Resolve an image path under gen/ ('gen/..' or bare) or the shipped examples
+    ('examples/..', in static/examples/), or None."""
     rel = unquote(rel).lstrip("/")
-    if rel.startswith("gen/"): rel = rel[4:]
-    p = (GEN / rel).resolve()
-    return p if p.is_file() and GEN.resolve() in p.parents else None
+    base = GEN
+    if rel.startswith("examples/"): base, rel = STATIC / "examples", rel[9:]
+    elif rel.startswith("gen/"): rel = rel[4:]
+    p = (base / rel).resolve()
+    return p if p.is_file() and base.resolve() in p.parents else None
 
 
 def out_folder(folder):
@@ -256,7 +259,8 @@ def generate(req):
         if not p: raise ValueError(f"Input image not found: {req['input_path']}")
         input_bytes, input_label = p.read_bytes(), str(p.relative_to(ROOT))
     if input_bytes and not model["edit"]:
-        raise ValueError(f"{model['title']} can't edit images. Switch to a model that can (FLUX.2 klein 4B).")
+        editors = [m["title"].split(",")[0] for m in catalog() if m["edit"] and m["installed"]]
+        raise ValueError(f"{model['title']} can't edit images. " + (f"Switch to {editors[0]}." if editors else "No installed model can edit."))
 
     # Native job API: the prompt goes in exactly as typed, so results match `sd-gen` (OpenAI API) pixel for pixel.
     body = {"prompt": prompt, "width": w, "height": h, "seed": seed, "output_format": "png",
@@ -440,7 +444,7 @@ def main():
     CFG.update(sd_host=a.sd_host, sd_port=a.sd_port)
     names = {"127.0.0.1", "localhost", "[::1]"} | ({a.bind} if a.bind not in ("0.0.0.0", "::") else set())
     SEC["hosts"] = {f"{n}:{a.port}" for n in names} | ({n for n in names} if a.port == 80 else set())
-    print(f"sd-gen web UI on http://{a.bind}:{a.port}  ->  sd-server {a.sd_host}:{a.sd_port}")
+    print(f"sdstudio web UI on http://{a.bind}:{a.port}  ->  sd-server {a.sd_host}:{a.sd_port}")
     ThreadingHTTPServer((a.bind, a.port), H).serve_forever()
 
 

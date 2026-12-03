@@ -44,3 +44,8 @@ gen/
 state/
 # but keep the WebUI's own icons
 !webui/static/brand/*.png
+# and the help screenshots and shipped example images (made with Apache-2.0 models)
+!webui/static/help/*.webp
+!webui/static/examples/
+!webui/static/examples/**/*.webp
+!webui/static/examples/**/*.gif

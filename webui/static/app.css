@@ -1,4 +1,4 @@
-/* sd-gen brand
+/* sdstudio brand
    ink  #17211f  ·  teal #1f5c5a  ·  ember #e0703f (#c2562f for text/buttons on light)  ·  cream #f4efe4 */
 :root {
   --brand-ink: #17211f; --brand-teal: #1f5c5a; --brand-ember: #e0703f; --brand-cream: #f4efe4;
@@ -137,13 +137,20 @@ h2 { font-size: 16px; margin: 28px 0 12px; }
 /* docs */
 .docs { display: grid; grid-template-columns: 250px 1fr; gap: 28px; align-items: start; }
 .docs > * { min-width: 0; }
-.md p, .md li, .md td { overflow-wrap: anywhere; }
+/* break long paths only where a word cannot fit; "anywhere" also split short labels like "Memory" */
+.md p, .md li, .md td { overflow-wrap: break-word; }
+.md table.kv td:first-child { width: 1%; white-space: nowrap; font-weight: 600; }
+.md td small { white-space: nowrap; }
+.md .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
+.md .features li { margin: 0; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.md .features b { display: block; margin-bottom: 3px; }
 @media (max-width: 900px) { .docs { grid-template-columns: minmax(0, 1fr); } .toc { position: static !important; } }
 .toc { position: sticky; top: 72px; font-size: 14px; max-height: calc(100vh - 90px); overflow: auto; }
 .toc a { display: block; padding: 4px 10px; color: var(--muted); text-decoration: none; border-left: 2px solid var(--line); }
 .toc a.h3 { padding-left: 22px; font-size: 13px; }
 .toc a:hover, .toc a.on { color: var(--ink); border-left-color: var(--accent); }
 .toc .tabs { display: flex; gap: 4px; margin-bottom: 14px; }
+.toc .tabs .chip { white-space: nowrap; }
 .md { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 36px; max-width: 920px; }
 .md h1 { font-size: 26px; margin-bottom: 12px; }
 .md h2 { font-size: 20px; margin: 34px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); }
