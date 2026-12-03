@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Build static/examples.json from ../docs/SD-GEN-PROMPTS.md.
 
+Images come from static/examples/<category>/<name>.webp (or .gif), made by
+../scripts/render_examples.py. A `## Name` line starts a category; sections
+without any sd-gen/ffmpeg command (like the intro) are skipped.
+
 Each "---"-separated section of the prompts file is run through a *restricted*
 bash (`bash -r`) where `sd-gen` and `ffmpeg` are stubs that only print their
 arguments. Loops, $STYLE variables and filename expressions expand exactly as
@@ -23,8 +27,10 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 PROMPTS = ROOT / "docs" / "SD-GEN-PROMPTS.md"
-GEN = ROOT / "gen"
+EXAMPLES = HERE / "static" / "examples"
 OUT = HERE / "static" / "examples.json"
+MODELS = json.loads((ROOT / "models.json").read_text())
+DEFAULT_MODEL = next(k for k, m in MODELS["models"].items() if m.get("default"))
 BASH = shutil.which("bash") or "/bin/bash"
 SAFE_TOOLS = ["tr", "cut", "seq", "sed", "head", "tail", "printf", "basename", "expr"]
 
@@ -39,8 +45,8 @@ __title() { printf '\x1eTITLE\x1f%s\n' "$1"; }
 
 
 def parse_args(argv):
-    o = {"prompt": "", "file": "", "size": "768x768", "steps": 4, "cfg": 1.0,
-         "seed": -1, "input": None}
+    o = {"prompt": "", "file": "", "size": "768x768", "steps": None, "cfg": None,
+         "seed": -1, "input": None, "model": DEFAULT_MODEL}
     pos = []
     it = iter(argv)
     for a in it:
@@ -50,8 +56,13 @@ def parse_args(argv):
         elif a in ("-s", "--steps"): o["steps"] = int(next(it))
         elif a in ("-c", "--cfg"): o["cfg"] = float(next(it))
         elif a in ("-S", "--seed"): o["seed"] = int(next(it))
-        elif a in ("-H", "--host"): next(it)
+        elif a in ("-m", "--model"): o["model"] = next(it)
+        elif a in ("-H", "--host", "-p", "--port"): next(it)
         else: pos.append(a)
+    if o["model"] not in MODELS["models"]: raise SystemExit(f"unknown model in prompts file: {o['model']}")
+    rec = MODELS["models"][o["model"]]["recipe"]
+    if o["steps"] is None: o["steps"] = rec["steps"]
+    if o["cfg"] is None: o["cfg"] = float(rec["cfg"])
     o["prompt"] = pos[0] if pos else ""
     if len(pos) > 1 and not o["file"]: o["file"] = pos[1]
     return o
@@ -67,37 +78,23 @@ def parse_ffmpeg(argv):
 
 
 class Finder:
-    """Map an output filename to its image in gen/. The first example that
-    names a file claims it, so a later section reusing "s1.png" doesn't
-    borrow the earlier section's image."""
+    """Map an output filename to its rendered image: static/examples/<category>/<stem>.webp|.gif."""
     def __init__(self):
         self.index = {}
-        for p in sorted(GEN.rglob("*")):
-            if p.is_file() and p.suffix.lower() in (".png", ".gif", ".jpg", ".webp"):
-                self.index.setdefault(p.name, str(p.relative_to(ROOT)))
-        self.claimed = set()
+        for p in sorted(EXAMPLES.rglob("*")) if EXAMPLES.exists() else []:
+            if p.is_file() and p.suffix.lower() in (".webp", ".gif", ".png", ".jpg"):
+                self.index[(p.parent.name, p.stem)] = str(p.relative_to(HERE / "static"))
 
-    def claim(self, name):
-        base = pathlib.PurePath(name).name
-        if base in self.claimed: return None
-        self.claimed.add(base)
-        return self.index.get(base)
+    def find(self, category, name):
+        return self.index.get((category, pathlib.PurePath(name).stem)) if name else None
 
-    def lookup(self, name):  # for inputs: no claiming
-        return self.index.get(pathlib.PurePath(name).name) if name else None
+    def input(self, name):  # an input may come from any category
+        stem = pathlib.PurePath(name).stem if name else None
+        return next((v for (c, st), v in self.index.items() if st == stem), None)
 
 
-def web_ui_images():
-    """prompt -> newest image made in the web UI (gen/web-ui/history.jsonl), so
-    examples that were never saved under their CLI filename still get a picture."""
-    hist, out = GEN / "web-ui" / "history.jsonl", {}
-    if hist.exists():
-        for ln in hist.read_text().splitlines():
-            try: r = json.loads(ln)
-            except ValueError: continue
-            if r.get("kind") == "animation" or r.get("frame_of"): continue
-            if (ROOT / r.get("file", "")).exists(): out[(r.get("prompt") or "").strip()] = r["file"]
-    return out
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
 def run_section(script, safebin):
@@ -111,15 +108,21 @@ def main():
     text = PROMPTS.read_text()
     sections = [s for s in re.split(r"^---\s*$", text, flags=re.M) if s.strip()]
     finder = Finder()
-    from_ui = web_ui_images()
-    examples, prev_prompt = [], ""
+    examples, cats = [], {}
+    category = label = "examples"
     with tempfile.TemporaryDirectory() as tmp:
         safebin = pathlib.Path(tmp)
         for t in SAFE_TOOLS:
             if shutil.which(t): os.symlink(shutil.which(t), safebin / t)
         for si, sec in enumerate(sections):
+            if not re.search(r"^\s*(sd-gen|ffmpeg)\b", sec, flags=re.M): continue
             lines = []
             for ln in sec.splitlines():
+                h = re.match(r"^##\s+(.+)$", ln)
+                if h:
+                    label = h.group(1).strip()
+                    category = cats.setdefault(label, f"{len(cats) + 1:02d}-{slug(label)}")
+                    continue
                 m = re.match(r"^#\s*(.+)$", ln)
                 lines.append("__title " + shlex.quote(m.group(1).strip().strip("-").strip()) if m else ln)
             out = run_section(STUBS + "\n".join(lines), safebin)
@@ -132,17 +135,10 @@ def main():
                     title = parts[1]; continue
                 if kind == "CMD":
                     o = parse_args(parts[1:])
-                    if o["prompt"].startswith("<same prompt"):
-                        o["prompt"] = prev_prompt
-                        o["note"] = "Same prompt as the previous example, with --steps 8"
-                    prev_prompt = o["prompt"]
-                    img = finder.claim(o["file"])
-                    if not img and o["prompt"].strip() in from_ui:
-                        img = from_ui[o["prompt"].strip()]; o["note"] = "Made in the web UI"
-                    o.update(kind="image", image=img, section=si,
-                             category=pathlib.PurePath(img).parent.name if img else "not-generated",
-                             input_image=finder.lookup(o["input"]) if o["input"] else None,
-                             title=title or pathlib.PurePath(o["file"]).stem,
+                    o.update(kind="image", image=finder.find(category, o["file"]), section=si,
+                             category=category, category_label=label,
+                             input_image=finder.input(o["input"]) if o["input"] else None,
+                             title=title or (o["prompt"].split(",")[0][:60].strip() or pathlib.PurePath(o["file"]).stem).capitalize(),
                              id=f"{si}-{pathlib.PurePath(o['file']).stem}")
                     examples.append(o); section_items.append(o)
                 elif kind == "FFMPEG":
@@ -153,7 +149,7 @@ def main():
                     frames = [e for e in section_items if rx.match(pathlib.PurePath(e["file"]).name)]
                     if not frames: continue
                     frames.sort(key=lambda e: pathlib.PurePath(e["file"]).name)
-                    gif = finder.claim(f["out"])
+                    gif = finder.find(category, f["out"])
                     first = frames[0]["file"]
                     spec = []
                     for k, e in enumerate(frames):
@@ -167,7 +163,7 @@ def main():
                     examples.insert(examples.index(frames[0]), {
                         "kind": "animation", "id": f"{si}-{pathlib.PurePath(f['out']).stem}",
                         "file": f["out"], "image": gif, "section": si,
-                        "category": pathlib.PurePath(gif).parent.name if gif else "not-generated",
+                        "category": category, "category_label": label, "model": frames[0]["model"],
                         "title": title or f"Animated GIF: {pathlib.PurePath(f['out']).stem}",
                         "prompt": " → ".join(e["prompt"] for e in frames),
                         "size": frames[0]["size"], "steps": frames[0]["steps"], "cfg": frames[0]["cfg"],
@@ -184,7 +180,10 @@ def main():
     n_anim = sum(e["kind"] == "animation" for e in examples)
     missing = [e["file"] for e in examples if not e["image"]]
     print(f"{len(examples)} examples ({n_anim} animations) -> {OUT}")
-    if missing: print(f"not generated yet ({len(missing)}):", ", ".join(missing))
+    if missing: print(f"not rendered yet ({len(missing)}; hidden on the Examples page):", ", ".join(missing[:8]) + (" …" if len(missing) > 8 else ""))
+    names = [(e["category"], pathlib.PurePath(e["file"]).stem) for e in examples]
+    dupes = sorted({n for n in names if names.count(n) > 1})
+    if dupes: raise SystemExit(f"duplicate output names: {dupes}")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Examples · sd-gen</title>
+<title>Examples · sdstudio</title>
 <link rel="stylesheet" href="app.css">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="brand/icon-180.png">
@@ -10,12 +10,12 @@
 <meta name="theme-color" content="#17211f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="sd-gen">
+<meta name="apple-mobile-web-app-title" content="sdstudio">
 </head>
 <body>
 <main>
   <h1>Examples</h1>
-  <p class="sub">Every prompt from <code>docs/SD-GEN-PROMPTS.md</code>, shown with the image it produced. Click <b>Use</b> to load a prompt and its settings into the generator.</p>
+  <p class="sub">Prompts that work, each with the image it made on this setup (same model and seed give the same image). Click <b>Use</b> to load a prompt, its model and settings into the generator.</p>
 
   <div class="toolbar">
     <input type="text" id="q" placeholder="Search prompts…" aria-label="Search prompts">
@@ -32,16 +32,9 @@
 <script>
 header("examples.html");
 
-const NAMES = {
-  "01-basics": "Basics", "02-stress-tests": "Stress tests", "03-risograph-series": "Risograph series",
-  "04-character-consistency": "Character consistency", "05-3d-styles": "3D styles", "06-product-design": "Product design",
-  "07-flyers-banners": "Flyers & banners", "08-game-art": "Game art", "09-architecture": "Architecture",
-  "10-website-hero": "Website hero", "11-website-elements": "Website elements", "12-icons": "Icons",
-  "13-typography": "Typography", "14-design-domains": "Design domains", "15-resolution-tests": "Resolution tests",
-  "16-animations": "Animations", "web-ui": "Made in web UI",
-  "not-generated": "Not generated yet",
-};
-const catName = c => NAMES[c] || c.replace(/^\d+-/, "").replace(/-/g, " ");
+let LABELS = {};
+const catName = c => LABELS[c] || c.replace(/^\d+-/, "").replace(/-/g, " ");
+const modelName = id => ((window.SD_MODELS || []).find(m => m.id === id)?.title || id || "").split(",")[0].replace(/ \(distilled\)/, "");
 const cleanTitle = t => t.replace(/^\d+\.\s*/, "");
 
 const qs0 = new URLSearchParams(location.search);
@@ -53,8 +46,13 @@ function syncUrl() {
   history.replaceState(null, "", "?" + u);
 }
 
-fetch("examples.json").then(r => r.json()).then(d => {
-  all = d.map(e => ({ ...e, title: cleanTitle(e.title), input: e.input_image || e.input }));
+Promise.all([fetch("examples.json").then(r => r.json()),
+             fetch("/api/models").then(r => r.json()).catch(() => ({ models: [] }))]).then(([d, m]) => {
+  window.SD_MODELS = m.models;
+  // only examples that have an image; the rest of the prompts file is still in docs/SD-GEN-PROMPTS.md
+  all = d.filter(e => e.image).map(e => ({ ...e, title: cleanTitle(e.title), input: e.input_image || e.input }));
+  all.forEach(e => LABELS[e.category] = e.category_label || LABELS[e.category]);
+  if (cat !== "all" && !all.some(e => e.category === cat)) cat = "all";
   const counts = {};
   all.forEach(e => counts[e.category] = (counts[e.category] || 0) + 1);
   const cats = Object.keys(counts).sort();
@@ -85,14 +83,14 @@ function render() {
     return `<div class="card">
       <div class="thumb" data-i="${i}">${e.image
         ? `<img loading="lazy" src="/${esc(e.image)}" alt="${esc(e.title)}">`
-        : `<div class="missing">Not generated yet${e.input && !e.input_image ? `.<br>Needs <code>${esc(e.input)}</code>` : ""}</div>`}
+        : ""}
         ${e.kind === "animation" ? `<span class="badge">GIF · ${e.frames.length} frames · ${e.fps} fps</span>`
           : e.input ? `<span class="badge">edit of ${esc(e.input.split("/").pop())}</span>` : ""}</div>
       <div class="body">
         <div class="title">${esc(e.title)} <span class="tag">${esc(e.file)}</span></div>
         <div class="prompt" data-p="${i}" title="Click to expand">${esc(e.prompt)}</div>
-        <div class="chips">${e.size !== "768x768" ? `<span class="tag">${e.size}</span>` : `<span class="tag">768x768</span>`}
-          <span class="tag">seed ${e.seed}</span>${e.steps !== 4 ? `<span class="tag">steps ${e.steps}</span>` : ""}
+        <div class="chips"><span class="tag">${esc(modelName(e.model))}</span><span class="tag">${e.size}</span>
+          <span class="tag">seed ${e.seed}</span>
           ${e.kind === "animation" ? `<span class="tag">${e.frames.length} frames</span>` : ""}
           ${cat === "all" ? `<span class="tag">${esc(catName(e.category))}</span>` : ""}</div>
         <div class="actions">
