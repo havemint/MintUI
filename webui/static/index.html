@@ -306,8 +306,8 @@ function setMode(m) {
 }
 $("#modeSeg").onclick = e => { const b = e.target.closest("button"); if (b && !running) setMode(b.dataset.m); };
 const SRC = { prev: ["↳", "Previous", "Edits the frame before it (motion, flicker)"],
-              first: ["⤒", "Frame 1", "Edits frame 1 every time, so frames don't drift"],
-              new: ["✦", "New", "Generates from text again with the shared seed (a blink)"] };
+              first: ["⤒", "Frame 1", "Edits frame 1 every time, so frames don't drift (a blink)"],
+              new: ["✦", "New", "Generates from text again with the shared seed; the whole picture may shift"] };
 const SHORT = { prev: "Prev", first: "1st", new: "New" };
 function renderFrames() {
   $("#frames").innerHTML = frames.map((f, k) => `
@@ -322,7 +322,7 @@ function renderFrames() {
           <button type="button" data-k="${k}" data-f="del" title="Remove" ${frames.length < 2 ? "disabled" : ""}>✕</button>
         </div></div>
       <div class="acwrap"><textarea rows="1" data-k="${k}" data-f="prompt" placeholder="${f.mode === "new"
-        ? "the same subject with one thing changed, e.g. eyes closed" : "same scene, one small change, keep everything else identical"}">${esc(f.prompt)}</textarea></div>
+        ? "the full scene again, with one thing changed" : "same scene, one small change, keep everything else identical"}">${esc(f.prompt)}</textarea></div>
     </div>`).join("");
   $$("#frames textarea").forEach(ta => { Assist.autocomplete(ta); grow(ta); });
   updateSummary();
