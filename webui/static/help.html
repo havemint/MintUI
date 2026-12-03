@@ -58,7 +58,7 @@
       </figure>
       <ol class="legend">
         <li><b>Server status.</b> Green means <code>sd-server</code> answers; it shows "generating…" while a job runs. Click it to change the port.</li>
-        <li><b>Image / Animated GIF.</b> Switch between a single image and a frame-by-frame GIF.</li>
+        <li><b>Image / Animated GIF, Basic / Advanced.</b> Switch between a single image and a frame-by-frame GIF, and between the essential options and all of them (see <a href="#basic-and-advanced">below</a>). This picture shows Advanced.</li>
         <li><b>Model.</b> Which model makes the image (see <a href="#choosing-a-model">Choosing a model</a>). Picking one also sets its steps and CFG; the line below says whether it can edit and its licence.</li>
         <li><b>Prompt.</b> The box grows as you type. Suggestions pop up as you write (see <a href="#writing-prompts">Writing prompts</a>).</li>
         <li><b>Prompt tools.</b> Templates, a random idea, phrase chips and a style that keeps a set of images matching.</li>
@@ -69,6 +69,14 @@
         <li><b>Viewer.</b> The result, the live progress with a time estimate while it renders, and a few examples to try when it's empty. Click the image to see it full size.</li>
         <li><b>Result actions.</b> Download, <b>Edit this</b> (use it as the input), <b>Reuse settings</b> and <b>Copy CLI</b> (the same request as an <code>sd-gen</code> command).</li>
       </ol>
+
+      <h3 id="basic-and-advanced">Basic and Advanced</h3>
+      <figure class="shot side"><img src="help/basic.webp" alt="The Generate form in Basic: prompt, Templates, Idea, input image, four sizes and the Generate bar">
+        <figcaption>
+          <p><b>Basic</b> (the default) shows what most images need: the prompt, Templates and Idea, the input image, four sizes, how many images, and Generate. In a GIF it adds the frames and their source.</p>
+          <p><b>Advanced</b> adds the model picker, Phrases, Style, the other sizes and Custom, the GIF speed, width and loop, More options (steps, CFG, seed, filename), and reordering or duplicating frames.</p>
+          <p>Nothing hidden changes your image without you seeing it: in Basic, an option that is set to something other than its default stays on the form. For example, after <b>Reuse settings</b> loads a fixed seed, More options shows. Switching levels never changes a setting, and the page remembers your choice.</p>
+        </figcaption></figure>
 
       <h2 id="choosing-a-model">Choosing a model</h2>
       <p>The <b>Model</b> box lists the installed models. Your choice is remembered and sent with every image, and history shows which model made each one.</p>
@@ -173,13 +181,13 @@
                 <li><b>⤒ Frame 1</b> edits frame 1 every time, so frames don't drift: blinks and on/off states.</li>
                 <li><b>✦ New</b> draws again from text with the same seed. Expect the whole picture to shift a little, not only the part you changed.</li>
               </ul></li>
-            <li>Reorder with ↑ ↓, duplicate with ⧉, remove with ✕.</li>
+            <li>Remove a frame with ✕. In Advanced you can also reorder with ↑ ↓ and duplicate with ⧉.</li>
           </ol>
           <p>Frames that edit (↳ Previous, ⤒ Frame 1, or an input image) need FLUX.2 klein, so the page switches to it before such a GIF starts. Keep each change small and say what stays: <i>"same campfire, flames leaning left, keep everything else identical"</i>.</p>
         </figcaption></figure>
       <figure class="shot side"><img src="help/gifsettings.webp" alt="GIF speed, width and loop settings">
         <figcaption>
-          <p>The <b>GIF</b> line sums up the settings (for example <i>6 fps · 512 px · forward</i>); click it to change them.</p>
+          <p>In Advanced, the <b>GIF</b> line sums up the settings (for example <i>6 fps · 512 px · forward</i>); click it to change them.</p>
           <p><b>Speed</b> is frames per second: 2 for a blink, 6 for flames. <b>Width</b> 512 keeps files around 0.5 MB. <b>Ping-pong</b> plays forward then back, which smooths motion that doesn't loop by itself.</p>
           <p>The line below shows how long one loop lasts, and the Generate bar estimates the total time.</p>
           <p>After it's done, <b>Rebuild GIF</b> changes speed, width or loop in a second or two without generating the frames again.</p>
