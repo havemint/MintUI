@@ -360,9 +360,8 @@ dialog.tpl h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05e
 
 /* ---------- Generate form: sections, sticky column, generate bar ---------- */
 .genform { padding: 0; display: flex; flex-direction: column; }
-.genform > .seg { margin: 14px 14px 4px; }
 .fsec { padding: 12px 16px; border-top: 1px solid var(--line); }
-.genform > .seg + .fsec { border-top: 0; }
+.toprow + .fsec { border-top: 0; }
 .fhead, .adv > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .fhead .f, .adv > summary .f { margin: 0; }
 .fval { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -555,3 +554,20 @@ input.mininum { width: 64px; padding: 4px 6px; font-size: 13px; }
 .tdel { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%;
   background: rgba(0,0,0,.55); color: #fff; font-size: 14px; line-height: 30px; padding: 0; cursor: pointer; }
 .tdel:hover, .tdel:focus-visible { background: var(--bad); }
+
+/* Generate form: mode and model on one row; input image as one line under the prompt */
+.toprow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 16px 6px; }
+.toprow .seg { margin: 0; flex: 1 1 220px; }
+.modelpick { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; }
+.modelpick label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.modelpick select { width: auto; max-width: 220px; padding: 6px 8px; font-size: 13.5px; }
+.toprow #modelHint { flex-basis: 100%; margin: 0; font-size: 12px; }
+.drop { margin-top: 10px; cursor: pointer; }
+.drop:not(.has) { border-style: dashed; padding: 8px 12px; color: var(--ink); font-weight: 500; }
+.drop .dlabel { display: none; }
+.drop.has .dlabel { display: inline; font-size: 12px; font-weight: 600; color: var(--muted); flex: none; }
+.drop .dsub { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.genform.dropping { outline: 2px dashed var(--accent); outline-offset: -4px; }
+#sizes:not(.all) .chip.extra { display: none; }
+#sizes .chip.more { border-style: dashed; color: var(--muted); }
+.adv .advbody { padding-top: 10px; }
