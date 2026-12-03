@@ -19,7 +19,7 @@ usage() {
   cat <<'EOF'
 usage: ./install.sh [options]
 
-  --profile <lite|standard|auto>  models to download (default: auto, from detected memory)
+  --profile <name|auto>           models to download: lite, standard, extra (see models.json); default auto
   --backend <vulkan|cpu|auto>     sd.cpp backend (default: auto, from detected GPU)
   --dry-run                       show what would happen; change nothing
   --skip-deps                     do not install system packages
@@ -46,7 +46,6 @@ while [ $# -gt 0 ]; do
     *) echo "unknown option: $1 (see --help)" >&2; exit 2 ;;
   esac
 done
-case "$PROFILE" in lite|standard|auto) ;; *) echo "bad --profile: $PROFILE" >&2; exit 2 ;; esac
 case "$BACKEND" in vulkan|cpu|auto) ;; *) echo "bad --backend: $BACKEND" >&2; exit 2 ;; esac
 
 if [ -t 1 ]; then B=$'\033[1m' Y=$'\033[33m' R=$'\033[31m' N=$'\033[0m'; else B='' Y='' R='' N=''; fi
@@ -58,6 +57,9 @@ run()  { if [ "$DRY" = 1 ]; then printf '    [dry-run] %s\n' "$*"; else "$@"; fi
 
 command -v python3 >/dev/null || die "python3 is required (sudo apt-get install python3)"
 [ -f "$MODELS_JSON" ] || die "models.json not found next to install.sh"
+if [ "$PROFILE" != auto ] && ! python3 -I -c 'import json,sys; sys.exit(sys.argv[2] not in json.load(open(sys.argv[1]))["profiles"])' "$MODELS_JSON" "$PROFILE"; then
+  echo "bad --profile: $PROFILE (choose from: $(python3 -I -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))["profiles"]))' "$MODELS_JSON") or auto)" >&2; exit 2
+fi
 
 # json <python expression over `d`> — prints the result of reading models.json
 json() { python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=eval(sys.argv[2]); print("\n".join(map(str,r)) if isinstance(r,list) else r)' "$MODELS_JSON" "$1"; }
