@@ -17,21 +17,27 @@ Engine (built from source by the installer)
 
 Web UI and CLI
 - webui/ and cli/ use only the Python standard library and plain browser JavaScript; no third-party code, fonts or CDNs.
+- The example images in webui/static/examples/ are AI-generated. They were made by this project from the prompts in
+  docs/SD-GEN-PROMPTS.md with FLUX.2 klein 9B, Z-Image Turbo and Qwen Image (each example names its model), and were
+  reviewed before publishing. Images made with FLUX.2 klein 9B are Outputs under the FLUX Non-Commercial License v2.1,
+  which allows their use for any purpose except training a model that competes with a FLUX model.
 - ffmpeg (GIF assembly) is installed as a system package by the installer, not bundled — LGPL/GPL, https://ffmpeg.org
 
 Model weights (downloaded by the user, never redistributed by this project)
-- FLUX.2 klein 4B — Apache 2.0 (default). GGUF: leejet/FLUX.2-klein-4B-GGUF
-- Qwen3-4B (klein 4B text encoder) — Apache 2.0. GGUF: unsloth/Qwen3-4B-GGUF
+- FLUX.2 klein 9B (default) — FLUX Non-Commercial License v2.1 (Black Forest Labs Inc.). GGUF: unsloth/FLUX.2-klein-9B-GGUF
+  (not gated). Non-commercial use of the model only; downloaded by each user, never redistributed by this project.
+  "This FLUX Model is licensed by Black Forest Labs Inc. under the FLUX Non-Commercial License."
+  For an Apache-2.0-only install use: ./install.sh --profile apache
+- Qwen3-8B (klein 9B text encoder) — Apache 2.0. GGUF: unsloth/Qwen3-8B-GGUF
 - FLUX.2 VAE (flux2-vae.safetensors) — fetched from Comfy-Org/flux2-klein-4B (Apache 2.0, not gated).
   The same file is also in black-forest-labs/FLUX.2-dev (gated, non-commercial licence). Confirm the VAE's licence with BFL at release.
 - Qwen Image — Apache 2.0. GGUF: QuantStack/Qwen-Image-GGUF; VAE: Comfy-Org/Qwen-Image_ComfyUI
 - Qwen2.5-VL-7B-Instruct (Qwen Image text encoder) — Apache 2.0 upstream (Qwen/Qwen2.5-VL-7B-Instruct);
   the GGUF repo mradermacher/Qwen2.5-VL-7B-Instruct-GGUF declares no licence of its own.
-- Z-Image Turbo — Apache 2.0 (opt-in "extra" profile). GGUF: leejet/Z-Image-Turbo-GGUF
+- Z-Image Turbo — Apache 2.0 (opt-in "extra" and "apache" profiles). GGUF: leejet/Z-Image-Turbo-GGUF
 - Qwen3-4B-Instruct-2507 (Z-Image text encoder) — Apache 2.0. GGUF: unsloth/Qwen3-4B-Instruct-2507-GGUF
 - FLUX.1 VAE (ae.safetensors) — fetched from Comfy-Org/z_image_turbo (Apache 2.0, not gated); the same file is in
   black-forest-labs/FLUX.1-schnell (Apache 2.0, gated).
-- FLUX.2 klein 9B — FLUX Non-Commercial License, gated on Hugging Face. Opt-in only; the user must accept the licence themselves.
 
 Optional tools (user-installed)
 - Real-ESRGAN ncnn-vulkan — licence to be verified before release.

@@ -20,9 +20,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 
 
+def installed(d, mid):
+    lay = d["layout"]
+    return all((ROOT / "models" / lay["role_to_dir"][f["role"]] / os.path.basename(f["path"])).is_file()
+               for f in d["models"][mid]["files"])
+
+
 def load_models():
+    """The default is the model marked default if it is installed, else the first installed one."""
     d = json.loads((ROOT / "models.json").read_text())
-    return d, next((k for k, m in d["models"].items() if m.get("default")), next(iter(d["models"])))
+    order = sorted(d["models"], key=lambda k: not d["models"][k].get("default"))
+    return d, next((k for k in order if installed(d, k)), order[0])
 
 
 def selection(d, mid):
@@ -45,7 +53,7 @@ def strip_paths(png):
 def main():
     d, default = load_models()
     ap = argparse.ArgumentParser(prog="sd-gen", description="Generate an image, or edit one with -i.",
-                                 epilog="Image editing (-i) needs a model that can edit: flux2-klein-4b.")
+                                 epilog="Image editing (-i) needs a model that can edit: flux2-klein-9b.")
     ap.add_argument("prompt")
     ap.add_argument("out", nargs="?", default=None, help="output file (default: output.png)")
     ap.add_argument("-o", "--out", dest="out_opt", help="output file")
@@ -62,7 +70,8 @@ def main():
     out = a.out_opt or a.out or "output.png"
     m = d["models"][a.model]
     if a.image and not m.get("capabilities", {}).get("edit"):
-        sys.exit(f"{a.model} cannot edit images; use -m flux2-klein-4b")
+        editors = [k for k, v in d["models"].items() if v.get("capabilities", {}).get("edit")]
+        sys.exit(f"{a.model} cannot edit images; use -m {' or '.join(editors) or '(none installed)'}")
     try:
         w, h = (int(x) for x in a.size.lower().split("x"))
     except ValueError:
