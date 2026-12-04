@@ -110,6 +110,15 @@ for dev in /sys/class/drm/card[0-9]*/device; do
     if [ "$v" -gt "$VRAM_GIB" ]; then VRAM_GIB=$v; fi
   fi
 done
+# NVIDIA: sysfs has no VRAM size, and containers often have no /sys/class/drm at all; ask the driver.
+if [ "$GPU_VENDOR" != amd ] && command -v nvidia-smi >/dev/null 2>&1; then
+  v=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | sort -n | tail -1 | tr -d ' ')
+  if [[ "$v" =~ ^[0-9]+$ ]] && [ "$v" -gt 0 ]; then
+    GPU_VENDOR=nvidia
+    v=$(( (v + 512) / 1024 ))
+    if [ "$v" -gt "$VRAM_GIB" ]; then VRAM_GIB=$v; fi
+  fi
+fi
 TOTAL_GIB=$((RAM_GIB + VRAM_GIB))
 info "Memory: ${RAM_GIB} GiB RAM + ${VRAM_GIB} GiB dedicated VRAM = ${TOTAL_GIB} GiB"
 
@@ -117,7 +126,7 @@ if [ "$BACKEND" = auto ]; then
   case "$GPU_VENDOR" in
     amd)    BACKEND=vulkan; GPU_NOTE="tested (Radeon 8060S only)" ;;
     intel)  BACKEND=vulkan; GPU_NOTE="untested" ;;
-    nvidia) BACKEND=vulkan; GPU_NOTE="untested; CUDA would likely be faster but is not supported by this installer yet" ;;
+    nvidia) BACKEND=vulkan; GPU_NOTE="tested on RTX 2000 Ada to RTX 5080; CUDA is not supported by this installer yet" ;;
     none)   BACKEND=cpu;    GPU_NOTE="no GPU found; CPU generation is very slow" ;;
   esac
 fi
