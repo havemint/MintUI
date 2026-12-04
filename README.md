@@ -22,7 +22,7 @@ No model weights are included in this repository. They are downloaded to your ma
 ## Install
 
 ```bash
-git clone https://github.com/havemint/MintUI.git && cd MintUI
+git clone https://github.com/havemint/MintUI.git mintui && cd mintui
 ./install.sh --dry-run     # see what it will do, changes nothing
 ./install.sh --services    # uses sudo to install packages, add you to the GPU groups and install the services
 ```

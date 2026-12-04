@@ -29,7 +29,7 @@ front of it, and the `mint-gen` command for the terminal. Nothing is sent anywhe
 ## Install
 
 ```bash
-git clone https://github.com/havemint/MintUI.git && cd MintUI
+git clone https://github.com/havemint/MintUI.git mintui && cd mintui
 ./install.sh --dry-run                     # shows what it would do, changes nothing
 ./install.sh --services                    # picks a profile for your memory, starts everything at boot
 ./install.sh --profile extra --services    # or: all three models
@@ -164,5 +164,5 @@ version and times. The file has no hostname, username, paths or IP addresses, so
 sudo systemctl disable --now mintui-webui sd-server
 sudo rm /etc/systemd/system/mintui-webui.service /etc/systemd/system/sd-server.service
 sudo systemctl daemon-reload
-rm -rf MintUI               # the folder, including models and your images in gen/
+rm -rf mintui               # the folder, including models and your images in gen/
 ```
