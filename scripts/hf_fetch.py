@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download one file from a public Hugging Face repo, resuming if interrupted, and verify its sha256.
+"""Download one file from a public Hugging Face repo, resuming if interrupted (up to 8 attempts), and verify its sha256.
 
 usage: hf_fetch.py <owner/repo> <path-in-repo> <dest-dir> [--revision REV]
 
@@ -10,9 +10,11 @@ usage: hf_fetch.py <owner/repo> <path-in-repo> <dest-dir> [--revision REV]
 """
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -21,6 +23,7 @@ API = "https://huggingface.co/api/models/{repo}/revision/{rev}?blobs=true"
 RESOLVE = "https://huggingface.co/{repo}/resolve/{rev}/{path}"
 CHUNK = 8 * 1024 * 1024
 UA = "MintUI-hf-fetch/0.1"
+ATTEMPTS = 8
 
 
 def get_json(url):
@@ -72,21 +75,37 @@ def main():
             return
         sys.exit(f"{final} exists but does not match; move it away first (not deleting it)")
 
+    url = RESOLVE.format(repo=a.repo, rev=commit, path=urllib.parse.quote(a.path))
+    last = -1
+    for attempt in range(1, ATTEMPTS + 1):
+        have = os.path.getsize(part) if os.path.exists(part) else 0
+        if have >= size:
+            break
+        if attempt > 1:
+            wait = min(60, 5 * 2 ** (attempt - 2))
+            print(f"  connection ended at {have / 2**30:.2f} GiB; resuming in {wait} s (attempt {attempt}/{ATTEMPTS})", flush=True)
+            time.sleep(wait)
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Range": f"bytes={have}-"})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r, open(part, "ab" if have else "wb") as out:
+                if have and r.status != 206:
+                    sys.exit("server ignored the resume request; delete the .part file and retry")
+                done = have
+                for block in iter(lambda: r.read(CHUNK), b""):
+                    out.write(block)
+                    done += len(block)
+                    pct = done * 100 // size
+                    if pct // 10 != last:
+                        last = pct // 10
+                        print(f"  {pct:3d}%  {done / 2**30:.2f}/{size / 2**30:.2f} GiB", flush=True)
+        except (OSError, http.client.HTTPException) as e:   # URLError, timeouts, resets, IncompleteRead
+            print(f"  download interrupted: {e}", flush=True)
     have = os.path.getsize(part) if os.path.exists(part) else 0
     if have < size:
-        url = RESOLVE.format(repo=a.repo, rev=commit, path=urllib.parse.quote(a.path))
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Range": f"bytes={have}-"})
-        with urllib.request.urlopen(req, timeout=120) as r, open(part, "ab" if have else "wb") as out:
-            if have and r.status != 206:
-                sys.exit("server ignored the resume request; delete the .part file and retry")
-            done, last = have, -1
-            for block in iter(lambda: r.read(CHUNK), b""):
-                out.write(block)
-                done += len(block)
-                pct = done * 100 // size
-                if pct // 10 != last:
-                    last = pct // 10
-                    print(f"  {pct:3d}%  {done / 2**30:.2f}/{size / 2**30:.2f} GiB", flush=True)
+        sys.exit(f"download incomplete after {ATTEMPTS} attempts ({have / 2**30:.2f} of {size / 2**30:.2f} GiB); "
+                 "run the installer again to resume")
+    if have > size:
+        sys.exit(f"{part} is larger than the published size; delete it and retry")
 
     got = sha256_of(part)
     if got != want:
