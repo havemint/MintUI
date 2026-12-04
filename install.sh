@@ -68,6 +68,22 @@ if [ "$PROFILE" != auto ] && ! python3 -I -c 'import json,sys; sys.exit(sys.argv
 fi
 
 # json <python expression over `d`> — prints the result of reading models.json
+# Parallel build jobs: the CPUs we may use and about 2 GiB of RAM per compiler. In containers nproc and
+# /proc/meminfo can show the whole host (64+ cores), and that many compilers get killed for memory.
+build_jobs() {
+  local cpus mem q p lim f
+  cpus=$(nproc)
+  read -r q p 2>/dev/null < /sys/fs/cgroup/cpu.max ||
+    { q=$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us 2>/dev/null); p=$(cat /sys/fs/cgroup/cpu/cpu.cfs_period_us 2>/dev/null); }
+  [[ "$q" =~ ^[0-9]+$ && "$p" =~ ^[0-9]+$ && "$p" -gt 0 && "$q" -gt 0 ]] && cpus=$(( (q + p - 1) / p < cpus ? (q + p - 1) / p : cpus ))
+  mem=$(awk '/^MemAvailable:/ {print $2 * 1024}' /proc/meminfo)
+  for f in /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory/memory.limit_in_bytes; do
+    lim=$(cat "$f" 2>/dev/null) && [[ "$lim" =~ ^[0-9]+$ ]] && [ "$lim" -lt "$mem" ] && mem=$lim
+  done
+  mem=$(( mem / (2 * 1024 * 1024 * 1024) ))
+  local j=$(( cpus < mem ? cpus : mem ))
+  echo $(( j < 1 ? 1 : j ))
+}
 json() { python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=eval(sys.argv[2]); print("\n".join(map(str,r)) if isinstance(r,list) else r)' "$MODELS_JSON" "$1"; }
 
 # ---------------------------------------------------------------- detect
@@ -198,14 +214,15 @@ else
     run rm -rf "$CACHE" "$ENGINE_DIR/build/CMakeFiles"
   fi
   [ "$BACKEND" = vulkan ] && CMAKE_FLAGS+=(-DSD_VULKAN=ON)
-  info "building ${SD_COMMIT:0:7} ($BACKEND); takes a few minutes. Log: $ENGINE_DIR/build.log"
+  JOBS=$(build_jobs)
+  info "building ${SD_COMMIT:0:7} ($BACKEND, $JOBS jobs); takes a few minutes. Log: $ENGINE_DIR/build.log"
   if [ "$DRY" = 1 ]; then
     run cmake -S "$ENGINE_DIR" -B "$ENGINE_DIR/build" "${CMAKE_FLAGS[@]}"
-    run cmake --build "$ENGINE_DIR/build" --config Release -j"$(nproc)"
+    run cmake --build "$ENGINE_DIR/build" --config Release -j"$JOBS"
   else
     t0=$SECONDS
     { cmake -S "$ENGINE_DIR" -B "$ENGINE_DIR/build" "${CMAKE_FLAGS[@]}" &&
-      cmake --build "$ENGINE_DIR/build" --config Release -j"$(nproc)"; } > "$ENGINE_DIR/build.log" 2>&1 ||
+      cmake --build "$ENGINE_DIR/build" --config Release -j"$JOBS"; } > "$ENGINE_DIR/build.log" 2>&1 ||
       { tail -20 "$ENGINE_DIR/build.log" >&2; die "build failed; see $ENGINE_DIR/build.log"; }
     echo "$WANT_STAMP" > "$STAMP"
     info "built in $((SECONDS - t0)) s"
