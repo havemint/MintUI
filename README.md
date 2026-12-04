@@ -174,7 +174,7 @@ Earlier single-seed tests:
 Short, large text works. Text the prompt does not spell out (dates, venues, labels, packaging) is invented, and usually comes out as gibberish with every model.
 For real designs, generate the layout without text and add the text in HTML/CSS.
 
-Sizes above 1024 work with all three models (run by the owner, klein 9B up to 2048x2048); times above 1024 are not measured.
+Image sizes are limited to 1 megapixel (1024x1024, or the same pixel count in another shape such as 1344x768 or 832x1216, at most 1536 px per side): that is the tested range. Larger sizes may come back once they are tested.
 Not yet tested: Z-Image and Qwen Image on 8 GB cards, Intel GPUs, other AMD GPUs, macOS, Windows, and CUDA (NVIDIA cards run on Vulkan).
 Testing on your own machine: see [TESTING.md](TESTING.md). Results are merged with `scripts/bench_table.py`.
 No video support for now.

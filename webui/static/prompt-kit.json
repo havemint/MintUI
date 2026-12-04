@@ -185,7 +185,7 @@
    "group": "Design",
    "name": "Poster with headline",
    "prompt": "a vertical poster for [an event], headline that reads exactly \"[2-4 WORDS]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat surface, [a visual motif] in [two colors], grainy screen-print style, generous margins",
-   "size": "1024x1440"
+   "size": "832x1216"
   },
   {
    "group": "Design",
@@ -197,7 +197,7 @@
    "group": "Design",
    "name": "Social post",
    "prompt": "an Instagram post design for [a business], headline that reads exactly \"[2-3 WORDS]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat surface, flat illustration of [an object], [palette], lots of breathing room",
-   "size": "1024x1280"
+   "size": "864x1088"
   },
   {
    "group": "Design",
@@ -214,7 +214,7 @@
   {
    "group": "Text & lettering",
    "name": "Storefront",
-   "size": "1344x1024",
+   "size": "1152x864",
    "prompt": "a [type of shop] storefront with one large sign above the door that reads exactly \"[SHOP NAME]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat panel, [time of day], photograph"
   },
   {
@@ -226,7 +226,7 @@
   {
    "group": "Text & lettering",
    "name": "Book or album cover",
-   "size": "1024x1440",
+   "size": "832x1216",
    "prompt": "a [genre] book cover, title that reads exactly \"[2-4 WORDS]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat band of color, [illustration below the title]"
   },
   {

@@ -226,7 +226,7 @@ const Assist = (() => {
   function textSafeSize(size) {
     let [w, h] = size.split("x").map(Number);
     if (Math.min(w, h) >= 1024) return null;
-    const f = Math.min(1024 / Math.min(w, h), 1536 / Math.max(w, h));
+    const f = Math.min(1024 / Math.min(w, h), 1536 / Math.max(w, h), Math.sqrt(1024 * 1024 / (w * h)));   // stay within 1 megapixel
     const r16 = v => Math.max(256, Math.round(v * f / 16) * 16);
     const s = `${r16(w)}x${r16(h)}`;
     return s === size ? null : s;
