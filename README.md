@@ -5,7 +5,8 @@ Your own private image generation server, set up with one script. It wraps
 
 **Website:** [havemint.com/mintui](https://havemint.com/mintui/) (features, speed, example gallery and FAQ)
 
-**Status: v0.5-alpha.** Linux only. Tested on exactly one machine (see below). Everything else is untested.
+**Status: v0.5-alpha.** Linux only. Measured on an AMD Radeon 8060S desktop, six NVIDIA cards from the RTX 2000 Ada to
+the RTX 4090, and CPU-only machines (see [Measured results](#measured-results)). Everything else is untested.
 
 ## What it does today
 
@@ -172,7 +173,7 @@ Short, large text works. Text the prompt does not spell out (dates, venues, labe
 For real designs, generate the layout without text and add the text in HTML/CSS.
 
 Sizes above 1024 work with all three models (run by the owner, klein 9B up to 2048x2048); times above 1024 are not measured.
-Not yet tested: NVIDIA, Intel, macOS, Windows, other AMD GPUs, machines with less memory.
+Not yet tested: 8 GB cards, Intel GPUs, other AMD GPUs, macOS, Windows, and CUDA (NVIDIA cards run on Vulkan).
 Testing on your own machine: see [TESTING.md](TESTING.md). Results are merged with `scripts/bench_table.py`.
 No video support for now.
 
