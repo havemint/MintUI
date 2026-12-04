@@ -1,10 +1,11 @@
 # Runs scripts/check.sh (shellcheck, ruff, node --check, JSON, model pins, version labels,
-# file sizes, secrets, server tests) on every push to main and every pull request.
+# file sizes, secrets, server tests) on every push to dev and main and every pull request.
+# Day-to-day work goes to dev; main only gets releases, through a pull request from dev.
 # No GPU, engine or models needed.
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
   pull_request:
   workflow_dispatch:
 permissions:
