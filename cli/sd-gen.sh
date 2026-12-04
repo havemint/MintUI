@@ -1,25 +1,15 @@
 # shellcheck shell=bash
-# sd-gen, sd-anim and sd-bench: clients for sd-server. Source this from bash or zsh:  source cli/sd-gen.sh
-# Then: sd-gen "prompt" out.png [-m model] [-i input.png] [-r 1024x1024] [-S seed]   (sd-gen --help)
-#       sd-anim "base prompt" "frame 2 change" [...] -o out.gif [--from first|prev|new]   (sd-anim --help)
-#       sd-bench [--suite quick|full] [--runs 2]   (sd-bench --help)
-# The work is done by cli/sd_gen.py, cli/sd_anim.py and cli/sd_bench.py; this file only defines the shell functions.
-
+# Old name, kept so existing `source cli/sd-gen.sh` lines keep working: the commands are now
+# mint-gen, mint-anim and mint-bench in cli/mint.sh. The old command names still work for now,
+# with a note. This file will be removed in a later release.
 if [ -n "${BASH_SOURCE[0]:-}" ]; then
-  _SD_GEN_PY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sd_gen.py"
+  # shellcheck source=cli/mint.sh disable=SC1091
+  . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/mint.sh"
 elif [ -n "${ZSH_VERSION:-}" ]; then
-  # shellcheck disable=SC2296  # zsh-only expansion: path of the file being sourced
-  _SD_GEN_PY="$(cd "$(dirname "${(%):-%x}")" && pwd)/sd_gen.py"
+  # shellcheck disable=SC2296,SC1091
+  . "$(cd "$(dirname "${(%):-%x}")" && pwd)/mint.sh"
 fi
 
-sd-gen() {
-  python3 -I "$_SD_GEN_PY" "$@"
-}
-
-sd-anim() {
-  python3 -I "${_SD_GEN_PY%/*}/sd_anim.py" "$@"
-}
-
-sd-bench() {
-  python3 -I "${_SD_GEN_PY%/*}/sd_bench.py" "$@"
-}
+sd-gen()   { echo "sd-gen is now mint-gen" >&2;     mint-gen "$@"; }
+sd-anim()  { echo "sd-anim is now mint-anim" >&2;   mint-anim "$@"; }
+sd-bench() { echo "sd-bench is now mint-bench" >&2; mint-bench "$@"; }

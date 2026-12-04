@@ -2,14 +2,14 @@
 
 MintUI runs image generation entirely on your own machine: one `sd-server` process
 ([stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)) on the GPU, this web UI in
-front of it, and the `sd-gen` command for the terminal. Nothing is sent anywhere else.
+front of it, and the `mint-gen` command for the terminal. Nothing is sent anywhere else.
 
 ## What you get
 
 - **A web UI** at http://127.0.0.1:7860 to generate, edit and animate images, with prompt help and history
 - **Three models**: FLUX.2 klein 9B (default, can edit), Z-Image Turbo and Qwen Image, switchable per image
 - **About 150 examples** with working prompts, each with the image it made on this setup
-- **A terminal command**, `sd-gen`, that makes exactly the same images as the web UI
+- **A terminal command**, `mint-gen`, that makes exactly the same images as the web UI
 - **Services** that start at boot and listen on this machine only
 - **Private**: once installed, nothing leaves the machine. No accounts, no telemetry, no cloud service
 
@@ -87,13 +87,13 @@ start at boot, restart after a crash and listen on **127.0.0.1 only**:
 | Service | What it is | Address |
 |---|---|---|
 | `sd-server` | the image engine, starts with the default model loaded | http://127.0.0.1:8080 |
-| `sd-webui` | this web UI | http://127.0.0.1:7860 |
+| `mintui-webui` | this web UI | http://127.0.0.1:7860 |
 
 ```bash
-systemctl status sd-server sd-webui            # are they running?
+systemctl status sd-server mintui-webui            # are they running?
 journalctl -u sd-server -f                     # engine log (loading, speed per step)
-sudo systemctl restart sd-webui                # after changing web UI files
-sudo systemctl stop sd-server sd-webui         # stop both (they start again at boot)
+sudo systemctl restart mintui-webui                # after changing web UI files
+sudo systemctl stop sd-server mintui-webui         # stop both (they start again at boot)
 scripts/install-services.sh --dry-run          # show the unit files it writes
 ```
 
@@ -107,7 +107,7 @@ engine on this machine. Clone the repository on the other computer (no models or
 ```bash
 ssh -N -L 8080:127.0.0.1:8080 <this-machine>          # the engine, through SSH
 python3 webui/server.py                                # this web UI, on the other computer
-source cli/sd-gen.sh                                   # sd-gen and sd-anim use the same tunnel
+source cli/mint.sh                                   # mint-gen and mint-anim use the same tunnel
 ```
 
 The web UI asks the engine which models it has, so the model list matches this machine. Open
@@ -117,20 +117,20 @@ example `-L 18080:127.0.0.1:8080`, and use `--sd-port 18080` and `export SD_PORT
 ## From the terminal
 
 ```bash
-source cli/sd-gen.sh                                    # add to ~/.bashrc to keep it
-sd-gen "a calm mountain lake at golden hour" lake.png -r 1024x1024
-sd-gen "same scene in winter, keep the composition" winter.png -i lake.png
-sd-gen 'a sign that reads exactly "OPEN"' sign.png -m z-image-turbo
-sd-anim "a cat on a windowsill, eyes open, photo" "Close its eyes. Change nothing else." -o blink.gif --fps 2
-sd-bench                                                # time a fixed set of images (see below)
-sd-gen --help; sd-anim --help; sd-bench --help
+source cli/mint.sh                                    # add to ~/.bashrc to keep it
+mint-gen "a calm mountain lake at golden hour" lake.png -r 1024x1024
+mint-gen "same scene in winter, keep the composition" winter.png -i lake.png
+mint-gen 'a sign that reads exactly "OPEN"' sign.png -m z-image-turbo
+mint-anim "a cat on a windowsill, eyes open, photo" "Close its eyes. Change nothing else." -o blink.gif --fps 2
+mint-bench                                                # time a fixed set of images (see below)
+mint-gen --help; mint-anim --help; mint-bench --help
 ```
 
-`sd-gen` and the web UI send the same request, so the same prompt, model, size and seed give the
-same image. `sd-anim` works like **Animated GIF** in the web UI: each extra frame edits frame 1
+`mint-gen` and the web UI send the same request, so the same prompt, model, size and seed give the
+same image. `mint-anim` works like **Animated GIF** in the web UI: each extra frame edits frame 1
 (`--from first`, the default), the frame before (`--from prev`), or is drawn again (`--from new`). Every image in the UI has a **Copy CLI** button with its command.
 
-`sd-bench` makes the same fixed images every time (one prompt, seed 42, each model's own steps and CFG) and
+`mint-bench` makes the same fixed images every time (one prompt, seed 42, each model's own steps and CFG) and
 times them: text to image and edit with FLUX.2 klein 9B at 768×768 and 1024×1024, and with `--suite full`
 also Z-Image Turbo and Qwen Image if installed. Run it on the machine with `sd-server` while nothing else is
 generating. It prints a table and saves `gen/bench/bench-<date>.json` with the OS, CPU, RAM, GPU, engine
@@ -143,7 +143,7 @@ version and times. The file has no hostname, username, paths or IP addresses, so
 | `gen/web-ui/` | Everything you make in the web UI; `history.jsonl` lists it. Delete with ✕ or **Clear history** in the UI, or remove files here |
 | `state/webui.json` | The model selected in the web UI |
 | `models/` | Model files, sorted into `diffusion_models/`, `text_encoders/` and `vae/` |
-| `docs/SD-GEN-PROMPTS.md` | The prompt library behind the Examples page (also a runnable script) |
+| `docs/PROMPTS.md` | The prompt library behind the Examples page (also a runnable script) |
 | `webui/static/examples/` | The example images |
 | `engine/` | The stable-diffusion.cpp build |
 
@@ -161,8 +161,8 @@ version and times. The file has no hostname, username, paths or IP addresses, so
 ## Uninstall
 
 ```bash
-sudo systemctl disable --now sd-webui sd-server
-sudo rm /etc/systemd/system/sd-webui.service /etc/systemd/system/sd-server.service
+sudo systemctl disable --now mintui-webui sd-server
+sudo rm /etc/systemd/system/mintui-webui.service /etc/systemd/system/sd-server.service
 sudo systemctl daemon-reload
 rm -rf MintUI               # the folder, including models and your images in gen/
 ```

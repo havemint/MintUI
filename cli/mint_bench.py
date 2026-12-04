@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sd-bench: time a fixed set of images on the running sd-server and save one shareable JSON file.
+"""mint-bench: time a fixed set of images on the running sd-server and save one shareable JSON file.
 
 Every case uses the same prompt, seed 42 and the model's own steps and CFG, so results from different
 machines can be compared. Each model's first image is timed on its own (it may include loading the
@@ -8,7 +8,7 @@ model), then every case runs --runs times and the median is reported.
 The JSON holds the OS, kernel, CPU, RAM, GPU, engine commit and timings. It holds no hostname,
 username, paths or IP addresses, so it can be shared as is.
 Run it on the machine that runs sd-server, while nothing else is generating.
-Normally called through the `sd-bench` shell function in sd-gen.sh.
+Normally called through the `mint-bench` shell function in mint.sh.
 """
 import argparse
 import base64
@@ -31,7 +31,7 @@ import urllib.request
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-from sd_gen import load_models, selection, strip_paths  # noqa: E402  same request as sd-gen
+from mint_gen import load_models, selection, strip_paths  # noqa: E402  same request as mint-gen
 
 SCHEMA = 1
 SEED = 42
@@ -203,7 +203,7 @@ def fmt(s): return "–" if s is None else f"{s:.1f} s"
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="sd-bench", formatter_class=argparse.RawDescriptionHelpFormatter,
+    ap = argparse.ArgumentParser(prog="mint-bench", formatter_class=argparse.RawDescriptionHelpFormatter,
         description="Benchmark the running sd-server with a fixed set of images.",
         epilog="""suites:
   quick  FLUX.2 klein 9B: text to image and edit, 768x768 and 1024x1024 (about 4-5 min on the reference machine)
@@ -244,7 +244,7 @@ Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a
     out = pathlib.Path(a.out) if a.out else ROOT / "gen" / "bench" / f"bench-{stamp:%Y%m%d-%H%M%S}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    print(f"sd-bench {a.suite}: {len(cases)} cases × {a.runs} runs (+ a first run per model) on {'this machine' if local else 'a remote engine'}",
+    print(f"mint-bench {a.suite}: {len(cases)} cases × {a.runs} runs (+ a first run per model) on {'this machine' if local else 'a remote engine'}",
           file=sys.stderr)
     if skipped: print(f"  skipped, model not installed: {', '.join(skipped)}", file=sys.stderr)
     results, images, warmed = [], {}, set()
@@ -278,10 +278,10 @@ Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a
 
     if sysinfo:
         for g in sysinfo["gpus"]: g.pop("_sys", None)
-    doc = {"schema": SCHEMA, "tool": "sd-bench", "suite": a.suite, "runs": a.runs, "date": stamp.isoformat(timespec="seconds"),
+    doc = {"schema": SCHEMA, "tool": "mint-bench", "suite": a.suite, "runs": a.runs, "date": stamp.isoformat(timespec="seconds"),
            "engine": {**engine_info(), "server": "local" if local else "remote"}, "system": sysinfo,
            "prompt": PROMPT, "edit_prompt": EDIT, "results": results, "skipped": skipped, "note": a.note}
-    if not local: doc["notes"] = "engine on another machine: system info omitted (run sd-bench there to include it)"
+    if not local: doc["notes"] = "engine on another machine: system info omitted (run mint-bench there to include it)"
     out.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
 
     # table, ready to paste into an issue or the README

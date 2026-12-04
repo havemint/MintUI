@@ -75,16 +75,16 @@ function shq(s) { return "'" + String(s).replace(/'/g, `'\\''`) + "'"; }
 function cliCommand(o) {
   if (o.kind === "animation") return animCli(o);
   const name = (o.file || "out.png").split("/").pop();
-  let c = `sd-gen ${shq(o.prompt)} ${name}`;
+  let c = `mint-gen ${shq(o.prompt)} ${name}`;
   if (o.input) c += ` -i ${String(o.input).split("/").pop()}`;
   if (o.size && o.size !== "768x768") c += ` -r ${o.size}`;
   c += modelFlags(o);
   if (o.seed !== undefined) c += ` -S ${o.seed}`;
   const host = lastStatus.sd_host || "127.0.0.1";
-  return host === "127.0.0.1" ? c : c + ` -H ${host}`;   // sd-gen defaults to 127.0.0.1
+  return host === "127.0.0.1" ? c : c + ` -H ${host}`;   // mint-gen defaults to 127.0.0.1
 }
 
-// Animation -> the sd-gen + ffmpeg commands that make the same GIF from a terminal.
+// Animation -> the mint-gen + ffmpeg commands that make the same GIF from a terminal.
 function animCli(o) {
   const spec = o.spec?.frames || o.frames || [];
   const names = o.frame_files || spec.map((_, k) => `frame-${String(k).padStart(2, "0")}.png`);
@@ -92,7 +92,7 @@ function animCli(o) {
   const opt = `${modelFlags(o)}${o.size && o.size !== "768x768" ? ` -r ${o.size}` : ""}${o.seed !== undefined && o.seed !== null ? ` -S ${o.seed}` : ""}${host === "127.0.0.1" ? "" : ` -H ${host}`}`;
   const lines = spec.map((f, k) => {
     const inp = f.mode === "prev" && k ? names[k - 1] : f.mode === "first" && k ? names[0] : f.mode === "input" ? "input.png" : null;
-    return `sd-gen ${shq(f.prompt)} ${names[k]}${inp ? ` -i ${inp}` : ""}${opt}`;
+    return `mint-gen ${shq(f.prompt)} ${names[k]}${inp ? ` -i ${inp}` : ""}${opt}`;
   });
   const gif = (o.file || "anim.gif").split("/").pop();
   if (o.ffmpeg) lines.push(o.ffmpeg);

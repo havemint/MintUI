@@ -49,7 +49,7 @@ function syncUrl() {
 Promise.all([fetch("examples.json").then(r => r.json()),
              fetch("/api/models").then(r => r.json()).catch(() => ({ models: [] }))]).then(([d, m]) => {
   window.SD_MODELS = m.models;
-  // only examples that have an image; the rest of the prompts file is still in docs/SD-GEN-PROMPTS.md
+  // only examples that have an image; the rest of the prompts file is still in docs/PROMPTS.md
   all = d.filter(e => e.image).map(e => ({ ...e, title: cleanTitle(e.title), input: e.input_image || e.input }));
   all.forEach(e => LABELS[e.category] = e.category_label || LABELS[e.category]);
   if (cat !== "all" && !all.some(e => e.category === cat)) cat = "all";

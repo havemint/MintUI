@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Render the images of the web UI's Examples page from docs/SD-GEN-PROMPTS.md.
+"""Render the images of the web UI's Examples page from docs/PROMPTS.md.
 
 Re-reads the prompts into webui/static/examples.json (webui/build_examples.py), renders every
-example that has no image yet with cli/sd_gen.py against the running sd-server, and
+example that has no image yet with cli/mint_gen.py against the running sd-server, and
 writes compressed copies to webui/static/examples/<category>/<name>.webp (animations:
 <name>.gif). Full-size PNGs are kept in gen/examples-src/ (not in git) so edit examples
 can use them as input. Rebuilds examples.json at the end.
@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATIC = ROOT / "webui" / "static"
 OUT = STATIC / "examples"
 SRC = ROOT / "gen" / "examples-src"
-SD_GEN = ROOT / "cli" / "sd_gen.py"
+SD_GEN = ROOT / "cli" / "mint_gen.py"
 
 
 def webp(png, dest):

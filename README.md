@@ -14,7 +14,7 @@ Your own private image generation server, set up with one script. It wraps
 - One server for all installed models: each request names its model and the server loads it on demand, so switching needs no restart.
 - The MintUI web UI (`webui/`), for generating, editing and making GIFs, with a model picker, prompt helpers, history
   and about 150 worked examples (rendered with the installed models; `scripts/render_examples.py` re-renders them).
-- `cli/sd-gen.sh`: shell commands for the terminal. `sd-gen` makes and edits images, `sd-anim` makes animated GIFs; both give the same images as the web UI. `sd-bench` times a fixed set of images and writes a shareable JSON.
+- `cli/mint.sh`: shell commands for the terminal. `mint-gen` makes and edits images, `mint-anim` makes animated GIFs; both give the same images as the web UI. `mint-bench` times a fixed set of images and writes a shareable JSON.
 - Optional systemd services that start both at boot, on 127.0.0.1 only.
 
 No model weights are included in this repository. They are downloaded to your machine by the installer.
@@ -46,20 +46,20 @@ Profiles (from `models.json`):
 With `--services`, open http://127.0.0.1:7860 (the web UI). Both services start at boot:
 
 ```bash
-systemctl status sd-server sd-webui      # sd-server on 127.0.0.1:8080, web UI on 127.0.0.1:7860
+systemctl status sd-server mintui-webui      # sd-server on 127.0.0.1:8080, web UI on 127.0.0.1:7860
 scripts/install-services.sh --dry-run    # show the unit files it writes
 ```
 
 From a terminal:
 
 ```bash
-source cli/sd-gen.sh
-sd-gen "a serene mountain lake at sunrise" lake.png -r 1024x1024
-sd-gen "make it night time, keep the composition" night.png -i lake.png -r 1024x1024
-sd-gen 'a shop sign that reads exactly "OPEN"' sign.png -m z-image-turbo -r 1024x1024
-sd-anim "a cat on a windowsill, eyes open, photo" "Close its eyes. Change nothing else." -o blink.gif --fps 2
-sd-bench                     # benchmark: prints a table, saves gen/bench/bench-<date>.json (no personal data)
-sd-gen --help; sd-anim --help; sd-bench --help
+source cli/mint.sh
+mint-gen "a serene mountain lake at sunrise" lake.png -r 1024x1024
+mint-gen "make it night time, keep the composition" night.png -i lake.png -r 1024x1024
+mint-gen 'a shop sign that reads exactly "OPEN"' sign.png -m z-image-turbo -r 1024x1024
+mint-anim "a cat on a windowsill, eyes open, photo" "Close its eyes. Change nothing else." -o blink.gif --fps 2
+mint-bench                     # benchmark: prints a table, saves gen/bench/bench-<date>.json (no personal data)
+mint-gen --help; mint-anim --help; mint-bench --help
 ```
 
 `-m` picks a model from `models.json` (default `flux2-klein-9b`) and sets its steps and CFG. Only klein can edit (`-i`).
@@ -97,7 +97,7 @@ does not redistribute it.
 
 One machine: GMKtec EVO-X2, Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM, Ubuntu 26.04, Vulkan (RADV, Mesa 26.0.8), sd.cpp 95bb623.
 
-`sd-bench --suite full` (2026-12-04, median of 2 runs, through the server, all three models already loaded):
+`mint-bench --suite full` (2026-12-04, median of 2 runs, through the server, all three models already loaded):
 
 | Model | Settings | Size | Time |
 |---|---|---|---|
@@ -138,7 +138,7 @@ No video support for now.
 
 ## Known issues
 
-- `sd-server` embeds the absolute model path (which shows your username) in a PNG chunk. `sd-gen` and the web UI
+- `sd-server` embeds the absolute model path (which shows your username) in a PNG chunk. `mint-gen` and the web UI
   remove that chunk before saving; images fetched from the server directly still have it.
 - After the installer adds you to the `render` group, log out and back in before using the GPU without sudo.
 

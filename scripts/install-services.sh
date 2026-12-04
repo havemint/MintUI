@@ -2,14 +2,14 @@
 # Install two systemd system services that start at boot, both on 127.0.0.1 only:
 #   sd-server  stable-diffusion.cpp server, starts with the default model from models.json
 #              (other models are loaded per request, no restart needed)
-#   sd-webui   the web UI (webui/server.py)
+#   mintui-webui   the web UI (webui/server.py)
 # Existing unit files are backed up next to themselves as <name>.bak.<date> before being replaced.
 # usage: scripts/install-services.sh [--dry-run] [--user NAME] [--webui-port 7860] [--sd-port 8080]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ENGINE="${SD_STUDIO_ENGINE:-$ROOT/engine/stable-diffusion.cpp}/build/bin/sd-server"
-MODELS="${SD_STUDIO_MODELS:-$ROOT/models}"
+ENGINE="${MINTUI_ENGINE:-${SD_STUDIO_ENGINE:-$ROOT/engine/stable-diffusion.cpp}}/build/bin/sd-server"
+MODELS="${MINTUI_MODELS:-${SD_STUDIO_MODELS:-$ROOT/models}}"
 RUN_USER="${SUDO_USER:-$USER}" WEBUI_PORT=7860 SD_PORT=8080 DRY=0
 UNITS=/etc/systemd/system
 
@@ -100,8 +100,9 @@ EOF
 
 if [ "$DRY" = 1 ]; then
   echo "would write $UNITS/sd-server.service:"; printf '%s\n' "$SERVER_UNIT" | sed 's/^/    /'
-  echo "would write $UNITS/sd-webui.service:";  printf '%s\n' "$WEBUI_UNIT" | sed 's/^/    /'
+  echo "would write $UNITS/mintui-webui.service:";  printf '%s\n' "$WEBUI_UNIT" | sed 's/^/    /'
   [ -d "$UNITS/sd-server.service.d" ] && echo "would move aside the drop-in folder $UNITS/sd-server.service.d"
+  [ -f "$UNITS/sd-webui.service" ] && echo "would disable the old sd-webui service and keep its file as $UNITS/sd-webui.service.bak.<date>"
   echo "would run: systemctl daemon-reload; enable both; restart both"
   exit 0
 fi
@@ -115,23 +116,29 @@ install_unit() {  # name content
   echo "wrote $f"
 }
 install_unit sd-server.service "$SERVER_UNIT"
-install_unit sd-webui.service "$WEBUI_UNIT"
+# The web UI service was called sd-webui before the rename to MintUI: stop it and keep its file as a backup.
+if [ -f "$UNITS/sd-webui.service" ]; then
+  sudo systemctl disable --now sd-webui.service 2>/dev/null || true
+  sudo mv "$UNITS/sd-webui.service" "$UNITS/sd-webui.service.bak.$stamp"
+  echo "replaced the old sd-webui service (kept as $UNITS/sd-webui.service.bak.$stamp)"
+fi
+install_unit mintui-webui.service "$WEBUI_UNIT"
 # An older setup kept ExecStart in a drop-in, which would override the unit above.
 if [ -d "$UNITS/sd-server.service.d" ]; then
   sudo mv "$UNITS/sd-server.service.d" "$UNITS/sd-server.service.d.bak.$stamp"
   echo "moved old drop-ins to $UNITS/sd-server.service.d.bak.$stamp"
 fi
 sudo systemctl daemon-reload
-sudo systemctl enable sd-server.service sd-webui.service
+sudo systemctl enable sd-server.service mintui-webui.service
 sudo systemctl restart sd-server.service
-sudo systemctl restart sd-webui.service
+sudo systemctl restart mintui-webui.service
 
 for _ in $(seq 90); do
   curl -fsS "http://127.0.0.1:$SD_PORT/v1/models" >/dev/null 2>&1 && curl -fsS "http://127.0.0.1:$WEBUI_PORT/api/status" >/dev/null 2>&1 && break
   sleep 1
 done
 echo "sd-server: $(systemctl is-active sd-server) ($(systemctl is-enabled sd-server) at boot), http://127.0.0.1:$SD_PORT"
-echo "sd-webui:  $(systemctl is-active sd-webui) ($(systemctl is-enabled sd-webui) at boot), http://127.0.0.1:$WEBUI_PORT"
+echo "mintui-webui:  $(systemctl is-active mintui-webui) ($(systemctl is-enabled mintui-webui) at boot), http://127.0.0.1:$WEBUI_PORT"
 if journalctl -u sd-server -n 200 --no-pager -o cat 2>/dev/null | grep -q 'ggml_vulkan: No devices found'; then
   echo "warning: sd-server cannot see the GPU and runs on the CPU (is $RUN_USER in the render group?)" >&2
 fi
