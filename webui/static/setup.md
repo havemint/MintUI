@@ -170,6 +170,8 @@ folder. Links to other sites open in your browser. The installer only writes int
 | Problem | What to do |
 |---|---|
 | Status pill is red | `systemctl status sd-server`; if it is stopped, `sudo systemctl start sd-server` |
+| `systemctl status` says *start condition unmet* | The services point at a MintUI folder that was moved or deleted. From the folder you use now: `./install.sh --services` (add `--sd-port 18080` if 8080 is taken) |
+| `systemctl status` says *start-limit-hit* | The engine failed 10 times in a row, often because its port is taken. `journalctl -u sd-server -n 30` shows why; fix it, then `sudo systemctl reset-failed sd-server && sudo systemctl start sd-server` |
 | Very slow, GPU idle | The engine started without GPU access and runs on the CPU. `journalctl -u sd-server \| grep ggml_vulkan` must show your GPU, not `No devices found`. Check that the service user is in the `render` group, then restart the service |
 | First image after a model switch is slow | Expected: the model is being loaded. Later images are faster |
 | Out of memory with all three models | Restart `sd-server` to unload them; it starts with the default model only |
@@ -179,9 +181,7 @@ folder. Links to other sites open in your browser. The installer only writes int
 ## Uninstall
 
 ```bash
-sudo systemctl disable --now mintui-webui sd-server
-sudo rm /etc/systemd/system/mintui-webui.service /etc/systemd/system/sd-server.service
-sudo systemctl daemon-reload
+scripts/install-services.sh --uninstall   # stops and removes both services
 scripts/install-desktop.sh --uninstall   # if you added the desktop app (before removing the folder)
 rm -rf mintui               # the folder, including models and your images in gen/
 ```
