@@ -198,9 +198,9 @@ const Assist = (() => {
     if (!ctx.edit && /\b(same|keep everything|change nothing)\b/i.test(t) && ctx.isMain)
       out.push({ level: "info", msg: "This reads like an edit prompt. Add an input image to change an existing picture." });
     const [w, h] = (ctx.size || "768x768").split("x").map(Number);
-    const want = /\b(poster|flyer|menu cover|book cover|portrait orientation)\b/.test(lower) ? ["768x1088", w < h]
-      : /\b(banner|hero|header|strip)\b/.test(lower) ? ["1536x512", w / h >= 2]
-      : /\b(turnaround|sprite sheet|expression sheet|panorama|wide)\b/.test(lower) ? ["1344x768", w > h]
+    const want = /\b(poster|flyer|menu cover|book cover|portrait orientation)\b/.test(lower) ? ["720x1024", w < h]
+      : /\b(banner|hero|header|strip)\b/.test(lower) ? ["1024x336", w / h >= 2]
+      : /\b(turnaround|sprite sheet|expression sheet|panorama|wide)\b/.test(lower) ? ["1024x576", w > h]
       : /\bicon\b/.test(lower) && !/\bsheet|set of\b/.test(lower) ? ["512x512", w === h] : null;
     if (want && !want[1]) out.push({ level: "info", msg: `This kind of image usually suits ${want[0].replace("x", "×")}.`, fix: { label: `Use ${want[0].replace("x", "×")}`, run: () => ctx.setSize(want[0]) } });
     if (/\b(exactly|precisely)\s+(two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i.test(t))
@@ -226,7 +226,7 @@ const Assist = (() => {
   function textSafeSize(size) {
     let [w, h] = size.split("x").map(Number);
     if (Math.min(w, h) >= 1024) return null;
-    const f = Math.min(1024 / Math.min(w, h), 1536 / Math.max(w, h), Math.sqrt(1024 * 1024 / (w * h)));   // stay within 1 megapixel
+    const f = 1024 / Math.max(w, h);   // grow until the longer side is 1024 px, the largest tested size
     const r16 = v => Math.max(256, Math.round(v * f / 16) * 16);
     const s = `${r16(w)}x${r16(h)}`;
     return s === size ? null : s;

@@ -129,19 +129,19 @@
    "group": "Photo",
    "name": "Landscape",
    "prompt": "[a landscape] at [time of day], [weather], wide-angle photograph, ultra detailed",
-   "size": "1344x768"
+   "size": "1024x576"
   },
   {
    "group": "Photo",
    "name": "Architecture",
    "prompt": "modern [building] in [a setting], floor-to-ceiling glazing, golden hour, wide-angle architectural photograph",
-   "size": "1344x768"
+   "size": "1024x576"
   },
   {
    "group": "Photo",
    "name": "Interior",
    "prompt": "[a room] with [key materials], [furniture], warm afternoon light, interior design photography",
-   "size": "1344x768"
+   "size": "1024x576"
   },
   {
    "group": "Illustration",
@@ -185,19 +185,19 @@
    "group": "Design",
    "name": "Poster with headline",
    "prompt": "a vertical poster for [an event], headline that reads exactly \"[2-4 WORDS]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat surface, [a visual motif] in [two colors], grainy screen-print style, generous margins",
-   "size": "832x1216"
+   "size": "704x1024"
   },
   {
    "group": "Design",
    "name": "Website hero (no text)",
    "prompt": "a wide website hero image of [a scene], the left third calm and uncluttered for overlaid text, soft depth of field",
-   "size": "1536x512"
+   "size": "1024x336"
   },
   {
    "group": "Design",
    "name": "Social post",
    "prompt": "an Instagram post design for [a business], headline that reads exactly \"[2-3 WORDS]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat surface, flat illustration of [an object], [palette], lots of breathing room",
-   "size": "864x1088"
+   "size": "816x1024"
   },
   {
    "group": "Design",
@@ -214,7 +214,7 @@
   {
    "group": "Text & lettering",
    "name": "Storefront",
-   "size": "1152x864",
+   "size": "1024x768",
    "prompt": "a [type of shop] storefront with one large sign above the door that reads exactly \"[SHOP NAME]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat panel, [time of day], photograph"
   },
   {
@@ -226,7 +226,7 @@
   {
    "group": "Text & lettering",
    "name": "Book or album cover",
-   "size": "832x1216",
+   "size": "704x1024",
    "prompt": "a [genre] book cover, title that reads exactly \"[2-4 WORDS]\" in large centered uppercase sans-serif letters, high contrast, on a plain flat band of color, [illustration below the title]"
   },
   {
@@ -251,19 +251,19 @@
    "group": "Game art",
    "name": "Character turnaround",
    "prompt": "character turnaround sheet of [a character]: front, side and back views side by side, same character, neutral pose, plain white background, even lighting",
-   "size": "1344x768"
+   "size": "1024x576"
   },
   {
    "group": "Game art",
    "name": "Sprite sheet",
    "prompt": "pixel art sprite sheet of [a character]: idle, run, jump and fall poses in a row, 32-bit style, limited palette, plain background",
-   "size": "1344x768"
+   "size": "1024x576"
   },
   {
    "group": "Game art",
    "name": "Level environment",
    "prompt": "a colorful 3D platformer level: [terrain] connected by [bridges or paths], [landmarks], collectible glowing gems, bright blue sky, game screenshot",
-   "size": "1344x768"
+   "size": "1024x576"
   },
   {
    "group": "Edit an image",
