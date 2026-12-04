@@ -7,7 +7,7 @@
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="brand/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#17211f">
+<meta name="theme-color" content="#12201c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MintUI">
@@ -573,12 +573,12 @@ function showProgress(i, n, req, unit = "Image") {
   const ghostEl = $("#stage .ghost"), canvas = $("#stage canvas"), ctx = canvas.getContext("2d");
   const cw = canvas.width = 360, ch = canvas.height = Math.max(120, Math.round(360 * h / w));
   const dots = Array.from({ length: 320 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 3.6 + 1,
-    c: ["#f4efe4", "#e0703f", "#5fa8a4"][Math.random() < .7 ? 0 : Math.random() < .5 ? 1 : 2], p: Math.random() }));
+    c: ["#eef6f2", "#3ecf8e", "#5fb3a8"][Math.random() < .7 ? 0 : Math.random() < .5 ? 1 : 2], p: Math.random() }));
   const progress = () => { const t = (Date.now() - t0) / 1000; return Math.min(.97, 1 - Math.exp(-2.3 * t / est)); };
   const frame = () => {
     const p = progress();
     ctx.clearRect(0, 0, cw, ch);
-    ctx.fillStyle = `rgba(23,33,31,${.9 - .75 * p})`; ctx.fillRect(0, 0, cw, ch);
+    ctx.fillStyle = `rgba(18,32,28,${.9 - .75 * p})`; ctx.fillRect(0, 0, cw, ch);
     const live = Math.round(dots.length * (1 - p * .9));
     for (let k = 0; k < live; k++) {
       const d = dots[k];
