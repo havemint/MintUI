@@ -14,6 +14,7 @@ Your own private image generation server, set up with one script. It wraps
 - One server for all installed models: each request names its model and the server loads it on demand, so switching needs no restart.
 - The MintUI web UI (`webui/`), for generating, editing and making GIFs, with a model picker, prompt helpers, history
   and about 150 worked examples (rendered with the installed models; `scripts/render_examples.py` re-renders them).
+- `app/mintui.py`: the desktop app. The web UI in its own window with the MintUI icon in your applications menu (pywebview on WebKitGTK).
 - `cli/mint.sh`: shell commands for the terminal. `mint-gen` makes and edits images, `mint-anim` makes animated GIFs; both give the same images as the web UI. `mint-bench` times a fixed set of images and writes a shareable JSON.
 - Optional systemd services that start both at boot, on 127.0.0.1 only.
 
@@ -25,9 +26,10 @@ No model weights are included in this repository. They are downloaded to your ma
 git clone https://github.com/havemint/MintUI.git mintui && cd mintui
 ./install.sh --dry-run     # see what it will do, changes nothing
 ./install.sh --services    # uses sudo to install packages, add you to the GPU groups and install the services
+./install.sh --desktop     # optional: MintUI in your applications menu (adds python3-webview)
 ```
 
-Options: `--profile lite|standard|extra|apache|auto`, `--backend vulkan|cpu|auto`, `--services`, `--skip-deps`, `--skip-build`,
+Options: `--profile lite|standard|extra|apache|auto`, `--backend vulkan|cpu|auto`, `--services`, `--desktop`, `--skip-deps`, `--skip-build`,
 `--skip-models`, `--skip-smoke`. Re-running is safe: finished steps are verified and skipped.
 
 Profiles (from `models.json`):

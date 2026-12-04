@@ -12,7 +12,7 @@ MODELS_DIR="${MINTUI_MODELS:-${SD_STUDIO_MODELS:-$ROOT/models}}"
 OUT_DIR="$ROOT/outputs/smoke"
 
 PROFILE=auto BACKEND=auto DRY=0
-SKIP_DEPS=0 SKIP_BUILD=0 SKIP_MODELS=0 SKIP_SMOKE=0 SERVICES=0
+SKIP_DEPS=0 SKIP_BUILD=0 SKIP_MODELS=0 SKIP_SMOKE=0 SERVICES=0 DESKTOP=0
 NEED_RELOGIN=0
 
 usage() {
@@ -28,6 +28,8 @@ usage: ./install.sh [options]
   --skip-smoke                    do not run the smoke test
   --services                      also install and start the sd-server and mintui-webui system services
                                   (start at boot, 127.0.0.1 only; see scripts/install-services.sh)
+  --desktop                       also add MintUI to your applications menu as a desktop app (installs
+                                  python3-webview; see scripts/install-desktop.sh)
   -h, --help                      this help
 
 Environment: MINTUI_ENGINE (sd.cpp checkout), MINTUI_MODELS (model folder).
@@ -45,6 +47,7 @@ while [ $# -gt 0 ]; do
     --skip-models) SKIP_MODELS=1; shift ;;
     --skip-smoke) SKIP_SMOKE=1; shift ;;
     --services) SERVICES=1; shift ;;
+    --desktop) DESKTOP=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown option: $1 (see --help)" >&2; exit 2 ;;
   esac
@@ -121,6 +124,7 @@ step "System packages"
 mapfile -t PKGS < <(json 'd["engine"]["apt_build_deps"]')
 mapfile -t -O "${#PKGS[@]}" PKGS < <(json 'd["engine"].get("apt_runtime_deps", [])')   # ffmpeg: web UI GIFs
 [ "$BACKEND" = vulkan ] && mapfile -t -O "${#PKGS[@]}" PKGS < <(json 'd["engine"]["apt_vulkan_deps"]')
+[ "$DESKTOP" = 1 ] && PKGS+=(python3-webview)   # the desktop app's window (WebKitGTK)
 if [ "$SKIP_DEPS" = 1 ]; then
   info "skipped (--skip-deps). Needed: ${PKGS[*]}"
 elif [ "$APT" != 1 ]; then
@@ -263,6 +267,13 @@ if [ "$SERVICES" = 1 ]; then
   "${SVC[@]}" || die "service setup failed"
 fi
 
+# ---------------------------------------------------------------- desktop app
+if [ "$DESKTOP" = 1 ]; then
+  step "Desktop app"
+  DSK=("$ROOT/scripts/install-desktop.sh" --user "${SUDO_USER:-$USER}"); [ "$DRY" = 1 ] && DSK+=(--dry-run)
+  "${DSK[@]}" || die "desktop app setup failed"
+fi
+
 # ---------------------------------------------------------------- done
 step "Done"
 info "sd-cli:    $SD_CLI"
@@ -271,3 +282,4 @@ info "models:    $MODELS_DIR (${MODEL_IDS[*]})"
 [ "$NEED_RELOGIN" = 1 ] && warn "log out and back in so your user can use the GPU without sudo"
 if [ "$SERVICES" = 1 ]; then info "next: open http://127.0.0.1:7860, or: source cli/mint.sh; mint-gen \"a prompt\" out.png"
 else info "next: ./install.sh --services (or see README.md to start the server by hand)"; fi
+[ "$DESKTOP" = 1 ] && info "desktop app: open MintUI from your applications menu, or run ~/.local/bin/mintui"

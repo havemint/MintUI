@@ -7,6 +7,7 @@ front of it, and the `mint-gen` command for the terminal. Nothing is sent anywhe
 ## What you get
 
 - **A web UI** at http://127.0.0.1:7860 to generate, edit and animate images, with prompt help and history
+- **A desktop app**: the same UI in its own window, with MintUI in your applications menu
 - **Three models**: FLUX.2 klein 9B (default, can edit), Z-Image Turbo and Qwen Image, switchable per image
 - **About 150 examples** with working prompts, each with the image it made on this setup
 - **A terminal command**, `mint-gen`, that makes exactly the same images as the web UI
@@ -136,6 +137,22 @@ also Z-Image Turbo and Qwen Image if installed. Run it on the machine with `sd-s
 generating. It prints a table and saves `gen/bench/bench-<date>.json` with the OS, CPU, RAM, GPU, engine
 version and times. The file has no hostname, username, paths or IP addresses, so it can be shared as is.
 
+## Desktop app
+
+The same web UI in its own window, with the MintUI icon in your applications menu. It uses the system's
+WebKitGTK through pywebview (`python3-webview`), with no browser and no extra runtime.
+
+```bash
+./install.sh --desktop                                  # or: scripts/install-desktop.sh
+scripts/install-desktop.sh --user NAME                  # for another user, e.g. your desktop login (uses sudo)
+scripts/install-desktop.sh --uninstall                  # remove it again
+```
+
+Open **MintUI** from the applications menu, or run `~/.local/bin/mintui`. It uses the running `mintui-webui`
+service. Without the service it starts the web UI itself while the window is open, if it can read the MintUI
+folder. Links to other sites open in your browser. The installer only writes into your home folder
+(`~/.local/share/mintui/`, `~/.local/share/applications/mintui.desktop`, the icons and `~/.local/bin/mintui`).
+
 ## Where things are
 
 | Path | What |
@@ -146,6 +163,7 @@ version and times. The file has no hostname, username, paths or IP addresses, so
 | `docs/PROMPTS.md` | The prompt library behind the Examples page (also a runnable script) |
 | `webui/static/examples/` | The example images |
 | `engine/` | The stable-diffusion.cpp build |
+| `app/mintui.py` | The desktop app (installed copy: `~/.local/share/mintui/`) |
 
 ## Troubleshooting
 
@@ -164,5 +182,6 @@ version and times. The file has no hostname, username, paths or IP addresses, so
 sudo systemctl disable --now mintui-webui sd-server
 sudo rm /etc/systemd/system/mintui-webui.service /etc/systemd/system/sd-server.service
 sudo systemctl daemon-reload
+scripts/install-desktop.sh --uninstall   # if you added the desktop app (before removing the folder)
 rm -rf mintui               # the folder, including models and your images in gen/
 ```
