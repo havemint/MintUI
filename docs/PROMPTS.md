@@ -78,7 +78,7 @@ mint-gen 'a vintage enamel sign on a brick wall that reads exactly "OPEN 24 HOUR
 mint-gen 'a hand-painted bakery storefront with the sign "FRESH BREAD DAILY" and a chalkboard menu listing "Croissant 2.50, Baguette 1.80, Espresso 2.00", morning light, photograph' text-bakery.png -m z-image-turbo -r 1024x1024 -S 4
 
 # Neon sign in a busy scene
-mint-gen 'an astronaut in a vintage orange suit, sitting at a diner counter on a desert planet with two moons, eating a stack of pancakes, a robot waitress pouring coffee, neon sign reading "MOON DINER" in the window, warm retro 1970s film look' text-diner.png -m z-image-turbo -r 1344x768 -S 42
+mint-gen 'an astronaut in a vintage orange suit, sitting at a diner counter on a desert planet with two moons, eating a stack of pancakes, a robot waitress pouring coffee, neon sign reading "MOON DINER" in the window, warm retro 1970s film look' text-diner.png -m z-image-turbo -r 1024x576 -S 42
 
 # Cyrillic lettering
 mint-gen 'a wooden sign that reads exactly "ДОБРЕ ДОШЛИ" in large carved letters, mountain trail background' text-cyrillic.png -m z-image-turbo -r 1024x768 -S 42
@@ -97,7 +97,7 @@ mint-gen 'a wooden table with exactly three red apples on the left, two green pe
 mint-gen 'a blue cube on the left, a yellow sphere in the middle, a green pyramid on the right, on a white table' hard-shapes.png -r 1024x512 -S 42
 
 # Crowd with small faces
-mint-gen 'a busy farmers market from above, dozens of shoppers with colorful umbrellas, stalls of vegetables, rain, shallow puddles reflecting the stalls' hard-market.png -r 1344x768 -S 42
+mint-gen 'a busy farmers market from above, dozens of shoppers with colorful umbrellas, stalls of vegetables, rain, shallow puddles reflecting the stalls' hard-market.png -r 1024x576 -S 42
 
 # Hands on a keyboard (hands come out right; the keys do not: black keys not in groups of 2 and 3)
 mint-gen 'a pianist mid-performance seen from the side, his two hands on the keys of a black grand piano, five fingers on each hand, dramatic side lighting, concert hall in the background' hard-pianist.png -S 3
@@ -176,7 +176,7 @@ mint-gen 'claymation scene of a small fox baking bread, plasticine texture, fing
 mint-gen 'vintage travel poster of alpine mountains and a lake, flat gouache colors, art deco style, no text' style-travel-poster.png -r 768x1024 -S 42
 
 # Blueprint
-mint-gen 'blueprint style cutaway of a stone cottage, white linework on blue paper, architectural section drawing, no text' style-blueprint.png -r 1280x768 -S 42
+mint-gen 'blueprint style cutaway of a stone cottage, white linework on blue paper, architectural section drawing, no text' style-blueprint.png -r 1024x608 -S 42
 
 # Exploded technical view
 mint-gen 'exploded view of one mechanical wristwatch: from top to bottom the glass crystal, the bezel, the dial with its hands, the movement, the case and the case back, each part shown once, directly above the next along one vertical axis, technical line illustration, white background, no labels' style-exploded-watch.png -r 1024x1024 -S 4
@@ -201,7 +201,7 @@ mint-gen 'photorealistic 3D render of a translucent glass sneaker with brushed m
 mint-gen 'low-poly 3D landscape of a lake at sunset, faceted geometric mountains, flat shaded triangles, warm orange and teal gradient sky' 3d-low-poly.png -S 42
 
 # Turnaround sheet
-mint-gen 'character turnaround sheet of a stylized 3D robot explorer: front view, side view and back view side by side, same character, neutral A-pose, plain white background, even lighting, no shadows' 3d-turnaround.png -r 1344x768 -S 42
+mint-gen 'character turnaround sheet of a stylized 3D robot explorer: front view, side view and back view side by side, same character, neutral A-pose, plain white background, even lighting, no shadows' 3d-turnaround.png -r 1024x576 -S 42
 
 ---
 
@@ -239,22 +239,22 @@ mint-gen 'a minimalist cardboard packaging box for a coffee grinder on a table, 
 ## Flyers and banners
 
 # Event flyer
-mint-gen 'a vertical event flyer for a summer jazz night, one large bold uppercase sans-serif headline that reads exactly "JAZZ NIGHT" at the top, a saxophone silhouette in warm orange and deep navy below it, grainy screen-print style, generous margins, no other text' print-jazz.png -r 768x1088 -S 2
+mint-gen 'a vertical event flyer for a summer jazz night, one large bold uppercase sans-serif headline that reads exactly "JAZZ NIGHT" at the top, a saxophone silhouette in warm orange and deep navy below it, grainy screen-print style, generous margins, no other text' print-jazz.png -r 720x1024 -S 2
 
 # Sale banner
-mint-gen 'a wide promotional banner with the large text "SUMMER SALE -40%", bright coral and cream colors, playful geometric shapes, a pair of sunglasses and a palm leaf on the right, clean empty space on the left' print-sale.png -m z-image-turbo -r 1536x512 -S 42
+mint-gen 'a wide promotional banner with the large text "SUMMER SALE -40%", bright coral and cream colors, playful geometric shapes, a pair of sunglasses and a palm leaf on the right, clean empty space on the left' print-sale.png -m z-image-turbo -r 1024x336 -S 42
 
 # Hero banner with room for your own text
-mint-gen 'a wide website hero image of a modern co-working space with warm window light, plants, soft depth of field, the left third of the frame an empty, softly lit plain wall' print-hero.png -r 1536x512 -S 2
+mint-gen 'a wide website hero image of a modern co-working space with warm window light, plants, soft depth of field, the left third of the frame an empty, softly lit plain wall' print-hero.png -r 1024x336 -S 2
 
 # Social post 4:5
-mint-gen 'an Instagram post design for a new coffee shop opening, large headline that reads exactly "NOW OPEN", flat illustration of a steaming cup, terracotta and cream palette, rounded shapes, lots of breathing room, no other text' print-social.png -m z-image-turbo -r 864x1088 -S 42
+mint-gen 'an Instagram post design for a new coffee shop opening, large headline that reads exactly "NOW OPEN", flat illustration of a steaming cup, terracotta and cream palette, rounded shapes, lots of breathing room, no other text' print-social.png -m z-image-turbo -r 816x1024 -S 42
 
 # Conference poster
-mint-gen 'a minimalist conference poster for "FUTURE OF WEB 2026", bold sans-serif title top-left, abstract gradient mesh in violet and electric blue, a thin grid of lines, small text row at the bottom "Berlin · 14-15 Oct"' print-conference.png -m z-image-turbo -r 768x1088 -S 42
+mint-gen 'a minimalist conference poster for "FUTURE OF WEB 2026", bold sans-serif title top-left, abstract gradient mesh in violet and electric blue, a thin grid of lines, small text row at the bottom "Berlin · 14-15 Oct"' print-conference.png -m z-image-turbo -r 720x1024 -S 42
 
 # Menu cover
-mint-gen 'an elegant menu cover for an Italian trattoria, the words "Trattoria Bella" in a classic serif font, hand-drawn olive branch border, cream paper texture, dark green ink, centered layout' print-menu.png -m z-image-turbo -r 768x1088 -S 42
+mint-gen 'an elegant menu cover for an Italian trattoria, the words "Trattoria Bella" in a classic serif font, hand-drawn olive branch border, cream paper texture, dark green ink, centered layout' print-menu.png -m z-image-turbo -r 720x1024 -S 42
 
 ---
 
@@ -264,10 +264,10 @@ mint-gen 'an elegant menu cover for an Italian trattoria, the words "Trattoria B
 mint-gen 'a 3D rendered game mascot: a small round otter explorer with oversized brass goggles, a patchwork scarf and tiny leather boots, expressive big eyes, glossy stylized fur, friendly pose, soft studio lighting, plain light background, stylized 3D animation look' game-mascot.png -S 42
 
 # Turnaround sheet
-mint-gen 'character turnaround sheet of a stylized 3D otter explorer with brass goggles and a patchwork scarf: front, side and back views side by side, same character, neutral pose, plain white background, even lighting' game-turnaround.png -r 1344x768 -S 42
+mint-gen 'character turnaround sheet of a stylized 3D otter explorer with brass goggles and a patchwork scarf: front, side and back views side by side, same character, neutral pose, plain white background, even lighting' game-turnaround.png -r 1024x576 -S 42
 
 # Expression sheet
-mint-gen 'expression sheet of a stylized 3D otter explorer with goggles: six faces in a grid (happy, surprised, determined, sad, laughing, sleepy), consistent style, plain background' game-expressions.png -r 1344x768 -S 42
+mint-gen 'expression sheet of a stylized 3D otter explorer with goggles: six faces in a grid (happy, surprised, determined, sad, laughing, sleepy), consistent style, plain background' game-expressions.png -r 1024x576 -S 42
 
 # The mascot in a new scene
 mint-gen 'The same otter character with goggles and patchwork scarf, now swimming through a glowing underwater cave. Keep the face, colors and proportions identical.' game-mascot-underwater.png -i game-mascot.png -S 42
@@ -276,10 +276,10 @@ mint-gen 'The same otter character with goggles and patchwork scarf, now swimmin
 mint-gen 'a grumpy walking acorn enemy for a 3D platformer, thorny cap helmet, tiny stubby legs, angry eyebrows, glossy plastic look, bright saturated colors, game concept art' game-enemy.png -S 42
 
 # Level environment
-mint-gen 'a colorful 3D platformer level: floating grass islands connected by wooden bridges, giant mushrooms, waterfalls falling into clouds, collectible glowing gems, bright blue sky, stylized low-saturation shadows, game screenshot' game-level.png -r 1344x768 -S 42
+mint-gen 'a colorful 3D platformer level: floating grass islands connected by wooden bridges, giant mushrooms, waterfalls falling into clouds, collectible glowing gems, bright blue sky, stylized low-saturation shadows, game screenshot' game-level.png -r 1024x576 -S 42
 
 # Collectible icons
-mint-gen 'a set of six 3D game collectible icons on a plain background: a golden acorn, a blue gem, a red heart, a green leaf token, a purple star, a silver key, glossy plastic style, consistent lighting, evenly spaced grid' game-collectibles.png -r 1344x768 -S 42
+mint-gen 'a set of six 3D game collectible icons on a plain background: a golden acorn, a blue gem, a red heart, a green leaf token, a purple star, a silver key, glossy plastic style, consistent lighting, evenly spaced grid' game-collectibles.png -r 1024x576 -S 42
 
 # Item icons
 mint-gen 'set of 9 fantasy RPG item icons in a 3x3 grid: potion, sword, key, scroll, shield, gem, bow, ring, helmet, painted style, dark background' game-items.png -r 1024x1024 -S 42
@@ -288,7 +288,7 @@ mint-gen 'set of 9 fantasy RPG item icons in a 3x3 grid: potion, sword, key, scr
 mint-gen 'isometric low-poly tavern building with a blank hanging wooden sign, game asset, plain light gray background, soft shadows, clean edges' game-tavern.png -r 1024x1024 -S 3
 
 # Pixel-art sprites
-mint-gen 'pixel art sprite sheet: the same small brown otter hero shown four times in one row, all the same size and facing right, in four poses: standing idle, running, jumping, falling; 32-bit style, limited palette, plain flat background' game-sprites.png -r 1344x768 -S 4
+mint-gen 'pixel art sprite sheet: the same small brown otter hero shown four times in one row, all the same size and facing right, in four poses: standing idle, running, jumping, falling; 32-bit style, limited palette, plain flat background' game-sprites.png -r 1024x576 -S 4
 
 # Battle map
 mint-gen 'top-down fantasy dungeon map with stone corridors, a round chamber with a dais, torches and scattered bones, hand-painted battle-map style, no text' game-map.png -r 1024x1024 -S 42
@@ -298,19 +298,19 @@ mint-gen 'top-down fantasy dungeon map with stone corridors, a round chamber wit
 ## Architecture
 
 # Exterior
-mint-gen 'modern minimalist house with a cantilevered concrete and timber volume over a forest ravine, floor-to-ceiling glazing, golden hour, wide-angle architectural photograph, 24mm tilt-shift lens, ultra detailed' arch-exterior.png -r 1344x768 -S 42
+mint-gen 'modern minimalist house with a cantilevered concrete and timber volume over a forest ravine, floor-to-ceiling glazing, golden hour, wide-angle architectural photograph, 24mm tilt-shift lens, ultra detailed' arch-exterior.png -r 1024x576 -S 42
 
 # Interior
-mint-gen 'double-height living room with exposed oak beams, a stone fireplace, large steel-framed windows facing a garden, linen sofas, warm afternoon light, interior design photography' arch-interior.png -r 1344x768 -S 42
+mint-gen 'double-height living room with exposed oak beams, a stone fireplace, large steel-framed windows facing a garden, linen sofas, warm afternoon light, interior design photography' arch-interior.png -r 1024x576 -S 42
 
 # Restyle a room
 mint-gen 'redesign this room in Scandinavian style, light wood and white walls, keep the windows, beams and fireplace' arch-interior-scandi.png -i arch-interior.png -S 42
 
 # Renovation
-mint-gen 'a restored old stone barn converted into a home, weathered stone walls kept intact, a slim black steel-framed glass extension, a wooden terrace, soft overcast light, architectural photograph' arch-barn.png -r 1344x768 -S 42
+mint-gen 'a restored old stone barn converted into a home, weathered stone walls kept intact, a slim black steel-framed glass extension, a wooden terrace, soft overcast light, architectural photograph' arch-barn.png -r 1024x576 -S 42
 
 # Elevation drawing
-mint-gen 'architectural elevation drawing of a two-storey timber house, black linework on white, thin lines, hatching for materials, scale figure beside the door, clean technical drawing style' arch-elevation.png -r 1344x768 -S 42
+mint-gen 'architectural elevation drawing of a two-storey timber house, black linework on white, thin lines, hatching for materials, scale figure beside the door, clean technical drawing style' arch-elevation.png -r 1024x576 -S 42
 
 # Floor plan
 mint-gen 'architectural floor plan of a small two-bedroom house, top-down, black walls on white, labelled rooms "LIVING", "KITCHEN", "BED", "BATH", simple furniture symbols, clean technical drawing' arch-plan.png -m z-image-turbo -r 1024x1024 -S 42
@@ -319,7 +319,7 @@ mint-gen 'architectural floor plan of a small two-bedroom house, top-down, black
 mint-gen 'axonometric cutaway of a small three-level house showing the rooms, staircase and roof structure, clean white background, thin outlines, soft pastel fills' arch-axonometric.png -S 42
 
 # Neighbourhood
-mint-gen 'aerial view of a new low-rise riverside neighbourhood with courtyards, green roofs, pedestrian bridges and tree-lined streets, late afternoon light, architectural visualization' arch-urban.png -r 1344x768 -S 42
+mint-gen 'aerial view of a new low-rise riverside neighbourhood with courtyards, green roofs, pedestrian bridges and tree-lined streets, late afternoon light, architectural visualization' arch-urban.png -r 1024x576 -S 42
 
 # Dusk and snow
 mint-gen 'Same building and camera angle, now at dusk with warm interior lights on and light snow. Change nothing else.' arch-exterior-dusk.png -i arch-exterior.png -S 42
@@ -332,16 +332,16 @@ mint-gen 'Same building, replace the timber cladding with dark charred wood and 
 ## Website
 
 # Hero section with UI text (Z-Image Turbo)
-mint-gen 'a flat website hero section screenshot filling the whole image, no device frame. Top navigation: logo "Taskly" on the left, links "Features" and "Pricing", and a purple button "Sign up" on the right. Left side: one very large bold headline on two lines reading "Plan your" and "week fast", below it a small subheadline "Tasks for busy teams", and a purple button "Start free". Right side: a clean phone app mockup with gray placeholder bars instead of text. Soft lavender to blue gradient, modern UI design, crisp sans-serif typography' web-hero-taskly.png -m z-image-turbo -r 1344x768 -S 42
+mint-gen 'a flat website hero section screenshot filling the whole image, no device frame. Top navigation: logo "Taskly" on the left, links "Features" and "Pricing", and a purple button "Sign up" on the right. Left side: one very large bold headline on two lines reading "Plan your" and "week fast", below it a small subheadline "Tasks for busy teams", and a purple button "Start free". Right side: a clean phone app mockup with gray placeholder bars instead of text. Soft lavender to blue gradient, modern UI design, crisp sans-serif typography' web-hero-taskly.png -m z-image-turbo -r 1024x576 -S 42
 
 # Hero background, add the text in HTML
-mint-gen 'a flat website hero background: soft lavender to blue gradient, a clean app mockup card on the right with gray placeholder bars and avatars, a large empty area on the left, no text anywhere' web-hero-background.png -r 1344x768 -S 42
+mint-gen 'a flat website hero background: soft lavender to blue gradient, a clean app mockup card on the right with gray placeholder bars and avatars, a large empty area on the left, no text anywhere' web-hero-background.png -r 1024x576 -S 42
 
 # Landing page mockup (Qwen Image, about 3 minutes)
-mint-gen 'website landing page mockup for a trail running shoe brand, clean modern design, large hero photo of a runner on a mountain ridge, navigation bar with the words "Home" "Shop" "About", big headline "Run Higher", one orange button labeled "Shop Now", white background' web-landing-qwen.png -m qwen-image -r 1280x768 -S 42
+mint-gen 'website landing page mockup for a trail running shoe brand, clean modern design, large hero photo of a runner on a mountain ridge, navigation bar with the words "Home" "Shop" "About", big headline "Run Higher", one orange button labeled "Shop Now", white background' web-landing-qwen.png -m qwen-image -r 1024x608 -S 42
 
 # Wireframe (Qwen Image)
-mint-gen 'clean website wireframe mockup, header with a small logo placeholder and three short gray bars as menu links, large hero image placeholder, one big headline made of a thick gray bar, a subtitle made of two thin gray bars, one orange rounded button with a gray bar inside, lots of white space, flat minimal UI design' web-wireframe-qwen.png -m qwen-image -r 1280x768 -S 42
+mint-gen 'clean website wireframe mockup, header with a small logo placeholder and three short gray bars as menu links, large hero image placeholder, one big headline made of a thick gray bar, a subtitle made of two thin gray bars, one orange rounded button with a gray bar inside, lots of white space, flat minimal UI design' web-wireframe-qwen.png -m qwen-image -r 1024x608 -S 42
 
 ---
 
@@ -350,10 +350,10 @@ mint-gen 'clean website wireframe mockup, header with a small logo placeholder a
 STYLE='flat modern illustration style, soft gradients, rounded shapes, palette of deep indigo, violet, warm coral and cream, subtle grain, clean and minimal, no text, no letters, no numbers'
 
 # Hero illustration with space for copy
-mint-gen "wide hero illustration of abstract floating dashboard cards, charts and a small rocket above soft clouds, large calm empty area on the left, $STYLE" el-hero.png -r 1536x512 -S 42
+mint-gen "wide hero illustration of abstract floating dashboard cards, charts and a small rocket above soft clouds, large calm empty area on the left, $STYLE" el-hero.png -r 1024x336 -S 42
 
 # Section background
-mint-gen "a seamless abstract mesh gradient background, very low contrast, soft indigo and peach, fine grain, no objects, no text" el-background.png -r 1536x512 -S 42
+mint-gen "a seamless abstract mesh gradient background, very low contrast, soft indigo and peach, fine grain, no objects, no text" el-background.png -r 1024x336 -S 42
 
 # Feature illustration 1
 mint-gen "isometric illustration of a calendar with checked tasks and a clock, $STYLE" el-feature-1.png -r 1024x1024 -S 42
@@ -374,13 +374,13 @@ mint-gen "friendly headshot portrait of a middle-aged man with glasses and a war
 mint-gen "a lost little astronaut floating next to a broken signpost with no writing, soft stars, $STYLE" el-404.png -r 1024x1024 -S 42
 
 # Call-to-action banner
-mint-gen "wide call-to-action banner background: a paper plane flying over soft hills with a sunrise gradient, calm empty area on the right, $STYLE" el-cta.png -r 1536x512 -S 42
+mint-gen "wide call-to-action banner background: a paper plane flying over soft hills with a sunrise gradient, calm empty area on the right, $STYLE" el-cta.png -r 1024x336 -S 42
 
 # Floating app card
 mint-gen "a single floating rounded app card made of simple bars, a circular chart and a small avatar, soft drop shadow, plain light background, no text" el-card.png -r 1024x768 -S 42
 
 # Social share image
-mint-gen "abstract social share image: bold geometric shapes and a big soft gradient circle, calm empty space for a title, $STYLE" el-og.png -r 1216x640 -S 42
+mint-gen "abstract social share image: bold geometric shapes and a big soft gradient circle, calm empty space for a title, $STYLE" el-og.png -r 1024x544 -S 42
 
 # Pattern tile
 mint-gen "a seamless repeating pattern of small geometric shapes (circles, half-circles, dots) in indigo and coral on cream, flat design, no text" el-pattern.png -r 1024x1024 -S 42
@@ -412,7 +412,7 @@ for style in "geometric monoline sans-serif in a thin light weight, one even thi
 done
 
 # Specimen line
-mint-gen 'type specimen: the six capital letters "ABCDEF" in a geometric monoline sans-serif, large, evenly spaced on one line, black on white, flat, no other text' type-sheet.png -r 1536x512 -S 4
+mint-gen 'type specimen: the six capital letters "ABCDEF" in a geometric monoline sans-serif, large, evenly spaced on one line, black on white, flat, no other text' type-sheet.png -r 1024x336 -S 4
 
 ---
 
@@ -422,7 +422,7 @@ mint-gen 'type specimen: the six capital letters "ABCDEF" in a geometric monolin
 mint-gen 'logo mark concept sheet: nine simple geometric emblems for a mountain trail brand in a 3x3 grid, monochrome black on white, bold flat shapes, no letters' design-logo-marks.png -r 1024x1024 -S 42
 
 # Packaging
-mint-gen 'three product packaging boxes for an artisan tea brand standing in a row, matte kraft paper with a single colored geometric pattern each, soft studio light, minimal, no text' design-tea-boxes.png -r 1344x768 -S 42
+mint-gen 'three product packaging boxes for an artisan tea brand standing in a row, matte kraft paper with a single colored geometric pattern each, soft studio light, minimal, no text' design-tea-boxes.png -r 1024x576 -S 42
 
 # T-shirt graphic
 mint-gen 'a vintage-style t-shirt graphic of a mountain sunrise with a bold circular badge shape, three-color screen-print look, distressed texture, isolated on a plain background, no text' design-tshirt.png -r 1024x1024 -S 42
@@ -437,10 +437,10 @@ mint-gen 'a modern lounge chair design in curved walnut plywood with a cream bou
 mint-gen 'a macro product photo of a hammered gold ring with a small emerald, on dark velvet, soft rim light, ultra detailed' design-ring.png -r 1024x1024 -S 42
 
 # Vehicle concept
-mint-gen 'concept art of a compact electric camper van with a pop-up roof, matte olive green, desert road at golden hour, three-quarter front view, automotive photography' design-camper.png -r 1344x768 -S 42
+mint-gen 'concept art of a compact electric camper van with a pop-up roof, matte olive green, desert road at golden hour, three-quarter front view, automotive photography' design-camper.png -r 1024x576 -S 42
 
 # Storyboard frame
-mint-gen 'a storyboard frame in loose ink and gray marker: a lone cyclist climbing a switchback road toward a fog-covered pass, wide shot, cinematic composition, no text' design-storyboard.png -r 1344x768 -S 42
+mint-gen 'a storyboard frame in loose ink and gray marker: a lone cyclist climbing a switchback road toward a fog-covered pass, wide shot, cinematic composition, no text' design-storyboard.png -r 1024x576 -S 42
 
 # Food photography
 mint-gen 'top-down flat lay of trail running snacks on a rustic wooden table: a bowl of dates, a sliced banana, salted almonds and a steel water bottle, natural window light, food photography' design-flat-lay.png -r 1024x1024 -S 4

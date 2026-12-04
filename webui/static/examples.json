@@ -290,7 +290,7 @@
  {
   "prompt": "an astronaut in a vintage orange suit, sitting at a diner counter on a desert planet with two moons, eating a stack of pancakes, a robot waitress pouring coffee, neon sign reading \"MOON DINER\" in the window, warm retro 1970s film look",
   "file": "text-diner.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 8,
   "cfg": 1.0,
   "seed": 42,
@@ -380,7 +380,7 @@
  {
   "prompt": "a busy farmers market from above, dozens of shoppers with colorful umbrellas, stalls of vegetables, rain, shallow puddles reflecting the stalls",
   "file": "hard-market.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -848,7 +848,7 @@
  {
   "prompt": "blueprint style cutaway of a stone cottage, white linework on blue paper, architectural section drawing, no text",
   "file": "style-blueprint.png",
-  "size": "1280x768",
+  "size": "1024x608",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -974,7 +974,7 @@
  {
   "prompt": "character turnaround sheet of a stylized 3D robot explorer: front view, side view and back view side by side, same character, neutral A-pose, plain white background, even lighting, no shadows",
   "file": "3d-turnaround.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1154,7 +1154,7 @@
  {
   "prompt": "a vertical event flyer for a summer jazz night, one large bold uppercase sans-serif headline that reads exactly \"JAZZ NIGHT\" at the top, a saxophone silhouette in warm orange and deep navy below it, grainy screen-print style, generous margins, no other text",
   "file": "print-jazz.png",
-  "size": "768x1088",
+  "size": "720x1024",
   "steps": 4,
   "cfg": 1.0,
   "seed": 2,
@@ -1172,7 +1172,7 @@
  {
   "prompt": "a wide promotional banner with the large text \"SUMMER SALE -40%\", bright coral and cream colors, playful geometric shapes, a pair of sunglasses and a palm leaf on the right, clean empty space on the left",
   "file": "print-sale.png",
-  "size": "1536x512",
+  "size": "1024x336",
   "steps": 8,
   "cfg": 1.0,
   "seed": 42,
@@ -1190,7 +1190,7 @@
  {
   "prompt": "a wide website hero image of a modern co-working space with warm window light, plants, soft depth of field, the left third of the frame an empty, softly lit plain wall",
   "file": "print-hero.png",
-  "size": "1536x512",
+  "size": "1024x336",
   "steps": 4,
   "cfg": 1.0,
   "seed": 2,
@@ -1208,7 +1208,7 @@
  {
   "prompt": "an Instagram post design for a new coffee shop opening, large headline that reads exactly \"NOW OPEN\", flat illustration of a steaming cup, terracotta and cream palette, rounded shapes, lots of breathing room, no other text",
   "file": "print-social.png",
-  "size": "864x1088",
+  "size": "816x1024",
   "steps": 8,
   "cfg": 1.0,
   "seed": 42,
@@ -1226,7 +1226,7 @@
  {
   "prompt": "a minimalist conference poster for \"FUTURE OF WEB 2026\", bold sans-serif title top-left, abstract gradient mesh in violet and electric blue, a thin grid of lines, small text row at the bottom \"Berlin · 14-15 Oct\"",
   "file": "print-conference.png",
-  "size": "768x1088",
+  "size": "720x1024",
   "steps": 8,
   "cfg": 1.0,
   "seed": 42,
@@ -1244,7 +1244,7 @@
  {
   "prompt": "an elegant menu cover for an Italian trattoria, the words \"Trattoria Bella\" in a classic serif font, hand-drawn olive branch border, cream paper texture, dark green ink, centered layout",
   "file": "print-menu.png",
-  "size": "768x1088",
+  "size": "720x1024",
   "steps": 8,
   "cfg": 1.0,
   "seed": 42,
@@ -1280,7 +1280,7 @@
  {
   "prompt": "character turnaround sheet of a stylized 3D otter explorer with brass goggles and a patchwork scarf: front, side and back views side by side, same character, neutral pose, plain white background, even lighting",
   "file": "game-turnaround.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1298,7 +1298,7 @@
  {
   "prompt": "expression sheet of a stylized 3D otter explorer with goggles: six faces in a grid (happy, surprised, determined, sad, laughing, sleepy), consistent style, plain background",
   "file": "game-expressions.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1352,7 +1352,7 @@
  {
   "prompt": "a colorful 3D platformer level: floating grass islands connected by wooden bridges, giant mushrooms, waterfalls falling into clouds, collectible glowing gems, bright blue sky, stylized low-saturation shadows, game screenshot",
   "file": "game-level.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1370,7 +1370,7 @@
  {
   "prompt": "a set of six 3D game collectible icons on a plain background: a golden acorn, a blue gem, a red heart, a green leaf token, a purple star, a silver key, glossy plastic style, consistent lighting, evenly spaced grid",
   "file": "game-collectibles.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1424,7 +1424,7 @@
  {
   "prompt": "pixel art sprite sheet: the same small brown otter hero shown four times in one row, all the same size and facing right, in four poses: standing idle, running, jumping, falling; 32-bit style, limited palette, plain flat background",
   "file": "game-sprites.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 4,
@@ -1460,7 +1460,7 @@
  {
   "prompt": "modern minimalist house with a cantilevered concrete and timber volume over a forest ravine, floor-to-ceiling glazing, golden hour, wide-angle architectural photograph, 24mm tilt-shift lens, ultra detailed",
   "file": "arch-exterior.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1478,7 +1478,7 @@
  {
   "prompt": "double-height living room with exposed oak beams, a stone fireplace, large steel-framed windows facing a garden, linen sofas, warm afternoon light, interior design photography",
   "file": "arch-interior.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1514,7 +1514,7 @@
  {
   "prompt": "a restored old stone barn converted into a home, weathered stone walls kept intact, a slim black steel-framed glass extension, a wooden terrace, soft overcast light, architectural photograph",
   "file": "arch-barn.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1532,7 +1532,7 @@
  {
   "prompt": "architectural elevation drawing of a two-storey timber house, black linework on white, thin lines, hatching for materials, scale figure beside the door, clean technical drawing style",
   "file": "arch-elevation.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1586,7 +1586,7 @@
  {
   "prompt": "aerial view of a new low-rise riverside neighbourhood with courtyards, green roofs, pedestrian bridges and tree-lined streets, late afternoon light, architectural visualization",
   "file": "arch-urban.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1640,7 +1640,7 @@
  {
   "prompt": "a flat website hero section screenshot filling the whole image, no device frame. Top navigation: logo \"Taskly\" on the left, links \"Features\" and \"Pricing\", and a purple button \"Sign up\" on the right. Left side: one very large bold headline on two lines reading \"Plan your\" and \"week fast\", below it a small subheadline \"Tasks for busy teams\", and a purple button \"Start free\". Right side: a clean phone app mockup with gray placeholder bars instead of text. Soft lavender to blue gradient, modern UI design, crisp sans-serif typography",
   "file": "web-hero-taskly.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 8,
   "cfg": 1.0,
   "seed": 42,
@@ -1658,7 +1658,7 @@
  {
   "prompt": "a flat website hero background: soft lavender to blue gradient, a clean app mockup card on the right with gray placeholder bars and avatars, a large empty area on the left, no text anywhere",
   "file": "web-hero-background.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1676,7 +1676,7 @@
  {
   "prompt": "website landing page mockup for a trail running shoe brand, clean modern design, large hero photo of a runner on a mountain ridge, navigation bar with the words \"Home\" \"Shop\" \"About\", big headline \"Run Higher\", one orange button labeled \"Shop Now\", white background",
   "file": "web-landing-qwen.png",
-  "size": "1280x768",
+  "size": "1024x608",
   "steps": 20,
   "cfg": 3.0,
   "seed": 42,
@@ -1694,7 +1694,7 @@
  {
   "prompt": "clean website wireframe mockup, header with a small logo placeholder and three short gray bars as menu links, large hero image placeholder, one big headline made of a thick gray bar, a subtitle made of two thin gray bars, one orange rounded button with a gray bar inside, lots of white space, flat minimal UI design",
   "file": "web-wireframe-qwen.png",
-  "size": "1280x768",
+  "size": "1024x608",
   "steps": 20,
   "cfg": 3.0,
   "seed": 42,
@@ -1712,7 +1712,7 @@
  {
   "prompt": "wide hero illustration of abstract floating dashboard cards, charts and a small rocket above soft clouds, large calm empty area on the left, flat modern illustration style, soft gradients, rounded shapes, palette of deep indigo, violet, warm coral and cream, subtle grain, clean and minimal, no text, no letters, no numbers",
   "file": "el-hero.png",
-  "size": "1536x512",
+  "size": "1024x336",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1730,7 +1730,7 @@
  {
   "prompt": "a seamless abstract mesh gradient background, very low contrast, soft indigo and peach, fine grain, no objects, no text",
   "file": "el-background.png",
-  "size": "1536x512",
+  "size": "1024x336",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1856,7 +1856,7 @@
  {
   "prompt": "wide call-to-action banner background: a paper plane flying over soft hills with a sunrise gradient, calm empty area on the right, flat modern illustration style, soft gradients, rounded shapes, palette of deep indigo, violet, warm coral and cream, subtle grain, clean and minimal, no text, no letters, no numbers",
   "file": "el-cta.png",
-  "size": "1536x512",
+  "size": "1024x336",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -1892,7 +1892,7 @@
  {
   "prompt": "abstract social share image: bold geometric shapes and a big soft gradient circle, calm empty space for a title, flat modern illustration style, soft gradients, rounded shapes, palette of deep indigo, violet, warm coral and cream, subtle grain, clean and minimal, no text, no letters, no numbers",
   "file": "el-og.png",
-  "size": "1216x640",
+  "size": "1024x544",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -2324,7 +2324,7 @@
  {
   "prompt": "type specimen: the six capital letters \"ABCDEF\" in a geometric monoline sans-serif, large, evenly spaced on one line, black on white, flat, no other text",
   "file": "type-sheet.png",
-  "size": "1536x512",
+  "size": "1024x336",
   "steps": 4,
   "cfg": 1.0,
   "seed": 4,
@@ -2360,7 +2360,7 @@
  {
   "prompt": "three product packaging boxes for an artisan tea brand standing in a row, matte kraft paper with a single colored geometric pattern each, soft studio light, minimal, no text",
   "file": "design-tea-boxes.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -2450,7 +2450,7 @@
  {
   "prompt": "concept art of a compact electric camper van with a pop-up roof, matte olive green, desert road at golden hour, three-quarter front view, automotive photography",
   "file": "design-camper.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,
@@ -2468,7 +2468,7 @@
  {
   "prompt": "a storyboard frame in loose ink and gray marker: a lone cyclist climbing a switchback road toward a fog-covered pass, wide shot, cinematic composition, no text",
   "file": "design-storyboard.png",
-  "size": "1344x768",
+  "size": "1024x576",
   "steps": 4,
   "cfg": 1.0,
   "seed": 42,

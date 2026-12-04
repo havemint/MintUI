@@ -73,8 +73,8 @@ try:
     load("index.html")
     check("the level is remembered after a reload", js("return q('#levelSeg .on')?.dataset.l") == "adv")
 
-    r = js("""q('#sizes .more').click(); await sl(150); q('#sizes [data-s="1536x512"]').click(); await sl(150);
-              q('#levelSeg [data-l=basic]').click(); await sl(200); return {hero: vis('#sizes [data-s="1536x512"]'), size: q('#sizeVal').textContent}""")
+    r = js("""q('#sizes .more').click(); await sl(150); q('#sizes [data-s="1024x336"]').click(); await sl(150);
+              q('#levelSeg [data-l=basic]').click(); await sl(200); return {hero: vis('#sizes [data-s="1024x336"]'), size: q('#sizeVal').textContent}""")
     check("a hidden size stays visible while in use (Basic)", r.get("hero") and "1536" in r.get("size", ""), r)
     js("q('#sizes [data-s=\"768x768\"]').click(); return 1")
 

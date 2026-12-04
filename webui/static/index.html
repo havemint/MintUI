@@ -71,8 +71,8 @@
         <div class="fhead"><span class="f">Size</span><span class="fval" id="sizeVal">768×768</span></div>
         <div class="chips" id="sizes"></div>
         <div class="row custom" id="customSize" hidden>
-          <label>W <input type="number" id="w" min="256" max="1536" step="16" value="768" aria-label="Width"></label>
-          <label>H <input type="number" id="h" min="256" max="1536" step="16" value="768" aria-label="Height"></label>
+          <label>W <input type="number" id="w" min="256" max="1024" step="16" value="768" aria-label="Width"></label>
+          <label>H <input type="number" id="h" min="256" max="1024" step="16" value="768" aria-label="Height"></label>
         </div>
       </section>
 
@@ -200,9 +200,9 @@ $("#form").addEventListener("input", e => { if (e.target.tagName === "INPUT" || 
 $("#countDown").onclick = () => { $("#count").value = Math.max(1, (+$("#count").value || 1) - 1); };
 $("#countUp").onclick = () => { $("#count").value = Math.min(12, (+$("#count").value || 1) + 1); };
 
-// The first four sizes are always shown; the rest and Custom sit behind "More". All are at most 1 megapixel (the tested range).
-const SIZES = [["768x768", "Square S"], ["1024x1024", "Square"], ["1344x768", "Wide 16:9"], ["768x1088", "Poster"],
-  ["1536x512", "Banner 3:1"], ["1216x640", "OG image"], ["864x1088", "Social 4:5"], ["512x512", "Icon"]];
+// The first four sizes are always shown; the rest and Custom sit behind "More". No side is longer than 1024 px (the tested range).
+const SIZES = [["768x768", "Square S"], ["1024x1024", "Square"], ["1024x576", "Wide 16:9"], ["720x1024", "Poster"],
+  ["1024x336", "Banner 3:1"], ["1024x544", "OG image"], ["816x1024", "Social 4:5"], ["512x512", "Icon"]];
 const MAIN_SIZES = 4;
 $("#sizes").innerHTML = SIZES.map(([s, l], i) => `<button type="button" class="chip${i >= MAIN_SIZES ? " extra" : ""}" data-s="${s}">${l} <small>${s.replace("x", "×")}</small></button>`).join("")
   + `<button type="button" class="chip extra" data-s="custom">Custom…</button><button type="button" class="chip more" data-s="more" aria-expanded="false">More ▾</button>`;

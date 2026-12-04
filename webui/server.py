@@ -254,11 +254,11 @@ def make_gif(req):
     return rec
 
 
-# Image size limit: 1 megapixel (1024x1024, or the same pixel count in another shape, at most 1536 px per side).
+# Image size limit: no side longer than 1024 px (1024x1024 at most). Larger sizes are not tested well enough yet.
 # Larger sizes are not tested well enough yet; keep this in step with cli/mint_gen.py and webui/static/index.html.
 MAX_PIXELS = 1024 * 1024
-MAX_SIDE = 1536
-SIZE_RULE = "Width and height must be multiples of 16, from 256 px, up to 1 megapixel (1024x1024) and 1536 px per side"
+MAX_SIDE = 1024
+SIZE_RULE = "Width and height must be multiples of 16, from 256 to 1024 px (1024x1024 at most)"
 
 
 def generate(req):
