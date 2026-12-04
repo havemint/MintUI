@@ -26,8 +26,8 @@ NVIDIA: use the proprietary driver (for example `nvidia-driver-570`), which incl
 ## Steps
 
 ```bash
-# 1. Get the code: the archive HaveMint emailed you (ask hello@havemint.com), or a clone if you have access
-tar -xzf mintui-*.tar.gz && cd mintui        # or: git clone https://github.com/havemint/MintUI.git mintui && cd mintui
+# 1. Get the code
+git clone https://github.com/havemint/MintUI.git mintui && cd mintui
 
 # 2. See what the installer will do; this changes nothing
 ./install.sh --dry-run
@@ -59,7 +59,7 @@ scripts/tester-report.sh install.log
 install. If it seems stuck on a "first image", that is the model loading; give it 10 minutes.
 
 **7. Send it.** Email the `mintui-report-….tar.gz` from step 6 to hello@havemint.com, with a line about what you
-saw. (Testers with repository access can also open a [Test report](https://github.com/havemint/MintUI/issues/new/choose) issue.)
+saw, or open a [Test report](https://github.com/havemint/MintUI/issues/new/choose) issue and attach it.
 
 ## If something fails
 
@@ -98,8 +98,8 @@ groups; those are harmless to keep.
 
 Rented-GPU runs: [docs/RENTED-GPU.md](docs/RENTED-GPU.md).
 
-While the repository is private, testers get the code by email: `scripts/tester-archive.sh` makes
-`gen/mintui-<commit>.tar.gz` (the committed state, unpacking to `mintui/`). Reports come back by email; save them in
+Testers clone the repository. For someone without git, `scripts/tester-archive.sh` makes `gen/mintui-<commit>.tar.gz`
+(the committed state, unpacking to `mintui/`) to send by email. Reports come back by email or as issues; save them in
 one folder and build the table:
 
 

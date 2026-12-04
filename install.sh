@@ -36,7 +36,8 @@ usage: ./install.sh [options]
   -h, --help                      this help
 
 Environment: MINTUI_ENGINE (sd.cpp checkout), MINTUI_MODELS (model folder).
-Only tested on: Ubuntu 26.04, AMD Radeon 8060S (Vulkan). Everything else is untested.
+Tested on: Ubuntu 26.04 with an AMD Radeon 8060S, and Ubuntu 24.04 with NVIDIA RTX 2000 Ada to RTX 4090
+(Vulkan) and CPU only. Everything else is untested.
 EOF
 }
 
@@ -137,7 +138,7 @@ if [ "$BACKEND" = auto ]; then
   case "$GPU_VENDOR" in
     amd)    BACKEND=vulkan; GPU_NOTE="tested (Radeon 8060S only)" ;;
     intel)  BACKEND=vulkan; GPU_NOTE="untested" ;;
-    nvidia) BACKEND=vulkan; GPU_NOTE="tested on RTX 2000 Ada to RTX 5080; CUDA is not supported by this installer yet" ;;
+    nvidia) BACKEND=vulkan; GPU_NOTE="tested on RTX 2000 Ada to RTX 4090; CUDA is not supported by this installer yet" ;;
     none)   BACKEND=cpu;    GPU_NOTE="no GPU found; CPU generation is very slow" ;;
   esac
 fi

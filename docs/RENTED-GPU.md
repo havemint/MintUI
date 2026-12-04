@@ -70,8 +70,7 @@ scripts/remote-bench.sh -i ~/.ssh/mintui_rent -p 41234 \
 For the 8 GB card use `--profile lite`. For the CPU-only machine use
 `--profile lite --backend cpu --suite quick`.
 
-It checks the machine again, copies this checkout (the committed state; the repository is private, so the machine
-cannot clone it), runs `install.sh`, starts `sd-server`, runs `mint-bench`, bundles the report and copies it back to
+It checks the machine again, copies this checkout (the committed state, so unpushed commits are tested too), runs `install.sh`, starts `sd-server`, runs `mint-bench`, bundles the report and copies it back to
 `gen/bench/rented/`. Progress lines appear every 30 seconds. Expect 45–90 minutes.
 
 The remote job runs under `nohup`: if your laptop sleeps or the connection drops, it keeps going. Collect it later:
