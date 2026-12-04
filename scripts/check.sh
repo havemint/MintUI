@@ -16,7 +16,7 @@
 #
 # A missing tool (shellcheck, ruff, node) skips its check here with a note; CI installs all of them.
 set -uo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
 FAILED=() SKIPPED=()
 step() { printf '\n\033[1m== %s\033[0m\n' "$1"; }
