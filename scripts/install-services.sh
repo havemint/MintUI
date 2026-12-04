@@ -6,12 +6,13 @@
 # Existing unit files are backed up next to themselves as <name>.bak.<date> before being replaced.
 # usage: scripts/install-services.sh [--dry-run] [--user NAME] [--webui-port 7860] [--sd-port 8080]
 #        scripts/install-services.sh --check-ports [--webui-port N] [--sd-port N]   only check that both ports are free
+#        scripts/install-services.sh --uninstall   stop, disable and remove both services (models and images stay)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENGINE="${MINTUI_ENGINE:-${SD_STUDIO_ENGINE:-$ROOT/engine/stable-diffusion.cpp}}/build/bin/sd-server"
 MODELS="${MINTUI_MODELS:-${SD_STUDIO_MODELS:-$ROOT/models}}"
-RUN_USER="${SUDO_USER:-$USER}" WEBUI_PORT=7860 SD_PORT=8080 DRY=0 CHECK_ONLY=0
+RUN_USER="${SUDO_USER:-$USER}" WEBUI_PORT=7860 SD_PORT=8080 DRY=0 CHECK_ONLY=0 UNINSTALL=0
 UNITS=/etc/systemd/system
 
 while [ $# -gt 0 ]; do
@@ -21,12 +22,26 @@ while [ $# -gt 0 ]; do
     --webui-port) WEBUI_PORT="${2:?}"; shift 2 ;;
     --sd-port) SD_PORT="${2:?}"; shift 2 ;;
     --check-ports) CHECK_ONLY=1; shift ;;
+    --uninstall) UNINSTALL=1; shift ;;
     -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
 die() { echo "error: $*" >&2; exit 1; }
+
+if [ "$UNINSTALL" = 1 ]; then
+  for u in mintui-webui sd-server; do
+    [ -f "$UNITS/$u.service" ] || { echo "$u: not installed"; continue; }
+    if [ "$DRY" = 1 ]; then echo "would stop, disable and remove $UNITS/$u.service"; continue; fi
+    sudo systemctl disable --now "$u.service" 2>/dev/null || true
+    sudo rm -f "$UNITS/$u.service"
+    sudo systemctl reset-failed "$u.service" 2>/dev/null || true
+    echo "removed $u"
+  done
+  [ "$DRY" = 1 ] || sudo systemctl daemon-reload
+  exit 0
+fi
 for p in "$SD_PORT" "$WEBUI_PORT"; do
   [[ "$p" =~ ^[0-9]+$ && "$p" -ge 1 && "$p" -le 65535 ]] || die "bad port: $p"
 done
@@ -95,8 +110,13 @@ SERVER_UNIT=$(cat <<EOF
 [Unit]
 Description=stable-diffusion.cpp server (MintUI)
 After=network.target systemd-udevd.service
-# Do not give up after a few quick failures at boot (e.g. GPU not ready yet)
-StartLimitIntervalSec=0
+# If the MintUI folder was moved or deleted, skip the start ("start condition unmet" in
+# systemctl status) instead of failing and retrying forever. Re-run this script from the new folder.
+ConditionPathExists=$ENGINE
+# Retry a failed start (e.g. GPU not ready at boot), but give up after 10 failures in 20 minutes
+# (e.g. the port is taken) instead of looping forever: systemctl status then says start-limit-hit.
+StartLimitIntervalSec=20min
+StartLimitBurst=10
 
 [Service]
 Type=simple
@@ -112,7 +132,7 @@ Restart=on-failure
 RestartSec=10
 NoNewPrivileges=yes
 ProtectSystem=strict
-ReadWritePaths=$ROOT/outputs $ROOT/logs
+ReadWritePaths=-$ROOT/outputs -$ROOT/logs
 PrivateTmp=yes
 
 [Install]
@@ -125,6 +145,9 @@ WEBUI_UNIT=$(cat <<EOF
 Description=MintUI web UI
 After=network.target sd-server.service
 Wants=sd-server.service
+ConditionPathExists=$ROOT/webui/server.py
+StartLimitIntervalSec=5min
+StartLimitBurst=10
 
 [Service]
 Type=simple
@@ -135,7 +158,7 @@ Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes
 ProtectSystem=strict
-ReadWritePaths=$ROOT/gen $ROOT/state
+ReadWritePaths=-$ROOT/gen -$ROOT/state
 PrivateTmp=yes
 
 [Install]
