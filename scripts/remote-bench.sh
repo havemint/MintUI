@@ -65,7 +65,8 @@ echo "disk:   $(df -BG --output=avail "$HOME" | tail -1 | tr -d ' ') free in $HO
 echo "init:   $(ps -p 1 -o comm=)"
 if command -v nvidia-smi >/dev/null; then
   nvidia-smi --query-gpu=index,name,memory.total,driver_version --format=csv,noheader | sed 's/^/gpu:    /'
-  echo "caps:   NVIDIA_DRIVER_CAPABILITIES=${NVIDIA_DRIVER_CAPABILITIES:-<unset>}"
+  CAPS=$(tr '\0' '\n' < /proc/1/environ 2>/dev/null | sed -n 's/^NVIDIA_DRIVER_CAPABILITIES=//p')   # SSH sessions do not inherit it
+  echo "caps:   NVIDIA_DRIVER_CAPABILITIES=${CAPS:-${NVIDIA_DRIVER_CAPABILITIES:-<unset>}}"
   # Containers often have the NVIDIA Vulkan library but no ICD file telling the Vulkan loader about it.
   ICD=$(ls /usr/share/vulkan/icd.d/nvidia_icd*.json /etc/vulkan/icd.d/nvidia_icd*.json 2>/dev/null | head -1)
   LIB=$(ldconfig -p 2>/dev/null | awk '/libGLX_nvidia.so.0 /{print $NF; exit}')
@@ -74,6 +75,22 @@ if command -v nvidia-smi >/dev/null; then
     $S mkdir -p /etc/vulkan/icd.d
     printf '{"file_format_version":"1.0.1","ICD":{"library_path":"libGLX_nvidia.so.0","api_version":"%s"}}\n' "$API" | $S tee /etc/vulkan/icd.d/nvidia_icd.json >/dev/null
     echo "fixed:  wrote /etc/vulkan/icd.d/nvidia_icd.json (the NVIDIA Vulkan library was there, its ICD file was not)"
+  fi
+  # Headless containers: the GLX entry point fails (ERROR_INCOMPATIBLE_DRIVER) without a display,
+  # while the EGL one works. Seen on Runpod (RTX 3090, driver 580). The runtime mounts the GLX ICD file
+  # read-only, so add an EGL ICD beside it; the loader skips the failing one. Only if no GPU is visible.
+  if ! vulkaninfo --summary 2>/dev/null | grep -q 'PHYSICAL_DEVICE_TYPE_\(DISCRETE\|INTEGRATED\)_GPU' &&
+     ldconfig -p 2>/dev/null | grep -q 'libEGL_nvidia.so.0 '; then
+    SRC=$(grep -l libGLX_nvidia /etc/vulkan/icd.d/nvidia_icd*.json /usr/share/vulkan/icd.d/nvidia_icd*.json 2>/dev/null | head -1)
+    if [ -n "$SRC" ]; then
+      sed 's/libGLX_nvidia\.so\.0/libEGL_nvidia.so.0/' "$SRC" > /tmp/nvidia_egl_icd.json
+      if VK_DRIVER_FILES=/tmp/nvidia_egl_icd.json VK_ICD_FILENAMES=/tmp/nvidia_egl_icd.json vulkaninfo --summary 2>/dev/null | grep -q 'PHYSICAL_DEVICE_TYPE_DISCRETE_GPU' &&
+         $S mkdir -p /usr/share/vulkan/icd.d && $S cp /tmp/nvidia_egl_icd.json /usr/share/vulkan/icd.d/nvidia_egl_icd.json; then
+        echo "fixed:  added /usr/share/vulkan/icd.d/nvidia_egl_icd.json (NVIDIA's GLX Vulkan entry needs a display; EGL does not)"
+      else
+        echo "tried:  the EGL Vulkan entry point did not help either"
+      fi
+    fi
   fi
 else
   lspci -nn 2>/dev/null | grep -Ei 'vga|3d|display' | sed 's/^/gpu:    /' || echo "gpu:    none found"
