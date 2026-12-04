@@ -1,7 +1,7 @@
 # Testing MintUI on your machine
 
 Thank you for helping. MintUI has been measured on one AMD desktop and on rented NVIDIA cards (see Measured
-results in the README). Every other machine tells us something new, especially AMD and Intel GPUs, 8 GB cards and laptops: whether it installs, whether it uses the GPU, how long an image takes and
+results in the README). Every other machine tells us something new, especially AMD and Intel GPUs, laptops, and cards with 8 GB or less: whether it installs, whether it uses the GPU, how long an image takes and
 how much memory it needs. A failed install is a useful report too.
 
 **Time:** about 15 minutes of your attention, plus downloads (11 GB to 50 GB) and a few minutes of building.

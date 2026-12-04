@@ -5,7 +5,7 @@ Your own private image generation server, set up with one script. It wraps
 
 **Website:** [havemint.com/mintui](https://havemint.com/mintui/) (features, speed, example gallery and FAQ)
 
-**Status: v0.6-alpha.** Linux only. Measured on an AMD Radeon 8060S desktop, six NVIDIA cards from the RTX 2000 Ada to
+**Status: v0.6-alpha.** Linux only. Measured on an AMD Radeon 8060S desktop, seven NVIDIA cards from the RTX 3070 (8 GB) to
 the RTX 4090, and CPU-only machines (see [Measured results](#measured-results)). Everything else is untested.
 
 ## What it does today
@@ -117,6 +117,7 @@ already loaded). The EVO-X2 is a desktop; every other row is a rented Runpod con
 | RTX 3080 Ti 12 GB | 4.6 s | 8.4 s | 18.9 s | 11.4 s | 80.9 s | 11.3 GiB |
 | RTX 3090 24 GB | 4.6 s | 8.5 s | 19.1 s | 11.5 s | 46.8 s | 11.3 GiB |
 | RTX 3080 10 GB | 5.3 s | 10.1 s | 21.8 s | 12.9 s | 93.8 s | 9.0 GiB |
+| RTX 3070 8 GB (`lite` profile: klein only) | 7.4 s | 15.1 s | 34.1 s | – | – | 7.1 GiB |
 | RTX 2000 Ada 16 GB (the RTX 4060's chip, 70 W) | 11.8 s | 21.4 s | 47.1 s | 32.3 s | 148.8 s | 11.3 GiB |
 | GMKtec EVO-X2: Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM | 11.9 s | 21.4 s | 45.1 s | 29.8 s | 138.6 s | |
 | CPU only, 8 vCPU (AMD EPYC 9655), `--backend cpu` | 158 s | 313 s | 811 s | – | – | |
@@ -124,14 +125,15 @@ already loaded). The EVO-X2 is a desktop; every other row is a rented Runpod con
 
 What this means:
 
-- **GPU:** 10 GB of VRAM runs every model. From 12 GB, klein and Z-Image run at full speed. Qwen Image is the one
+- **GPU:** 8 GB runs klein 9B, the default model: 15 s per 1024x1024 image on an RTX 3070, 7.1 GiB at most. Z-Image
+  and Qwen Image were not tried on 8 GB. 10 GB runs every model. From 12 GB, klein and Z-Image run at full speed. Qwen Image is the one
   model that wants 16 GB: on 10–12 GB cards it takes about twice as long.
 - **Recommended:** an RTX 3080-class card or faster (about 10 s for a 1024x1024 image). Entry cards like the RTX 4060
   and the Radeon 8060S take about 20 s per image and 45 s per edit.
 - **RAM:** sd-server used about 10–12 GiB with klein loaded; the 4 vCPU run worked inside a hard 16 GB limit. Plan on
   16 GB of system RAM as the minimum.
 - **Without a GPU** it works but is not practical: 5 minutes per 1024x1024 image on 8 fast cores, far longer on 4.
-- **Not measured yet:** 8 GB cards, other AMD GPUs, Intel Arc and Iris Xe, and Macs. Reports welcome: [TESTING.md](TESTING.md).
+- **Not measured yet:** Z-Image and Qwen Image on 8 GB, cards under 8 GB, other AMD GPUs, Intel Arc and Iris Xe, and Macs. Reports welcome: [TESTING.md](TESTING.md).
 
 ### The EVO-X2 in detail
 
@@ -173,7 +175,7 @@ Short, large text works. Text the prompt does not spell out (dates, venues, labe
 For real designs, generate the layout without text and add the text in HTML/CSS.
 
 Sizes above 1024 work with all three models (run by the owner, klein 9B up to 2048x2048); times above 1024 are not measured.
-Not yet tested: 8 GB cards, Intel GPUs, other AMD GPUs, macOS, Windows, and CUDA (NVIDIA cards run on Vulkan).
+Not yet tested: Z-Image and Qwen Image on 8 GB cards, Intel GPUs, other AMD GPUs, macOS, Windows, and CUDA (NVIDIA cards run on Vulkan).
 Testing on your own machine: see [TESTING.md](TESTING.md). Results are merged with `scripts/bench_table.py`.
 No video support for now.
 
