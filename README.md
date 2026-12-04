@@ -99,7 +99,37 @@ does not redistribute it.
 
 ## Measured results
 
-One machine: GMKtec EVO-X2, Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM, Ubuntu 26.04, Vulkan (RADV, Mesa 26.0.8), sd.cpp 95bb623.
+### Across machines
+
+`mint-bench` (2026-12-04, sd.cpp 95bb623, Vulkan unless noted, median of 2 runs through the server with the model
+already loaded). The EVO-X2 is a desktop; every other row is a rented Runpod container (Ubuntu 24.04, NVIDIA driver
+580–595), so expect home PCs with the same card to be about as fast. How these were run: [docs/RENTED-GPU.md](docs/RENTED-GPU.md).
+
+| Machine | klein 768 | klein 1024 | Edit 1024 | Z-Image 1024 | Qwen 1024x640 | Peak GPU memory |
+|---|---|---|---|---|---|---|
+| RTX 5080 16 GB | 2.7 s | 4.8 s | 10.1 s | 6.6 s | 42.4 s | 11.3 GiB |
+| RTX 3080 Ti 12 GB | 4.6 s | 8.4 s | 18.9 s | 11.4 s | 80.9 s | 11.3 GiB |
+| RTX 3090 24 GB | 4.6 s | 8.5 s | 19.1 s | 11.5 s | 46.8 s | 11.3 GiB |
+| RTX 3080 10 GB | 5.3 s | 10.1 s | 21.8 s | 12.9 s | 93.8 s | 9.0 GiB |
+| RTX 2000 Ada 16 GB (the RTX 4060's chip, 70 W) | 11.8 s | 21.4 s | 47.1 s | 32.3 s | 148.8 s | 11.3 GiB |
+| GMKtec EVO-X2: Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM | 11.9 s | 21.4 s | 45.1 s | 29.8 s | 138.6 s | |
+| CPU only, 8 vCPU (AMD EPYC 9655), `--backend cpu` | 158 s | 313 s | 811 s | – | – | |
+| CPU only, 4 vCPU (AMD EPYC 7713), 16 GB RAM | ~18 min (first image) | stopped | | | | |
+
+What this means:
+
+- **GPU:** 10 GB of VRAM runs every model. From 12 GB, klein and Z-Image run at full speed. Qwen Image is the one
+  model that wants 16 GB: on 10–12 GB cards it takes about twice as long.
+- **Recommended:** an RTX 3080-class card or faster (about 10 s for a 1024x1024 image). Entry cards like the RTX 4060
+  and the Radeon 8060S take about 20 s per image and 45 s per edit.
+- **RAM:** sd-server used about 10–12 GiB with klein loaded; the 4 vCPU run worked inside a hard 16 GB limit. Plan on
+  16 GB of system RAM as the minimum.
+- **Without a GPU** it works but is not practical: 5 minutes per 1024x1024 image on 8 fast cores, far longer on 4.
+- **Not measured yet:** 8 GB cards, other AMD GPUs, Intel Arc and Iris Xe, and Macs. Reports welcome: [TESTING.md](TESTING.md).
+
+### The EVO-X2 in detail
+
+GMKtec EVO-X2, Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM, Ubuntu 26.04, Vulkan (RADV, Mesa 26.0.8), sd.cpp 95bb623.
 
 `mint-bench --suite full` (2026-12-04, median of 2 runs, through the server, all three models already loaded):
 
