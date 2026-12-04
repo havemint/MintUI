@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MintUI installer v0.1 — Linux (Debian/Ubuntu).
+# MintUI installer (v0.6-alpha) — Linux (Debian/Ubuntu).
 # Detects OS, GPU and memory, installs build dependencies, builds stable-diffusion.cpp at a
 # pinned commit, downloads the models of a profile (pinned + sha256-verified), runs a smoke test.
 # Safe to re-run: finished steps are verified and skipped.
