@@ -148,15 +148,23 @@ if [ "$BACKEND" = vulkan ]; then
   for n in /dev/dri/renderD*; do if [ -e "$n" ]; then RENDER_NODE=$n; break; fi; done
   if [ -z "$RENDER_NODE" ]; then
     warn "no /dev/dri/renderD* device; the GPU driver may not be loaded"
+  elif [ "$GPU_VENDOR" = nvidia ] && [ -r /dev/nvidiactl ] && [ -w /dev/nvidiactl ]; then
+    # NVIDIA's own driver does its Vulkan work through /dev/nvidia*, not the render node
+    info "GPU access OK (/dev/nvidiactl)"
   elif [ ! -r "$RENDER_NODE" ] || [ ! -w "$RENDER_NODE" ]; then
     NODE_GROUP=$(stat -c %G "$RENDER_NODE")
+    ADD=(); for g in render video; do getent group "$g" >/dev/null && ADD+=("$g"); done
     if id -nG "$USER" | tr ' ' '\n' | grep -qx "$NODE_GROUP"; then
       info "$USER is in group $NODE_GROUP, but this session started before that (fresh login needed)"
+      NEED_RELOGIN=1
+    elif [ "$NODE_GROUP" = nogroup ] || [ "${#ADD[@]}" -eq 0 ]; then
+      # e.g. a container whose user namespace does not map the node's owner: no group can grant access
+      warn "cannot get access to $RENDER_NODE (owned by $(stat -c %U:%G "$RENDER_NODE")); generation may fall back to the CPU"
     else
-      info "adding $USER to the render and video groups (GPU access)"
-      run sudo usermod -aG render,video "$USER"
+      info "adding $USER to the ${ADD[*]} group(s) (GPU access)"
+      run sudo usermod -aG "$(IFS=,; echo "${ADD[*]}")" "$USER"
+      NEED_RELOGIN=1
     fi
-    NEED_RELOGIN=1
   else
     info "GPU access OK ($RENDER_NODE)"
   fi

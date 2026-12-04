@@ -60,8 +60,8 @@ SupplementaryGroups=${GROUPS_LINE# }
 WorkingDirectory=$ROOT
 # Starts with the default model; others are selected per request from --model-dir.
 ExecStart=$ENGINE --listen-ip 127.0.0.1 --listen-port $SD_PORT --model-dir $MODELS ${ARGS[*]}
-# Wait up to 60 s for the GPU render node so sd.cpp does not silently start on the CPU at boot
-ExecStartPre=/bin/sh -c 'for i in \$(seq 60); do [ -e /dev/dri/renderD128 ] && exit 0; sleep 1; done; echo "GPU render node missing" >&2; exit 1'
+# Wait up to 60 s for a GPU device (any render node, or NVIDIA's control device) so sd.cpp does not silently start on the CPU at boot
+ExecStartPre=/bin/sh -c 'for i in \$(seq 60); do for n in /dev/dri/renderD* /dev/nvidiactl; do [ -e "\$n" ] && exit 0; done; sleep 1; done; echo "GPU device missing" >&2; exit 1'
 # on-failure (not always): a manual stop stays stopped
 Restart=on-failure
 RestartSec=10
