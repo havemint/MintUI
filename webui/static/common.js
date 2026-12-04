@@ -27,7 +27,9 @@ function header(active) {
   document.body.insertAdjacentHTML("beforeend", `<footer class="foot">
       <img src="brand/mark.svg" alt=""><span><b>MintUI</b> · runs on this machine with stable-diffusion.cpp</span>
       <span class="sp"></span><a href="help.html">Help</a><a href="setup.html">Setup</a><a href="examples.html">Examples</a>
-      <a href="https://github.com/havemint/MintUI" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <span class="ext" aria-label="HaveMint website">${[["havemint.com/mintui/", "MintUI site"], ["havemint.com/mintui/benchmarks/", "Benchmarks"],
+        ["havemint.com/mintui/cloud/", "Cloud"], ["havemint.com/blog/", "Blog"], ["github.com/havemint/MintUI", "GitHub"]]
+        .map(([u, t]) => `<a href="https://${u}" target="_blank" rel="noopener noreferrer">${t} ↗</a>`).join("")}</span>
       <span class="copy">© ${new Date().getFullYear()} <a href="https://havemint.com" target="_blank" rel="noopener noreferrer">HaveMint</a></span></footer>`);
   $("#status").onclick = () => { $("#cfgDlg").showModal(); };
   $("#cfgSave").onclick = async () => {

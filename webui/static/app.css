@@ -53,6 +53,8 @@ h1::after { content: "."; color: var(--accent); }
 .foot .sp { flex: 1; }
 .foot .copy { color: var(--muted); padding-left: 14px; border-left: 1px solid var(--line); }
 .foot .copy a { color: inherit; }
+.foot a { color: var(--muted); text-decoration: none; } .foot a:hover { color: var(--accent); }
+.foot .ext { display: flex; gap: 10px; flex-wrap: wrap; padding-left: 14px; border-left: 1px solid var(--line); }
 .sub { color: var(--muted); margin: 0 0 20px; }
 
 /* controls */
