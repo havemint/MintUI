@@ -10,13 +10,14 @@
 #   --backend NAME       auto, vulkan, cpu (default: auto)
 #   --suite NAME         quick or full (default: full)
 #   --note TEXT          stored in the result, e.g. "vast.ai RTX 3060, container"
+#   --sd-port N          port for sd-server on the machine (default 8080; e.g. 18080 if Docker holds 8080)
 #   --fetch              only copy back the report of an earlier run (e.g. after your connection dropped)
 #   --out DIR            where reports go (default: gen/bench/rented)
 # The remote side runs under nohup, so a dropped connection does not stop it; re-run with --fetch.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PORT=22 KEY="" MODE=run PROFILE=extra BACKEND=auto SUITE=full NOTE="" OUT="$ROOT/gen/bench/rented" TARGET=""
+PORT=22 KEY="" MODE=run PROFILE=extra BACKEND=auto SUITE=full NOTE="" SD_PORT=8080 OUT="$ROOT/gen/bench/rented" TARGET=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -p|--port) PORT="${2:?}"; shift 2 ;;
@@ -27,8 +28,9 @@ while [ $# -gt 0 ]; do
     --backend) BACKEND="${2:?}"; shift 2 ;;
     --suite) SUITE="${2:?}"; shift 2 ;;
     --note) NOTE="${2:?}"; shift 2 ;;
+    --sd-port) SD_PORT="${2:?}"; shift 2 ;;
     --out) OUT="${2:?}"; shift 2 ;;
-    -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "unknown option: $1" >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
   esac
@@ -37,6 +39,7 @@ done
 case "$PROFILE" in lite|standard|extra) ;; *) echo "bad --profile: $PROFILE" >&2; exit 2 ;; esac
 case "$BACKEND" in auto|vulkan|cpu) ;; *) echo "bad --backend: $BACKEND" >&2; exit 2 ;; esac
 case "$SUITE" in quick|full) ;; *) echo "bad --suite: $SUITE" >&2; exit 2 ;; esac
+[[ "$SD_PORT" =~ ^[0-9]+$ ]] && [ "$SD_PORT" -ge 1024 ] && [ "$SD_PORT" -le 65535 ] || { echo "bad --sd-port: $SD_PORT (1024-65535)" >&2; exit 2; }
 
 SSH=(ssh -p "$PORT" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30)
 SCP=(scp -P "$PORT" -o StrictHostKeyChecking=accept-new)
@@ -47,8 +50,9 @@ say() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 # ---------------------------------------------------------------- preflight (also run before every benchmark)
 preflight() {
   say "Preflight on $TARGET"
-  rsh 'bash -s' <<'REMOTE'
+  rsh "bash -s -- $SD_PORT" <<'REMOTE'
 set -u
+SD_PORT=$1
 S=""; [ "$(id -u)" = 0 ] || S=sudo
 if command -v apt-get >/dev/null; then
   NEED=""; for p in python3 git curl ca-certificates vulkan-tools pciutils; do
@@ -63,6 +67,13 @@ echo "cpu:    $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ //'
 echo "ram:    $(awk '/MemTotal/ {printf "%.1f GiB", $2/1048576}' /proc/meminfo)"
 echo "disk:   $(df -BG --output=avail "$HOME" | tail -1 | tr -d ' ') free in $HOME"
 echo "init:   $(ps -p 1 -o comm=)"
+if ! command -v ss >/dev/null; then
+  echo "port:   not checked (no ss command); if sd-server will not start, try --sd-port"
+elif ss -ltnH "sport = :$SD_PORT" 2>/dev/null | grep -q .; then
+  echo "port:   $SD_PORT is already in use (Docker often holds 8080): pick a free one with --sd-port, e.g. --sd-port 18080"; echo "PORT_BUSY"
+else
+  echo "port:   $SD_PORT is free for sd-server"
+fi
 if command -v nvidia-smi >/dev/null; then
   nvidia-smi --query-gpu=index,name,memory.total,driver_version --format=csv,noheader | sed 's/^/gpu:    /'
   CAPS=$(tr '\0' '\n' < /proc/1/environ 2>/dev/null | sed -n 's/^NVIDIA_DRIVER_CAPABILITIES=//p')   # SSH sessions do not inherit it
@@ -118,8 +129,13 @@ if [ "$MODE" = fetch ]; then fetch; exit; fi
 
 PF=$(preflight | tee /dev/stderr) || { echo "preflight failed" >&2; exit 3; }
 if [ "$MODE" = check ]; then
+  grep -q PORT_BUSY <<<"$PF" && echo -e "\nPort $SD_PORT is taken: add --sd-port with a free port to the real run."
   grep -q VULKAN_OK <<<"$PF" && echo -e "\nGood: Vulkan sees the GPU." || echo -e "\nVulkan does not see the GPU: see docs/RENTED-GPU.md, 'If Vulkan sees no GPU'."
   exit 0
+fi
+if grep -q PORT_BUSY <<<"$PF"; then
+  echo -e "\nStopping: port $SD_PORT is taken on $TARGET. Re-run with --sd-port and a free port, e.g. --sd-port 18080." >&2
+  exit 5
 fi
 if [ "$BACKEND" != cpu ] && ! grep -q VULKAN_OK <<<"$PF"; then
   echo -e "\nStopping: Vulkan does not see a GPU, so the benchmark would run on the CPU." >&2
@@ -157,10 +173,10 @@ PY
 )
   mkdir -p logs
   echo "== sd-server \$(date -u +%FT%TZ)"
-  nohup engine/stable-diffusion.cpp/build/bin/sd-server --listen-ip 127.0.0.1 --listen-port 8080 --model-dir models \$ARGS > logs/sd-server.log 2>&1 &
-  for i in \$(seq 300); do curl -sf http://127.0.0.1:8080/v1/models >/dev/null && break; sleep 1; done
+  nohup engine/stable-diffusion.cpp/build/bin/sd-server --listen-ip 127.0.0.1 --listen-port $SD_PORT --model-dir models \$ARGS > logs/sd-server.log 2>&1 &
+  for i in \$(seq 300); do curl -sf http://127.0.0.1:$SD_PORT/v1/models >/dev/null && break; sleep 1; done
   echo "== mint-bench $SUITE \$(date -u +%FT%TZ)"
-  python3 cli/mint_bench.py --suite $SUITE --note $(printf '%q' "$NOTE") 2>&1
+  python3 cli/mint_bench.py --port $SD_PORT --suite $SUITE --note $(printf '%q' "$NOTE") 2>&1
   echo "== bench exit \$?"
 fi
 scripts/tester-report.sh install.log

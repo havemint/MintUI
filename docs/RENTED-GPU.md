@@ -70,6 +70,8 @@ scripts/remote-bench.sh -i ~/.ssh/mintui_rent -p 41234 \
 For the 8 GB card use `--profile lite`. For the CPU-only machine use
 `--profile lite --backend cpu --suite quick`.
 
+The engine listens on port 8080 on the machine. If something else already uses it (the check says so; Docker often does), add `--sd-port 18080` or another free port.
+
 It checks the machine again, copies this checkout (the committed state, so unpushed commits are tested too), runs `install.sh`, starts `sd-server`, runs `mint-bench`, bundles the report and copies it back to
 `gen/bench/rented/`. Progress lines appear every 30 seconds. Expect 45–90 minutes.
 
