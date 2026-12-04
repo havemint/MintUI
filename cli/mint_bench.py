@@ -232,7 +232,7 @@ def quant(d, mid):
     return q[1].upper() if q else None
 
 
-def fmt(s): return "–" if s is None else f"{s:.1f} s"
+def fmt(s): return "-" if s is None else f"{s:.1f} s"
 
 
 def main():
@@ -327,9 +327,9 @@ Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a
     print("\n| Case | Model | Size | Steps | Median | First run | GPU memory in use* | RAM in use* | sd-server RAM |\n|---|---|---|---|---|---|---|---|---|")
     for r in results:
         print(f"| {r['case']} | {r['model']} {r['quant'] or ''} | {r['size']} | {r['steps']} | {fmt(r['median_s'])} | "
-              f"{fmt(r['first_s'])} | {str(r['gpu_mem_used_gib']) + ' GiB' if r['gpu_mem_used_gib'] else '–'} | "
-              f"{str(r['ram_used_gib']) + ' GiB' if r.get('ram_used_gib') else '–'} | "
-              f"{str(r['server_rss_gib']) + ' GiB' if r.get('server_rss_gib') else '–'} |")
+              f"{fmt(r['first_s'])} | {str(r['gpu_mem_used_gib']) + ' GiB' if r['gpu_mem_used_gib'] else '-'} | "
+              f"{str(r['ram_used_gib']) + ' GiB' if r.get('ram_used_gib') else '-'} | "
+              f"{str(r['server_rss_gib']) + ' GiB' if r.get('server_rss_gib') else '-'} |")
     print("\n* peak for the whole GPU / the whole machine while the case ran, including every model the server has loaded")
     if s.get("ram_used_start_gib"): print(f"  RAM in use before the benchmark started: {s['ram_used_start_gib']} GiB")
     print(f"\nSaved {out}")

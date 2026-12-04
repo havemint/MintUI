@@ -1,4 +1,4 @@
-# Model weights and large binaries — never commit
+# Model weights and large binaries - never commit
 *.gguf
 *.safetensors
 *.ckpt
@@ -23,7 +23,7 @@ outputs/
 logs/
 *.pid
 
-# Secrets — never commit
+# Secrets - never commit
 .env
 *.token
 hf_token*

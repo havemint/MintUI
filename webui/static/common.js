@@ -153,7 +153,7 @@ function renderPager(el, { total, page, per, onPage, perOptions, onPer }) {
   }
   const from = (page - 1) * per + 1, to = Math.min(total, page * per);
   el.innerHTML = `
-    <span class="prange">${from}–${to} of ${total}</span>
+    <span class="prange">${from}-${to} of ${total}</span>
     <span class="pnums">
       <button type="button" class="pbtn" data-p="${page - 1}" ${page === 1 ? "disabled" : ""} aria-label="Previous page">‹</button>
       ${nums.map(n => n === "…" ? `<span class="pgap">…</span>`
