@@ -3,6 +3,8 @@
 Your own private image generation server, set up with one script. It wraps
 [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp); it does not include an inference engine of its own.
 
+**Website:** [havemint.com/mintui](https://havemint.com/mintui/) (features, speed, example gallery and FAQ)
+
 **Status: v0.5-alpha.** Linux only. Tested on exactly one machine (see below). Everything else is untested.
 
 ## What it does today
