@@ -38,6 +38,7 @@ fi
 add build-tail.log      tail -n 80 "$ENGINE_DIR/build.log"
 add smoke-tail.log      tail -n 80 "$ROOT/outputs/smoke/install-smoke.log"
 add sd-server.log       sh -c 'journalctl -u sd-server -n 200 --no-pager -o short-iso | grep -viE "prompt"'   # never prompts
+add sd-server-file.log  sh -c 'tail -n 200 "'"$ROOT"'/logs/sd-server.log" | grep -viE "prompt"'   # no systemd (rented containers)
 add sd-server-status.txt systemctl status sd-server mintui-webui --no-pager -n 0
 add devices.txt         "$ENGINE_DIR/build/bin/sd-cli" --list-devices
 add vulkaninfo.txt      vulkaninfo --summary

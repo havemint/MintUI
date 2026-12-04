@@ -96,6 +96,9 @@ groups; those are harmless to keep.
 
 ## For HaveMint: collecting results
 
+Rented-GPU runs: [docs/RENTED-GPU.md](docs/RENTED-GPU.md).
+
+
 ```bash
 scripts/bench_table.py reports/            # Markdown table of every report, fastest first
 scripts/bench_table.py reports/ --csv      # the same as CSV
