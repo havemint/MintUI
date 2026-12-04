@@ -32,7 +32,11 @@ git clone https://github.com/havemint/MintUI.git mintui && cd mintui
 ```
 
 Options: `--profile lite|standard|extra|apache|auto`, `--backend vulkan|cpu|auto`, `--services`, `--desktop`, `--skip-deps`, `--skip-build`,
-`--skip-models`, `--skip-smoke`. Re-running is safe: finished steps are verified and skipped.
+`--skip-models`, `--skip-smoke`, `--sd-port` (default 8080), `--webui-port` (default 7860). Re-running is safe: finished steps are verified and skipped.
+
+With `--services`, the installer first checks that ports 8080 and 7860 are free and stops, naming the program, if one
+is taken (Docker often uses 8080). Then choose another port, for example `./install.sh --services --sd-port 18080`,
+and run `export SD_PORT=18080` before `mint-gen`, `mint-anim` and `mint-bench`.
 
 Profiles (from `models.json`):
 
