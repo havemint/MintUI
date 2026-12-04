@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# sd-studio installer v0.1 — Linux (Debian/Ubuntu).
+# MintUI installer v0.1 — Linux (Debian/Ubuntu).
 # Detects OS, GPU and memory, installs build dependencies, builds stable-diffusion.cpp at a
 # pinned commit, downloads the models of a profile (pinned + sha256-verified), runs a smoke test.
 # Safe to re-run: finished steps are verified and skipped.
@@ -163,7 +163,8 @@ step "stable-diffusion.cpp"
 SD_REPO=$(json 'd["engine"]["repo"]')
 SD_COMMIT=$(json 'd["engine"]["commit"]')
 SD_CLI="$ENGINE_DIR/build/bin/sd-cli"
-STAMP="$ENGINE_DIR/build/.sd-studio-build"
+STAMP="$ENGINE_DIR/build/.mintui-build"
+[ -e "$STAMP" ] || [ ! -e "$ENGINE_DIR/build/.sd-studio-build" ] || mv "$ENGINE_DIR/build/.sd-studio-build" "$STAMP"   # stamp from before the rename
 WANT_STAMP="$SD_COMMIT $BACKEND"
 if [ "$SKIP_BUILD" = 1 ]; then
   info "skipped (--skip-build)"

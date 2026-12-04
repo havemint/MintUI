@@ -48,7 +48,7 @@ for g in render video; do getent group "$g" >/dev/null && GROUPS_LINE="$GROUPS_L
 
 SERVER_UNIT=$(cat <<EOF
 [Unit]
-Description=stable-diffusion.cpp server (sd-studio)
+Description=stable-diffusion.cpp server (MintUI)
 After=network.target systemd-udevd.service
 # Do not give up after a few quick failures at boot (e.g. GPU not ready yet)
 StartLimitIntervalSec=0
@@ -77,7 +77,7 @@ EOF
 
 WEBUI_UNIT=$(cat <<EOF
 [Unit]
-Description=sd-studio web UI
+Description=MintUI web UI
 After=network.target sd-server.service
 Wants=sd-server.service
 

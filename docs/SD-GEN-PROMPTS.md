@@ -1,4 +1,4 @@
-# sd-studio prompt library
+# MintUI prompt library
 
 Every example on the web UI's **Examples** page comes from this file, and every block is also a
 runnable shell script. Load the client first, then paste any block into a terminal:

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Generate · sdstudio</title>
+<title>Generate · MintUI</title>
 <link rel="stylesheet" href="app.css">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="brand/icon-180.png">
@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#17211f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="sdstudio">
+<meta name="apple-mobile-web-app-title" content="MintUI">
 </head>
 <body>
 <main>
@@ -192,7 +192,7 @@ function syncLevel() {
 }
 $("#levelSeg").onclick = e => {
   const b = e.target.closest("[data-l]"); if (!b || b.dataset.l === level) return;
-  level = b.dataset.l; localStorage.setItem("sdstudio.level", level);
+  level = b.dataset.l; localStorage.setItem("mintui.level", level);
   if (level === "basic") sizesOpen = false;
   syncChips();
 };
@@ -208,7 +208,7 @@ $("#sizes").innerHTML = SIZES.map(([s, l], i) => `<button type="button" class="c
   + `<button type="button" class="chip extra" data-s="custom">Custom…</button><button type="button" class="chip more" data-s="more" aria-expanded="false">More ▾</button>`;
 let customOpen = false, sizesOpen = false;
 // Basic / Advanced: Basic hides the .advonly controls, except one that is changed from its default
-let level = localStorage.getItem("sdstudio.level") === "adv" ? "adv" : "basic";
+let level = (localStorage.getItem("mintui.level") || localStorage.getItem("sdstudio.level")) === "adv" ? "adv" : "basic";   // sdstudio = the old name
 const syncChips = () => {
   const cur = `${$("#w").value}x${$("#h").value}`, idx = SIZES.findIndex(([s]) => s === cur), preset = idx >= 0;
   $$("#sizes .chip").forEach(c => c.classList.toggle("on", c.dataset.s === "custom" ? (!preset || customOpen) : c.dataset.s === cur && !customOpen));
