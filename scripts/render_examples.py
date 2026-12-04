@@ -12,7 +12,6 @@ usage: scripts/render_examples.py [--only NAME ...] [--category SLUG] [--model I
 import argparse
 import json
 import pathlib
-import re
 import shlex
 import shutil
 import subprocess

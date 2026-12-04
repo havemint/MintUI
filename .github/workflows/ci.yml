@@ -1,0 +1,37 @@
+# Runs scripts/check.sh (shellcheck, ruff, node --check, JSON, model pins, version labels,
+# file sizes, secrets, server tests) on every push to main and every pull request.
+# No GPU, engine or models needed.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    name: checks (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]   # Ubuntu 24.04 and 26.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the linters
+        run: |
+          sudo apt-get install -y -qq shellcheck
+          pip install --disable-pip-version-check ruff==0.17.6
+      - name: Run all checks
+        run: scripts/check.sh
