@@ -33,7 +33,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from mint_gen import load_models, selection, strip_paths  # noqa: E402  same request as mint-gen
 
-SCHEMA = 1
+SCHEMA = 2   # 2: adds ram_used_gib per case, system.ram_used_start_gib and system.vulkan_devices
 SEED = 42
 PROMPT = "a red fox standing at the edge of a still lake, perfect mirror reflection in the water, dawn, soft mist, photo"
 EDIT = "Turn this photo into a watercolor painting on white paper, soft washes of color. Keep the composition identical."
@@ -83,26 +83,45 @@ def gpus():
     return out
 
 
-def vulkan_device():
-    """Name and driver of the first non-CPU Vulkan device this user can see (sd-server may see more)."""
-    cur = {}
-    for line in run(["vulkaninfo", "--summary"]).splitlines():
-        m = re.match(r"\s*(deviceName|deviceType|driverName|driverInfo)\s*=\s*(.+)", line)
-        if not m: continue
-        if m[1] == "deviceName" and cur.get("deviceName"): cur = {}
-        cur[m[1]] = m[2].strip()
-        if "driverInfo" in cur and cur.get("deviceType") != "PHYSICAL_DEVICE_TYPE_CPU":
-            return {"device": cur.get("deviceName"), "driver": f"{cur.get('driverName', '')} {cur['driverInfo']}".strip()}
+def vulkan_devices():
+    """Name and driver of each non-CPU Vulkan device this user can see, in Vulkan order.
+    sd-server uses the first one unless GGML_VK_VISIBLE_DEVICES is set for it."""
+    text = run(["vulkaninfo", "--summary"])
+    devs = []
+    for block in re.split(r"^GPU\d+:\s*$", text.split("Devices:", 1)[-1], flags=re.M)[1:]:
+        f = dict(re.findall(r"^\s*(deviceName|deviceType|driverName|driverInfo)\s*=\s*(.+?)\s*$", block, re.M))
+        if f.get("deviceType") != "PHYSICAL_DEVICE_TYPE_CPU" and f.get("deviceName"):
+            devs.append({"device": f["deviceName"], "driver": f"{f.get('driverName', '')} {f.get('driverInfo', '')}".strip()})
+    return devs
+
+
+def server_env(name):
+    """A variable from the running sd-server's environment (readable when it runs as this user), else None."""
+    for proc in pathlib.Path("/proc").glob("[0-9]*"):
+        if read(proc / "comm") != "sd-server": continue
+        try: env = (proc / "environ").read_bytes().split(b"\0")
+        except OSError: return None
+        for kv in env:
+            if kv.startswith(name.encode() + b"="): return kv.split(b"=", 1)[1].decode(errors="replace")
+        return None
     return None
+
+
+def ram_used():
+    """System RAM in use now, in bytes (MemTotal - MemAvailable), or 0 if unknown."""
+    m = dict(re.findall(r"^(MemTotal|MemAvailable):\s+(\d+)", read("/proc/meminfo") or "", re.M))
+    return (int(m["MemTotal"]) - int(m["MemAvailable"])) * 1024 if len(m) == 2 else 0
 
 
 def system_info():
     osr = dict(re.findall(r'^(\w+)="?([^"\n]*)"?$', read("/etc/os-release") or "", re.M))
     cpu = next((l.split(":", 1)[1].strip() for l in (read("/proc/cpuinfo") or "").splitlines() if l.startswith("model name")), platform.processor())
     mem = re.search(r"MemTotal:\s+(\d+)", read("/proc/meminfo") or "")
+    vk = vulkan_devices()
     return {"os": osr.get("PRETTY_NAME") or platform.system(), "kernel": platform.release(), "arch": platform.machine(),
             "cpu": cpu, "cpu_threads": os.cpu_count(), "ram_gib": gib(int(mem[1]) * 1024) if mem else None,
-            "gpus": gpus(), "vulkan": vulkan_device()}
+            "ram_used_start_gib": gib(ram_used()), "gpus": gpus(), "vulkan": vk[0] if vk else None, "vulkan_devices": vk,
+            "vk_visible_devices": server_env("GGML_VK_VISIBLE_DEVICES")}
 
 
 def engine_info():
@@ -115,14 +134,15 @@ def engine_info():
     return {"sdcpp_commit": commit, "pinned_commit": pinned, "backend": "+".join(backends) or ("cpu" if cache else None)}
 
 
-# ---------------------------------------------------------------- GPU memory sampling during a job
-# Device-wide peaks: they include every model sd-server keeps loaded, not only the one being timed.
+# ---------------------------------------------------------------- memory sampling during a job
+# Device-wide peaks: they include every model sd-server keeps loaded (and, for RAM, every other program),
+# not only the one being timed. RAM matters on small GPUs, where model weights spill into system memory.
 class MemPeak:
     def __init__(self, gpu_list):
         self.paths = [(pathlib.Path(g["_sys"]) / "mem_info_vram_used", pathlib.Path(g["_sys"]) / "mem_info_gtt_used")
                       for g in gpu_list if g.get("_sys") and (pathlib.Path(g["_sys"]) / "mem_info_vram_used").exists()]
         self.nvidia = bool(shutil.which("nvidia-smi")) and any(g["vendor"] == "NVIDIA" for g in gpu_list)
-        self.vram = self.gtt = 0; self._stop = threading.Event(); self._t = None
+        self.vram = self.gtt = self.ram = 0; self._stop = threading.Event(); self._t = None
 
     def sample(self):
         v = g = 0
@@ -132,11 +152,11 @@ class MemPeak:
             for line in run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"]).splitlines():
                 try: v += int(line.strip()) * 2**20
                 except ValueError: pass
-        self.vram, self.gtt = max(self.vram, v), max(self.gtt, g)
+        self.vram, self.gtt, self.ram = max(self.vram, v), max(self.gtt, g), max(self.ram, ram_used())
 
     def __enter__(self):
-        if self.paths or self.nvidia:
-            self._t = threading.Thread(target=self._loop, daemon=True); self._t.start()
+        self.sample()
+        self._t = threading.Thread(target=self._loop, daemon=True); self._t.start()
         return self
 
     def _loop(self):
@@ -145,6 +165,7 @@ class MemPeak:
     def __exit__(self, *_):
         self._stop.set()
         if self._t: self._t.join()
+        self.sample()
 
 
 # ---------------------------------------------------------------- one image through the native job API
@@ -259,15 +280,16 @@ Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a
                 print(f"  {cid}: first {mid} image (may include loading the model)…", file=sys.stderr, flush=True)
                 secs, png, mem = generate(base, d, mid, size, image, gpu_list)
                 r["first_s"] = round(secs, 2); warmed.add(mid)
-            times, hashes, peak_v, peak_g = [], set(), 0, 0
+            times, hashes, peak_v, peak_g, peak_r = [], set(), 0, 0, 0
             for k in range(a.runs):
                 print(f"  {cid}: run {k + 1}/{a.runs}…", file=sys.stderr, flush=True)
                 secs, png, mem = generate(base, d, mid, size, image, gpu_list)
                 times.append(round(secs, 2)); hashes.add(hashlib.sha256(png).hexdigest())
-                peak_v, peak_g = max(peak_v, mem.vram), max(peak_g, mem.gtt)
+                peak_v, peak_g, peak_r = max(peak_v, mem.vram), max(peak_g, mem.gtt), max(peak_r, mem.ram)
             images[cid] = png
             r.update(times_s=times, median_s=round(statistics.median(times), 2), repeatable=len(hashes) == 1,
-                     sha256=sorted(hashes)[0], gpu_mem_used_gib=gib(peak_v), gtt_used_gib=gib(peak_g))
+                     sha256=sorted(hashes)[0], gpu_mem_used_gib=gib(peak_v), gtt_used_gib=gib(peak_g),
+                     ram_used_gib=gib(peak_r) if local else None)
             results.append(r)
             if a.keep: out.with_name(f"{out.stem}-{cid}.png").write_bytes(png)
             print(f"  {cid}: median {fmt(r['median_s'])}" + (f", first {fmt(r['first_s'])}" if r["first_s"] else ""), file=sys.stderr)
@@ -289,11 +311,13 @@ Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a
     g = next(iter(s.get("gpus") or []), {})
     print(f"\n{g.get('name') or 'GPU unknown'}{f', {g['vram_gib']} GiB VRAM' if g.get('vram_gib') else ''} · {s.get('cpu', '?')} · "
           f"{s.get('ram_gib', '?')} GiB RAM · {s.get('os', '?')} · {doc['engine']['backend'] or '?'} · sd.cpp {doc['engine']['sdcpp_commit'] or '?'}")
-    print("\n| Case | Model | Size | Steps | Median | First run | GPU memory in use* |\n|---|---|---|---|---|---|---|")
+    print("\n| Case | Model | Size | Steps | Median | First run | GPU memory in use* | RAM in use* |\n|---|---|---|---|---|---|---|---|")
     for r in results:
         print(f"| {r['case']} | {r['model']} {r['quant'] or ''} | {r['size']} | {r['steps']} | {fmt(r['median_s'])} | "
-              f"{fmt(r['first_s'])} | {str(r['gpu_mem_used_gib']) + ' GiB' if r['gpu_mem_used_gib'] else '–'} |")
-    print("\n* peak for the whole GPU while the case ran, including every model the server has loaded")
+              f"{fmt(r['first_s'])} | {str(r['gpu_mem_used_gib']) + ' GiB' if r['gpu_mem_used_gib'] else '–'} | "
+              f"{str(r['ram_used_gib']) + ' GiB' if r.get('ram_used_gib') else '–'} |")
+    print("\n* peak for the whole GPU / the whole machine while the case ran, including every model the server has loaded")
+    if s.get("ram_used_start_gib"): print(f"  RAM in use before the benchmark started: {s['ram_used_start_gib']} GiB")
     print(f"\nSaved {out}")
 
 

@@ -133,6 +133,36 @@ class FilesTest(unittest.TestCase):
         self.assertNotIn(socket.gethostname(), text)
         self.assertNotIn(str(pathlib.Path.home()), text)
 
+    def test_benchmark_lists_each_vulkan_gpu(self):
+        sys.path.insert(0, str(ROOT / "cli"))
+        import mint_bench
+        sample = ("Devices:\n========\nGPU0:\n\tdeviceType = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU\n\tdeviceName = GPU A\n"
+                  "\tdriverName = NVIDIA\n\tdriverInfo = 580\nGPU1:\n\tdeviceType = PHYSICAL_DEVICE_TYPE_CPU\n\tdeviceName = llvmpipe\n"
+                  "GPU2:\n\tdeviceType = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU\n\tdeviceName = GPU B\n\tdriverName = radv\n")
+        orig, mint_bench.run = mint_bench.run, lambda cmd: sample
+        try:
+            devs = mint_bench.vulkan_devices()
+        finally:
+            mint_bench.run = orig
+        self.assertEqual([d["device"] for d in devs], ["GPU A", "GPU B"])
+        self.assertEqual(devs[0]["driver"], "NVIDIA 580")
+
+    def test_bench_table_merges_reports(self):
+        import tempfile
+        doc = {"tool": "mint-bench", "schema": 2, "engine": {"backend": "vulkan"}, "date": "2026-12-04T00:00:00+00:00",
+               "system": {"gpus": [{"name": "Card", "vram_gib": 12.0}], "vulkan": {"device": "Card X"}, "ram_gib": 31.0, "os": "Ubuntu"},
+               "results": [{"case": "t2i-1024", "median_s": 20.5, "gpu_mem_used_gib": 9.1, "ram_used_gib": 7.2}], "skipped": []}
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "bench-1.json").write_text(json.dumps(doc))
+            (pathlib.Path(d) / "bench-2.json").write_text(json.dumps({**doc, "engine": {"backend": "cpu"},
+                                                                    "results": [{"case": "t2i-1024", "median_s": 400}]}))
+            out = subprocess.run([sys.executable, "-I", str(ROOT / "scripts/bench_table.py"), d], capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        rows = [l for l in out.stdout.splitlines() if l.startswith("| ") and "GPU |" not in l]
+        self.assertEqual(len(rows), 2)
+        self.assertIn("Card X", rows[0]); self.assertIn("20.5 s", rows[0]); self.assertIn("7.2 GiB", rows[0])
+        self.assertIn("CPU only", rows[1])
+
 
 if __name__ == "__main__":
     unittest.main()
