@@ -8,7 +8,7 @@ On a machine set up with `./install.sh --services` the UI runs as the `sd-webui`
 http://127.0.0.1:7860. To run a second copy by hand, for example while changing its files:
 
 ```bash
-cd sd-studio/webui
+cd MintUI/webui
 python3 server.py --port 7861
 ```
 

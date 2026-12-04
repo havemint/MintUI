@@ -1,6 +1,6 @@
 {
-  "name": "sdstudio · local image generation",
-  "short_name": "sdstudio",
+  "name": "MintUI · local image generation",
+  "short_name": "MintUI",
   "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#f6f3ec",

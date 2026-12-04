@@ -1,4 +1,4 @@
-# sdstudio web UI
+# MintUI web UI
 
 ```bash
 python3 server.py            # http://127.0.0.1:7860, talks to sd-server on 127.0.0.1:8080

@@ -1,7 +1,7 @@
-sd-studio — third-party notices
+MintUI — third-party notices
 ================================
 
-sd-studio itself bundles no third-party code and no model weights.
+MintUI itself bundles no third-party code and no model weights.
 The installer fetches or builds the components below on the user's machine.
 This list is a snapshot (2026-12-03) and must be re-verified at every release. Not legal advice.
 

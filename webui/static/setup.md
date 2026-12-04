@@ -1,6 +1,6 @@
 # Setup
 
-sdstudio runs image generation entirely on your own machine: one `sd-server` process
+MintUI runs image generation entirely on your own machine: one `sd-server` process
 ([stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)) on the GPU, this web UI in
 front of it, and the `sd-gen` command for the terminal. Nothing is sent anywhere else.
 
@@ -29,7 +29,7 @@ front of it, and the `sd-gen` command for the terminal. Nothing is sent anywhere
 ## Install
 
 ```bash
-git clone <repository> sd-studio && cd sd-studio
+git clone https://github.com/havemint/MintUI.git && cd MintUI
 ./install.sh --dry-run                     # shows what it would do, changes nothing
 ./install.sh --services                    # picks a profile for your memory, starts everything at boot
 ./install.sh --profile extra --services    # or: all three models
@@ -164,5 +164,5 @@ version and times. The file has no hostname, username, paths or IP addresses, so
 sudo systemctl disable --now sd-webui sd-server
 sudo rm /etc/systemd/system/sd-webui.service /etc/systemd/system/sd-server.service
 sudo systemctl daemon-reload
-rm -rf sd-studio            # the folder, including models and your images in gen/
+rm -rf MintUI               # the folder, including models and your images in gen/
 ```

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sdstudio web UI: a small, dependency-free server.
+"""MintUI web UI: a small, dependency-free server.
 
 - Serves the UI from ./static
 - Serves images from ../gen (read-only, path-checked)
@@ -515,7 +515,7 @@ def main():
     CFG.update(sd_host=a.sd_host, sd_port=a.sd_port)
     names = {"127.0.0.1", "localhost", "[::1]"} | ({a.bind} if a.bind not in ("0.0.0.0", "::") else set())
     SEC["hosts"] = {f"{n}:{a.port}" for n in names} | ({n for n in names} if a.port == 80 else set())
-    print(f"sdstudio web UI on http://{a.bind}:{a.port}  ->  sd-server {a.sd_host}:{a.sd_port}")
+    print(f"MintUI web UI on http://{a.bind}:{a.port}  ->  sd-server {a.sd_host}:{a.sd_port}")
     ThreadingHTTPServer((a.bind, a.port), H).serve_forever()
 
 

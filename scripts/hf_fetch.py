@@ -20,7 +20,7 @@ import urllib.request
 API = "https://huggingface.co/api/models/{repo}/revision/{rev}?blobs=true"
 RESOLVE = "https://huggingface.co/{repo}/resolve/{rev}/{path}"
 CHUNK = 8 * 1024 * 1024
-UA = "sd-studio-hf-fetch/0.1"
+UA = "MintUI-hf-fetch/0.1"
 
 
 def get_json(url):

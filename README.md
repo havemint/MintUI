@@ -1,4 +1,4 @@
-# sd-studio
+# MintUI
 
 Your own private image generation server, set up with one script. It wraps
 [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp); it does not include an inference engine of its own.
@@ -12,7 +12,7 @@ Your own private image generation server, set up with one script. It wraps
   non-commercial model licence (its images may be used freely); the others are Apache 2.0. See [Models](#models).
 - Runs a smoke test that must produce an image **on the GPU**.
 - One server for all installed models: each request names its model and the server loads it on demand, so switching needs no restart.
-- A web UI, sdstudio (`webui/`), for generating, editing and making GIFs, with a model picker, prompt helpers, history
+- The MintUI web UI (`webui/`), for generating, editing and making GIFs, with a model picker, prompt helpers, history
   and about 150 worked examples (rendered with the installed models; `scripts/render_examples.py` re-renders them).
 - `cli/sd-gen.sh`: shell commands for the terminal. `sd-gen` makes and edits images, `sd-anim` makes animated GIFs; both give the same images as the web UI. `sd-bench` times a fixed set of images and writes a shareable JSON.
 - Optional systemd services that start both at boot, on 127.0.0.1 only.
@@ -22,7 +22,7 @@ No model weights are included in this repository. They are downloaded to your ma
 ## Install
 
 ```bash
-git clone <this repo> sd-studio && cd sd-studio
+git clone https://github.com/havemint/MintUI.git && cd MintUI
 ./install.sh --dry-run     # see what it will do, changes nothing
 ./install.sh --services    # uses sudo to install packages, add you to the GPU groups and install the services
 ```
@@ -90,7 +90,7 @@ is meant for this machine only.
 **klein 9B licence, in short** (read the full text on the model page): the model may only be used for non-commercial
 purposes. The images it makes may be used for any purpose, including commercial, except to train a competing model;
 review them before you publish them and mark them as AI-generated. For an install with Apache 2.0 models only, use
-`--profile apache` (no image editing then). sd-studio downloads the model from its Hugging Face page on your machine and
+`--profile apache` (no image editing then). MintUI downloads the model from its Hugging Face page on your machine and
 does not redistribute it.
 
 ## Measured results
