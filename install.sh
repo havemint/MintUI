@@ -179,6 +179,12 @@ else
   run git -C "$ENGINE_DIR" checkout --quiet "$SD_COMMIT"
   run git -C "$ENGINE_DIR" submodule update --quiet --init --recursive
   CMAKE_FLAGS=(-DCMAKE_BUILD_TYPE=Release)
+  # CMake refuses a build folder whose cache was made at another path (the project folder was moved or renamed)
+  CACHE="$ENGINE_DIR/build/CMakeCache.txt"
+  if [ -f "$CACHE" ] && ! grep -qxF "CMAKE_CACHEFILE_DIR:INTERNAL=$ENGINE_DIR/build" "$CACHE"; then
+    info "the project folder moved since the last build: clearing the CMake cache"
+    run rm -rf "$CACHE" "$ENGINE_DIR/build/CMakeFiles"
+  fi
   [ "$BACKEND" = vulkan ] && CMAKE_FLAGS+=(-DSD_VULKAN=ON)
   info "building ${SD_COMMIT:0:7} ($BACKEND); takes a few minutes. Log: $ENGINE_DIR/build.log"
   if [ "$DRY" = 1 ]; then
