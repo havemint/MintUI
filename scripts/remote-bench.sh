@@ -93,7 +93,7 @@ if command -v nvidia-smi >/dev/null; then
     fi
   fi
 else
-  lspci -nn 2>/dev/null | grep -Ei 'vga|3d|display' | sed 's/^/gpu:    /' || echo "gpu:    none found"
+  lspci -nn 2>/dev/null | grep -E '(VGA compatible|3D|Display) controller' | sed 's/^/gpu:    /' || echo "gpu:    none found"
 fi
 VK=$(vulkaninfo --summary 2>/dev/null | awk '/deviceType/ {t=$3} /deviceName/ {sub(/^[^=]*= /,""); if (t != "PHYSICAL_DEVICE_TYPE_CPU") print}')
 if [ -n "$VK" ]; then printf '%s\n' "$VK" | sed 's/^/vulkan: /'; echo "VULKAN_OK"

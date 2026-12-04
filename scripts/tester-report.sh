@@ -42,7 +42,7 @@ add sd-server-file.log  sh -c 'tail -n 200 "'"$ROOT"'/logs/sd-server.log" | grep
 add sd-server-status.txt systemctl status sd-server mintui-webui --no-pager -n 0
 add devices.txt         "$ENGINE_DIR/build/bin/sd-cli" --list-devices
 add vulkaninfo.txt      vulkaninfo --summary
-add gpu.txt             sh -c 'lspci -nn | grep -Ei "vga|3d|display"; command -v nvidia-smi >/dev/null && nvidia-smi'
+add gpu.txt             sh -c 'lspci -nn | grep -E "(VGA compatible|3D|Display) controller"; command -v nvidia-smi >/dev/null && nvidia-smi'
 add system.txt          sh -c 'cat /etc/os-release; uname -srm; free -g; nproc; df -h --output=size,avail,target "'"$ROOT"'"'
 git -C "$ROOT" rev-parse --short HEAD > "$OUT/mintui-commit.txt" 2>/dev/null && echo "  + mintui-commit.txt"
 
