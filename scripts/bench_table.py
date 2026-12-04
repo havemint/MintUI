@@ -44,7 +44,7 @@ def row(src, doc):
     big = res.get("t2i-1024") or next(iter(res.values()), {})
     out = {"gpu": gpu, "vram_gib": vram, "ram_gib": s.get("ram_gib"), "cpu": s.get("cpu"), "os": s.get("os"),
            "backend": backend, "sdcpp": (doc.get("engine") or {}).get("sdcpp_commit"),
-           "peak_gpu_gib": big.get("gpu_mem_used_gib"), "peak_ram_gib": big.get("ram_used_gib"),
+           "peak_gpu_gib": big.get("gpu_mem_used_gib"), "peak_ram_gib": big.get("server_rss_gib") or big.get("ram_used_gib"),
            "note": doc.get("note", ""), "date": (doc.get("date") or "")[:10], "source": src}
     for cid, _ in CASES:
         out[cid] = (res.get(cid) or {}).get("median_s")
@@ -87,7 +87,7 @@ def main():
         cells += [fmt(r[c], " s") for c, _ in CASES]
         cells += [fmt(r["peak_gpu_gib"], " GiB"), fmt(r["peak_ram_gib"], " GiB"), r["os"] or "?", (r["note"] or "").replace("|", "/")]
         print("| " + " | ".join(str(c) for c in cells) + " |")
-    print(f"\n{len(rows)} result(s). Times: median through sd-server, model already loaded. Peaks: during klein 1024x1024.")
+    print(f"\n{len(rows)} result(s). Times: median through sd-server, model already loaded. Peaks: during klein 1024x1024; Peak RAM is sd-server's own memory where measured (mint-bench schema 3+), else the whole machine's (meaningless in containers).")
 
 
 if __name__ == "__main__":

@@ -33,7 +33,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from mint_gen import load_models, selection, strip_paths  # noqa: E402  same request as mint-gen
 
-SCHEMA = 2   # 2: adds ram_used_gib per case, system.ram_used_start_gib and system.vulkan_devices
+SCHEMA = 3   # 2: adds ram_used_gib per case, system.ram_used_start_gib and system.vulkan_devices; 3: server_rss_gib per case
 SEED = 42
 PROMPT = "a red fox standing at the edge of a still lake, perfect mirror reflection in the water, dawn, soft mist, photo"
 EDIT = "Turn this photo into a watercolor painting on white paper, soft washes of color. Keep the composition identical."
@@ -107,6 +107,17 @@ def server_env(name):
     return None
 
 
+def server_rss():
+    """Resident memory of the running sd-server process in bytes, or 0. Unlike ram_used() it is the
+    server's own use, so it stays meaningful in containers, whose /proc/meminfo shows the whole host."""
+    total = 0
+    for proc in pathlib.Path("/proc").glob("[0-9]*"):
+        if read(proc / "comm") != "sd-server": continue
+        m = re.search(r"^VmRSS:\s+(\d+) kB", read(proc / "status") or "", re.M)
+        total += int(m[1]) * 1024 if m else 0
+    return total
+
+
 def ram_used():
     """System RAM in use now, in bytes (MemTotal - MemAvailable), or 0 if unknown."""
     m = dict(re.findall(r"^(MemTotal|MemAvailable):\s+(\d+)", read("/proc/meminfo") or "", re.M))
@@ -142,7 +153,7 @@ class MemPeak:
         self.paths = [(pathlib.Path(g["_sys"]) / "mem_info_vram_used", pathlib.Path(g["_sys"]) / "mem_info_gtt_used")
                       for g in gpu_list if g.get("_sys") and (pathlib.Path(g["_sys"]) / "mem_info_vram_used").exists()]
         self.nvidia = bool(shutil.which("nvidia-smi")) and any(g["vendor"] == "NVIDIA" for g in gpu_list)
-        self.vram = self.gtt = self.ram = 0; self._stop = threading.Event(); self._t = None
+        self.vram = self.gtt = self.ram = self.rss = 0; self._stop = threading.Event(); self._t = None
 
     def sample(self):
         v = g = 0
@@ -153,6 +164,7 @@ class MemPeak:
                 try: v += int(line.strip()) * 2**20
                 except ValueError: pass
         self.vram, self.gtt, self.ram = max(self.vram, v), max(self.gtt, g), max(self.ram, ram_used())
+        self.rss = max(self.rss, server_rss())
 
     def __enter__(self):
         self.sample()
@@ -280,16 +292,17 @@ Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a
                 print(f"  {cid}: first {mid} image (may include loading the model)…", file=sys.stderr, flush=True)
                 secs, png, mem = generate(base, d, mid, size, image, gpu_list)
                 r["first_s"] = round(secs, 2); warmed.add(mid)
-            times, hashes, peak_v, peak_g, peak_r = [], set(), 0, 0, 0
+            times, hashes, peak_v, peak_g, peak_r, peak_s = [], set(), 0, 0, 0, 0
             for k in range(a.runs):
                 print(f"  {cid}: run {k + 1}/{a.runs}…", file=sys.stderr, flush=True)
                 secs, png, mem = generate(base, d, mid, size, image, gpu_list)
                 times.append(round(secs, 2)); hashes.add(hashlib.sha256(png).hexdigest())
-                peak_v, peak_g, peak_r = max(peak_v, mem.vram), max(peak_g, mem.gtt), max(peak_r, mem.ram)
+                peak_v, peak_g, peak_r, peak_s = max(peak_v, mem.vram), max(peak_g, mem.gtt), max(peak_r, mem.ram), max(peak_s, mem.rss)
             images[cid] = png
             r.update(times_s=times, median_s=round(statistics.median(times), 2), repeatable=len(hashes) == 1,
                      sha256=sorted(hashes)[0], gpu_mem_used_gib=gib(peak_v), gtt_used_gib=gib(peak_g),
-                     ram_used_gib=gib(peak_r) if local else None)
+                     ram_used_gib=gib(peak_r) if local else None,
+                     server_rss_gib=gib(peak_s) if local and peak_s else None)
             results.append(r)
             if a.keep: out.with_name(f"{out.stem}-{cid}.png").write_bytes(png)
             print(f"  {cid}: median {fmt(r['median_s'])}" + (f", first {fmt(r['first_s'])}" if r["first_s"] else ""), file=sys.stderr)
@@ -311,11 +324,12 @@ Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a
     g = next(iter(s.get("gpus") or []), {})
     print(f"\n{g.get('name') or 'GPU unknown'}{f', {g['vram_gib']} GiB VRAM' if g.get('vram_gib') else ''} · {s.get('cpu', '?')} · "
           f"{s.get('ram_gib', '?')} GiB RAM · {s.get('os', '?')} · {doc['engine']['backend'] or '?'} · sd.cpp {doc['engine']['sdcpp_commit'] or '?'}")
-    print("\n| Case | Model | Size | Steps | Median | First run | GPU memory in use* | RAM in use* |\n|---|---|---|---|---|---|---|---|")
+    print("\n| Case | Model | Size | Steps | Median | First run | GPU memory in use* | RAM in use* | sd-server RAM |\n|---|---|---|---|---|---|---|---|---|")
     for r in results:
         print(f"| {r['case']} | {r['model']} {r['quant'] or ''} | {r['size']} | {r['steps']} | {fmt(r['median_s'])} | "
               f"{fmt(r['first_s'])} | {str(r['gpu_mem_used_gib']) + ' GiB' if r['gpu_mem_used_gib'] else '–'} | "
-              f"{str(r['ram_used_gib']) + ' GiB' if r.get('ram_used_gib') else '–'} |")
+              f"{str(r['ram_used_gib']) + ' GiB' if r.get('ram_used_gib') else '–'} | "
+              f"{str(r['server_rss_gib']) + ' GiB' if r.get('server_rss_gib') else '–'} |")
     print("\n* peak for the whole GPU / the whole machine while the case ran, including every model the server has loaded")
     if s.get("ram_used_start_gib"): print(f"  RAM in use before the benchmark started: {s['ram_used_start_gib']} GiB")
     print(f"\nSaved {out}")
