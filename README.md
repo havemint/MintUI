@@ -138,6 +138,28 @@ Sizes above 1024 work with all three models (run by the owner, klein 9B up to 20
 Not yet tested: NVIDIA, Intel, macOS, Windows, other AMD GPUs, machines with less memory.
 No video support for now.
 
+## Tests
+
+GitHub Actions runs two workflows on hosted runners. Neither has a GPU or models:
+
+- **checks**, on every push and pull request:
+  - shellcheck and Python compile checks;
+  - web UI server tests (`tests/test_server.py`): pages, assets, every example image, the Host, Origin and JSON rules, paths outside the static folder;
+  - a headless Firefox smoke test of the UI (`tests/ui_smoke.py`);
+  - an installer dry run;
+  - the desktop app install and uninstall.
+
+  Runs on Ubuntu 26.04 and 24.04.
+- **engine build**: builds stable-diffusion.cpp at the pinned commit with `install.sh` (Vulkan and CPU, Ubuntu 26.04 and 24.04). Runs when `models.json` or `install.sh` changes, weekly, or by hand.
+
+Image generation needs a GPU and models, so it is measured locally with `mint-bench` (see Measured results).
+
+```bash
+python3 -m unittest discover -s tests -v                       # server tests, no engine needed
+python3 webui/server.py --port 7861 --sd-port 9 & geckodriver --port 4444 &
+python3 tests/ui_smoke.py --ui http://127.0.0.1:7861            # browser test
+```
+
 ## Known issues
 
 - `sd-server` embeds the absolute model path (which shows your username) in a PNG chunk. `mint-gen` and the web UI

@@ -1,0 +1,48 @@
+# Builds stable-diffusion.cpp at the pinned commit (models.json) with install.sh, on hosted runners without a GPU.
+# Slow (about 10-20 min per job), so it runs only when the engine pin or the installer changes, weekly, or by hand.
+# It checks that the build works on these systems; generating images needs a GPU and models, so that stays local (mint-bench).
+name: engine build
+on:
+  push:
+    branches: [main]
+    paths: [models.json, install.sh, .github/workflows/engine.yml]
+  schedule:
+    - cron: "17 4 * * 1"   # Mondays 04:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-26.04, backend: vulkan}
+          - {os: ubuntu-26.04, backend: cpu}
+          - {os: ubuntu-24.04, backend: vulkan}
+    name: ${{ matrix.os }} / ${{ matrix.backend }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - name: Install packages and build the engine (no models)
+        run: ./install.sh --backend ${{ matrix.backend }} --skip-models --skip-smoke
+      - name: The engine runs
+        run: |
+          B=engine/stable-diffusion.cpp/build/bin
+          "$B/sd-cli" --help | head -1
+          "$B/sd-server" --help > /dev/null
+          ls -la "$B"
+      - name: Build log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log-${{ matrix.os }}-${{ matrix.backend }}
+          path: engine/stable-diffusion.cpp/build.log
+          if-no-files-found: ignore
+          retention-days: 7
