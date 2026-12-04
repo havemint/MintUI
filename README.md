@@ -181,9 +181,10 @@ No video support for now.
 
 ## Tests
 
-No GPU, engine or models needed:
+No GPU, engine or models needed. Run all the checks before pushing (GitHub runs the same on every push and pull request):
 
 ```bash
+scripts/check.sh                                               # shellcheck, ruff, node --check, model pins, version labels, secrets, tests
 python3 -m unittest discover -s tests -v                       # web UI server, security rules, commands
 python3 webui/server.py --port 7861 --sd-port 9 & geckodriver --port 4444 &
 python3 tests/ui_smoke.py --ui http://127.0.0.1:7861            # browser smoke test (headless Firefox)
