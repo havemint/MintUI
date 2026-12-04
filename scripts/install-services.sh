@@ -5,12 +5,13 @@
 #   mintui-webui   the web UI (webui/server.py)
 # Existing unit files are backed up next to themselves as <name>.bak.<date> before being replaced.
 # usage: scripts/install-services.sh [--dry-run] [--user NAME] [--webui-port 7860] [--sd-port 8080]
+#        scripts/install-services.sh --check-ports [--webui-port N] [--sd-port N]   only check that both ports are free
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENGINE="${MINTUI_ENGINE:-${SD_STUDIO_ENGINE:-$ROOT/engine/stable-diffusion.cpp}}/build/bin/sd-server"
 MODELS="${MINTUI_MODELS:-${SD_STUDIO_MODELS:-$ROOT/models}}"
-RUN_USER="${SUDO_USER:-$USER}" WEBUI_PORT=7860 SD_PORT=8080 DRY=0
+RUN_USER="${SUDO_USER:-$USER}" WEBUI_PORT=7860 SD_PORT=8080 DRY=0 CHECK_ONLY=0
 UNITS=/etc/systemd/system
 
 while [ $# -gt 0 ]; do
@@ -19,12 +20,56 @@ while [ $# -gt 0 ]; do
     --user) RUN_USER="${2:?}"; shift 2 ;;
     --webui-port) WEBUI_PORT="${2:?}"; shift 2 ;;
     --sd-port) SD_PORT="${2:?}"; shift 2 ;;
-    -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --check-ports) CHECK_ONLY=1; shift ;;
+    -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
 die() { echo "error: $*" >&2; exit 1; }
+for p in "$SD_PORT" "$WEBUI_PORT"; do
+  [[ "$p" =~ ^[0-9]+$ && "$p" -ge 1 && "$p" -le 65535 ]] || die "bad port: $p"
+done
+[ "$SD_PORT" != "$WEBUI_PORT" ] || die "--sd-port and --webui-port must differ (both are $SD_PORT)"
+
+# Who listens on a TCP port in a way that blocks 127.0.0.1:<port>. Prints "free", "ours" (one of MintUI's
+# own services, which the restart below replaces), or the other program, e.g. "docker-proxy (pid 812, docker.service)".
+port_holder() {  # port
+  local port=$1 line pid unit
+  local pick='$4 ~ "^(0\\.0\\.0\\.0|\\*|\\[::\\]|127\\.0\\.0\\.1|\\[::1\\]|\\[::ffff:127\\.0\\.0\\.1\\]):" port "$"'
+  line=$(ss -Hltnp 2>/dev/null | awk -v port="$port" "$pick" | head -1)
+  [ -n "$line" ] || { echo free; return; }
+  pid=$(grep -o 'pid=[0-9]*' <<<"$line" | head -1 | cut -d= -f2 || true)
+  if [ -z "$pid" ]; then   # ss shows another user's process only to root
+    line=$(sudo -n ss -Hltnp 2>/dev/null | awk -v port="$port" "$pick" | head -1)
+    pid=$(grep -o 'pid=[0-9]*' <<<"$line" | head -1 | cut -d= -f2 || true)
+  fi
+  [ -n "$pid" ] || { echo "a program of another user (to see it: sudo ss -ltnp 'sport = :$port')"; return; }
+  unit=$(sed -n 's#.*/\([^/]*\.service\)$#\1#p' "/proc/$pid/cgroup" 2>/dev/null | head -1)
+  case "$unit" in sd-server.service|mintui-webui.service|sd-webui.service) echo ours; return ;; esac
+  echo "$(ps -o comm= -p "$pid" 2>/dev/null || echo '?') (pid $pid${unit:+, $unit})"
+}
+# Fails, naming the program, when a port is taken by something else: sd-server would otherwise report
+# "listening", exit at once, and be restarted by systemd forever.
+check_ports() {
+  local bad=0 h
+  h=$(port_holder "$SD_PORT")
+  if [ "$h" != free ] && [ "$h" != ours ]; then
+    echo "error: port $SD_PORT (for sd-server) is already used by $h." >&2
+    echo "       Pick another port with --sd-port, for example --sd-port 18080, and for the terminal commands" >&2
+    echo "       (mint-gen, mint-anim, mint-bench) set: export SD_PORT=18080" >&2
+    bad=1
+  fi
+  h=$(port_holder "$WEBUI_PORT")
+  if [ "$h" != free ] && [ "$h" != ours ]; then
+    echo "error: port $WEBUI_PORT (for the web UI) is already used by $h." >&2
+    echo "       Pick another port with --webui-port, for example --webui-port 17860, and for the desktop app" >&2
+    echo "       set: export MINTUI_PORT=17860" >&2
+    bad=1
+  fi
+  return $bad
+}
+if [ "$CHECK_ONLY" = 1 ]; then check_ports; exit; fi
 [ -x "$ENGINE" ] || die "sd-server not built: $ENGINE (run ./install.sh first)"
 id "$RUN_USER" >/dev/null 2>&1 || die "no such user: $RUN_USER"
 command -v systemctl >/dev/null || die "systemd is required"
@@ -99,6 +144,7 @@ EOF
 )
 
 if [ "$DRY" = 1 ]; then
+  check_ports || echo "(a real run would stop here)"
   echo "would write $UNITS/sd-server.service:"; printf '%s\n' "$SERVER_UNIT" | sed 's/^/    /'
   echo "would write $UNITS/mintui-webui.service:";  printf '%s\n' "$WEBUI_UNIT" | sed 's/^/    /'
   [ -d "$UNITS/sd-server.service.d" ] && echo "would move aside the drop-in folder $UNITS/sd-server.service.d"
@@ -107,6 +153,7 @@ if [ "$DRY" = 1 ]; then
   exit 0
 fi
 
+check_ports || exit 1
 sudo -u "$RUN_USER" mkdir -p "$ROOT/outputs" "$ROOT/logs" "$ROOT/gen/web-ui" "$ROOT/state"
 stamp=$(date +%Y%m%d-%H%M%S)
 install_unit() {  # name content

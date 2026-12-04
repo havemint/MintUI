@@ -13,6 +13,7 @@ OUT_DIR="$ROOT/outputs/smoke"
 
 PROFILE=auto BACKEND=auto DRY=0
 SKIP_DEPS=0 SKIP_BUILD=0 SKIP_MODELS=0 SKIP_SMOKE=0 SERVICES=0 DESKTOP=0
+SD_PORT=8080 WEBUI_PORT=7860
 NEED_RELOGIN=0
 
 usage() {
@@ -28,6 +29,8 @@ usage: ./install.sh [options]
   --skip-smoke                    do not run the smoke test
   --services                      also install and start the sd-server and mintui-webui system services
                                   (start at boot, 127.0.0.1 only; see scripts/install-services.sh)
+  --sd-port <port>                port for sd-server with --services (default 8080)
+  --webui-port <port>             port for the web UI with --services (default 7860)
   --desktop                       also add MintUI to your applications menu as a desktop app (installs
                                   python3-webview; see scripts/install-desktop.sh)
   -h, --help                      this help
@@ -47,6 +50,8 @@ while [ $# -gt 0 ]; do
     --skip-models) SKIP_MODELS=1; shift ;;
     --skip-smoke) SKIP_SMOKE=1; shift ;;
     --services) SERVICES=1; shift ;;
+    --sd-port) SD_PORT="${2:?}"; shift 2 ;;
+    --webui-port) WEBUI_PORT="${2:?}"; shift 2 ;;
     --desktop) DESKTOP=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown option: $1 (see --help)" >&2; exit 2 ;;
@@ -63,6 +68,12 @@ run()  { if [ "$DRY" = 1 ]; then printf '    [dry-run] %s\n' "$*"; else "$@"; fi
 
 command -v python3 >/dev/null || die "python3 is required (sudo apt-get install python3)"
 [ -f "$MODELS_JSON" ] || die "models.json not found next to install.sh"
+# With --services, check the ports now rather than after the downloads: a port that another program
+# (often Docker on 8080) already uses would leave sd-server restarting in a loop.
+if [ "$SERVICES" = 1 ]; then
+  "$ROOT/scripts/install-services.sh" --check-ports --sd-port "$SD_PORT" --webui-port "$WEBUI_PORT" ||
+    { [ "$DRY" = 1 ] && warn "a real run would stop here: port in use (see above)"; } || exit 1
+fi
 if [ "$PROFILE" != auto ] && ! python3 -I -c 'import json,sys; sys.exit(sys.argv[2] not in json.load(open(sys.argv[1]))["profiles"])' "$MODELS_JSON" "$PROFILE"; then
   echo "bad --profile: $PROFILE (choose from: $(python3 -I -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))["profiles"]))' "$MODELS_JSON") or auto)" >&2; exit 2
 fi
@@ -297,7 +308,7 @@ fi
 # ---------------------------------------------------------------- services
 if [ "$SERVICES" = 1 ]; then
   step "Services"
-  SVC=("$ROOT/scripts/install-services.sh"); [ "$DRY" = 1 ] && SVC+=(--dry-run)
+  SVC=("$ROOT/scripts/install-services.sh" --sd-port "$SD_PORT" --webui-port "$WEBUI_PORT"); [ "$DRY" = 1 ] && SVC+=(--dry-run)
   "${SVC[@]}" || die "service setup failed"
 fi
 
@@ -314,6 +325,8 @@ info "sd-cli:    $SD_CLI"
 info "sd-server: $ENGINE_DIR/build/bin/sd-server"
 info "models:    $MODELS_DIR (${MODEL_IDS[*]})"
 [ "$NEED_RELOGIN" = 1 ] && warn "log out and back in so your user can use the GPU without sudo"
-if [ "$SERVICES" = 1 ]; then info "next: open http://127.0.0.1:7860, or: source cli/mint.sh; mint-gen \"a prompt\" out.png"
+if [ "$SERVICES" = 1 ]; then info "next: open http://127.0.0.1:$WEBUI_PORT, or: source cli/mint.sh; mint-gen \"a prompt\" out.png"
+  [ "$SD_PORT" = 8080 ] || info "sd-server is on port $SD_PORT: run export SD_PORT=$SD_PORT before mint-gen, mint-anim and mint-bench"
+  [ "$WEBUI_PORT" = 7860 ] || info "the web UI is on port $WEBUI_PORT: run export MINTUI_PORT=$WEBUI_PORT before the desktop app"
 else info "next: ./install.sh --services (or see README.md to start the server by hand)"; fi
 if [ "$DESKTOP" = 1 ]; then info "desktop app: open MintUI from your applications menu, or run ~/.local/bin/mintui"; fi
