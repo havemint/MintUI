@@ -164,6 +164,6 @@ of each model you download.
 
 ## Licence
 
-MintUI is made by [Havemint](https://havemint.com). © 2026 Havemint and MintUI contributors.
+MintUI is made by [HaveMint](https://havemint.com). © 2026 HaveMint and MintUI contributors.
 
 Code: MIT (see `LICENSE`). Third-party components and model licences: see `NOTICE`.

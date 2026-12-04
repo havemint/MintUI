@@ -28,7 +28,7 @@ function header(active) {
       <img src="brand/mark.svg" alt=""><span><b>MintUI</b> · runs on this machine with stable-diffusion.cpp</span>
       <span class="sp"></span><a href="help.html">Help</a><a href="setup.html">Setup</a><a href="examples.html">Examples</a>
       <a href="https://github.com/havemint/MintUI" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <span class="copy">© ${new Date().getFullYear()} <a href="https://havemint.com" target="_blank" rel="noopener noreferrer">Havemint</a></span></footer>`);
+      <span class="copy">© ${new Date().getFullYear()} <a href="https://havemint.com" target="_blank" rel="noopener noreferrer">HaveMint</a></span></footer>`);
   $("#status").onclick = () => { $("#cfgDlg").showModal(); };
   $("#cfgSave").onclick = async () => {
     await api("/api/config", { sd_host: $("#cfgHost").value, sd_port: +$("#cfgPort").value });
