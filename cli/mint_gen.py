@@ -59,7 +59,7 @@ def main():
     ap.add_argument("-o", "--out", dest="out_opt", help="output file")
     ap.add_argument("-i", "--image", help="input image to edit")
     ap.add_argument("-m", "--model", default=default, choices=list(d["models"]), help=f"model (default: {default})")
-    ap.add_argument("-r", "--size", default="768x768", help="WxH, multiples of 16 (default: 768x768)")
+    ap.add_argument("-r", "--size", default="768x768", help="WxH, multiples of 16, up to 1 megapixel, e.g. 1024x1024 or 1344x768 (default: 768x768)")
     ap.add_argument("-s", "--steps", type=int, help="diffusion steps (default: the model's)")
     ap.add_argument("-c", "--cfg", type=float, help="CFG scale (default: the model's)")
     ap.add_argument("-S", "--seed", type=int, default=-1, help="seed, -1 = random (default)")
@@ -76,6 +76,10 @@ def main():
         w, h = (int(x) for x in a.size.lower().split("x"))
     except ValueError:
         sys.exit(f"Bad size: {a.size} (use WxH, e.g. 1024x1024)")
+    # 1 megapixel at most (1024x1024 or the same pixel count in another shape, up to 1536 px per side): the tested range.
+    if w % 16 or h % 16 or min(w, h) < 256 or max(w, h) > 1536 or w * h > 1024 * 1024:
+        sys.exit(f"Size {w}x{h} is outside the tested range: multiples of 16, from 256 px, up to 1 megapixel "
+                 "(1024x1024, 1344x768, 832x1216 ...) and 1536 px per side")
     steps = a.steps or m["recipe"]["steps"]
     cfg = a.cfg if a.cfg is not None else m["recipe"]["cfg"]
     seed = a.seed if a.seed >= 0 else int.from_bytes(os.urandom(4), "big") >> 1

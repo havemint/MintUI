@@ -23,7 +23,7 @@
       <h1>Help</h1>
       <p class="lead">How to make, edit and animate images with MintUI. Everything runs on this machine: the prompt help works in the browser, and images are made by <code>sd-server</code> on your GPU. Nothing is sent anywhere else. For installing, models and services, see <a href="setup.html">Setup</a>.</p>
       <ul class="features">
-        <li><b>Text to image</b>Three models to choose from, sizes from icons to 2048 px banners, several images at once.</li>
+        <li><b>Text to image</b>Three models to choose from, sizes from icons to 1536 px banners (up to 1 megapixel), several images at once.</li>
         <li><b>Image editing</b>Change an existing picture with a sentence: day to night, sketch to render, add or remove things.</li>
         <li><b>Animated GIFs</b>Frame by frame, each frame drawn or edited from the one before.</li>
         <li><b>Prompt help</b>Autocomplete, templates, phrase chips, random ideas and a checker for text in images.</li>
@@ -63,7 +63,7 @@
         <li><b>Prompt.</b> The box grows as you type. Suggestions pop up as you write (see <a href="#writing-prompts">Writing prompts</a>).</li>
         <li><b>Prompt tools.</b> Templates, a random idea, phrase chips and a style that keeps a set of images matching.</li>
         <li><b>Input image.</b> Optional. <b>+ Add an image to edit</b>, or drop or paste an image anywhere on the form, to <a href="#editing-an-image">edit it</a> instead of starting from scratch (FLUX.2 klein only).</li>
-        <li><b>Size.</b> Four common presets; <b>More ▾</b> shows the rest and <i>Custom…</i> for any width and height (multiples of 16, from 256 up to 2048).</li>
+        <li><b>Size.</b> Four common presets; <b>More ▾</b> shows the rest and <i>Custom…</i> for any width and height (multiples of 16, from 256 px, up to 1 megapixel, such as 1024×1024 or 1344×768, and 1536 px per side).</li>
         <li><b>More options.</b> Steps, CFG, seed and filename. The line on the right sums them up, so you rarely need to open it.</li>
         <li><b>Generate bar.</b> A summary of what will run, how many images (− 1 +), and the Generate button.</li>
         <li><b>Viewer.</b> The result, the live progress with a time estimate while it renders, and a few examples to try when it's empty. Click the image to see it full size.</li>
@@ -229,7 +229,7 @@
       <details class="faq"><summary>How do I get the same image again?</summary><p>Use the same prompt, model, size and seed. <b>Reuse</b> on a history card does it in one click. A seed of -1 is random, so check the seed shown on the result.</p></details>
       <details class="faq"><summary>The first image after changing the model is slow</summary><p>The model is loaded on first use. After that it stays in memory and switching back is instant.</p></details>
       <details class="faq"><summary>My GIF frames jump around</summary><p>Use <b>⤒ Frame 1</b> as the source so every frame starts from the same picture, keep each change small, and end prompts with "keep everything else identical".</p></details>
-      <details class="faq"><summary>Can I make bigger images?</summary><p>Up to 2048 px per side. Time grows with the pixel count, so 2048×2048 takes at least four times as long as 1024×1024.</p></details>
+      <details class="faq"><summary>Can I make bigger images?</summary><p>Not yet. Sizes are limited to 1 megapixel (1024×1024, or the same number of pixels in another shape such as 1344×768), because that is what we have tested well. Larger sizes may come once they are tested.</p></details>
       <details class="faq"><summary>Does anything leave my network?</summary><p>No. Suggestions, templates and checks run in your browser, and images are made by <code>sd-server</code> on this machine. Both only listen on 127.0.0.1.</p></details>
     </article>
   </div>

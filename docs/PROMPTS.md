@@ -332,10 +332,10 @@ mint-gen 'Same building, replace the timber cladding with dark charred wood and 
 ## Website
 
 # Hero section with UI text (Z-Image Turbo)
-mint-gen 'a flat website hero section screenshot filling the whole image, no device frame. Top navigation: logo "Taskly" on the left, links "Features" and "Pricing", and a purple button "Sign up" on the right. Left side: one very large bold headline on two lines reading "Plan your" and "week fast", below it a small subheadline "Tasks for busy teams", and a purple button "Start free". Right side: a clean phone app mockup with gray placeholder bars instead of text. Soft lavender to blue gradient, modern UI design, crisp sans-serif typography' web-hero-taskly.png -m z-image-turbo -r 1536x864 -S 42
+mint-gen 'a flat website hero section screenshot filling the whole image, no device frame. Top navigation: logo "Taskly" on the left, links "Features" and "Pricing", and a purple button "Sign up" on the right. Left side: one very large bold headline on two lines reading "Plan your" and "week fast", below it a small subheadline "Tasks for busy teams", and a purple button "Start free". Right side: a clean phone app mockup with gray placeholder bars instead of text. Soft lavender to blue gradient, modern UI design, crisp sans-serif typography' web-hero-taskly.png -m z-image-turbo -r 1344x768 -S 42
 
 # Hero background, add the text in HTML
-mint-gen 'a flat website hero background: soft lavender to blue gradient, a clean app mockup card on the right with gray placeholder bars and avatars, a large empty area on the left, no text anywhere' web-hero-background.png -r 1536x864 -S 42
+mint-gen 'a flat website hero background: soft lavender to blue gradient, a clean app mockup card on the right with gray placeholder bars and avatars, a large empty area on the left, no text anywhere' web-hero-background.png -r 1344x768 -S 42
 
 # Landing page mockup (Qwen Image, about 3 minutes)
 mint-gen 'website landing page mockup for a trail running shoe brand, clean modern design, large hero photo of a runner on a mountain ridge, navigation bar with the words "Home" "Shop" "About", big headline "Run Higher", one orange button labeled "Shop Now", white background' web-landing-qwen.png -m qwen-image -r 1280x768 -S 42

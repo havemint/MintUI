@@ -254,6 +254,13 @@ def make_gif(req):
     return rec
 
 
+# Image size limit: 1 megapixel (1024x1024, or the same pixel count in another shape, at most 1536 px per side).
+# Larger sizes are not tested well enough yet; keep this in step with cli/mint_gen.py and webui/static/index.html.
+MAX_PIXELS = 1024 * 1024
+MAX_SIDE = 1536
+SIZE_RULE = "Width and height must be multiples of 16, from 256 px, up to 1 megapixel (1024x1024) and 1536 px per side"
+
+
 def generate(req):
     prompt = (req.get("prompt") or "").strip()
     if not prompt: raise ValueError("Prompt is empty")
@@ -261,8 +268,8 @@ def generate(req):
     m = SIZE_RE.match(size)
     if not m: raise ValueError("Size must look like 1024x1024")
     w, h = int(m[1]), int(m[2])
-    if w % 16 or h % 16 or w < 256 or h < 256 or w * h > 2048 * 2048:
-        raise ValueError("Width/height must be multiples of 16, from 256 up to 2048x2048")
+    if w % 16 or h % 16 or w < 256 or h < 256 or max(w, h) > MAX_SIDE or w * h > MAX_PIXELS:
+        raise ValueError(SIZE_RULE)
     steps = int(req.get("steps", 4)); cfg = float(req.get("cfg", 1)); seed = int(req.get("seed", -1))
     if seed < 0: seed = int.from_bytes(os.urandom(4), "big") >> 1   # pick it here so it stays exact in JS
     model = model_by_id(req["model"]) if req.get("model") else selected_model()
