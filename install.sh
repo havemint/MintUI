@@ -282,4 +282,4 @@ info "models:    $MODELS_DIR (${MODEL_IDS[*]})"
 [ "$NEED_RELOGIN" = 1 ] && warn "log out and back in so your user can use the GPU without sudo"
 if [ "$SERVICES" = 1 ]; then info "next: open http://127.0.0.1:7860, or: source cli/mint.sh; mint-gen \"a prompt\" out.png"
 else info "next: ./install.sh --services (or see README.md to start the server by hand)"; fi
-[ "$DESKTOP" = 1 ] && info "desktop app: open MintUI from your applications menu, or run ~/.local/bin/mintui"
+if [ "$DESKTOP" = 1 ]; then info "desktop app: open MintUI from your applications menu, or run ~/.local/bin/mintui"; fi
