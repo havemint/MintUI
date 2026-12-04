@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build static/examples.json from ../docs/SD-GEN-PROMPTS.md.
+"""Build static/examples.json from ../docs/PROMPTS.md.
 
 Images come from static/examples/<category>/<name>.webp (or .gif), made by
 ../scripts/render_examples.py. A `## Name` line starts a category; sections
-without any sd-gen/ffmpeg command (like the intro) are skipped.
+without any mint-gen/ffmpeg command (like the intro) are skipped.
 
 Each "---"-separated section of the prompts file is run through a *restricted*
-bash (`bash -r`) where `sd-gen` and `ffmpeg` are stubs that only print their
+bash (`bash -r`) where `mint-gen` and `ffmpeg` are stubs that only print their
 arguments. Loops, $STYLE variables and filename expressions expand exactly as
 they would for real, but nothing is generated, nothing touches the network,
 and commands given by path (e.g. ~/sd-cpp/build/bin/sd-cli) are refused.
@@ -26,7 +26,7 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
-PROMPTS = ROOT / "docs" / "SD-GEN-PROMPTS.md"
+PROMPTS = ROOT / "docs" / "PROMPTS.md"
 EXAMPLES = HERE / "static" / "examples"
 OUT = HERE / "static" / "examples.json"
 MODELS = json.loads((ROOT / "models.json").read_text())
@@ -35,7 +35,7 @@ BASH = shutil.which("bash") or "/bin/bash"
 SAFE_TOOLS = ["tr", "cut", "seq", "sed", "head", "tail", "printf", "basename", "expr"]
 
 STUBS = r'''
-sd-gen() { printf '\x1eCMD'; printf '\x1f%s' "$@"; printf '\n'; }
+mint-gen() { printf '\x1eCMD'; printf '\x1f%s' "$@"; printf '\n'; }
 ffmpeg() { printf '\x1eFFMPEG'; printf '\x1f%s' "$@"; printf '\n'; }
 mkdir() { :; }
 ssh() { :; }
@@ -115,7 +115,7 @@ def main():
         for t in SAFE_TOOLS:
             if shutil.which(t): os.symlink(shutil.which(t), safebin / t)
         for si, sec in enumerate(sections):
-            if not re.search(r"^\s*(sd-gen|ffmpeg)\b", sec, flags=re.M): continue
+            if not re.search(r"^\s*(mint-gen|ffmpeg)\b", sec, flags=re.M): continue
             lines = []
             for ln in sec.splitlines():
                 h = re.match(r"^##\s+(.+)$", ln)

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""sd-anim: make an animated GIF from a base prompt and one change per frame.
+"""mint-anim: make an animated GIF from a base prompt and one change per frame.
 
 Works like the web UI's Animated GIF mode: frame 1 comes from the base prompt (or edits -i IMAGE),
 every later frame is made from its own prompt, and ffmpeg joins the frames into a looping GIF.
-All frames share one seed. Each frame is made by sd-gen, so the server, models and output match.
+All frames share one seed. Each frame is made by mint-gen, so the server, models and output match.
 
 Where a frame starts from (--from, or a "first:", "prev:" or "new:" prefix on one frame):
   first  edit frame 1 every time; frames don't drift (blinks, on/off, poses)   [default]
   prev   edit the frame before; changes build up (motion, flicker, gradual change)
   new    draw again from text with the same seed; the whole picture may shift
 Edits need a model that can edit (FLUX.2 klein 9B); frame 1 may use any model.
-Normally called through the `sd-anim` shell function in sd-gen.sh.
+Normally called through the `mint-anim` shell function in mint.sh.
 """
 import argparse
 import json
@@ -30,15 +30,15 @@ def main():
     d = json.loads((ROOT / "models.json").read_text())
     editors = [k for k, v in d["models"].items() if v.get("capabilities", {}).get("edit")]
     ap = argparse.ArgumentParser(
-        prog="sd-anim", formatter_class=argparse.RawDescriptionHelpFormatter,
+        prog="mint-anim", formatter_class=argparse.RawDescriptionHelpFormatter,
         description="Make an animated GIF: a base prompt, then one prompt per extra frame.",
         epilog="""examples:
-  sd-anim "a cat sitting on a windowsill, eyes open, photo" \\
+  mint-anim "a cat sitting on a windowsill, eyes open, photo" \\
     "Close the cat's eyes as if blinking. Change nothing else." -o blink.gif --fps 2
-  sd-anim "a campfire at night in a pine forest, photo" --from prev --pingpong -o fire.gif \\
+  mint-anim "a campfire at night in a pine forest, photo" --from prev --pingpong -o fire.gif \\
     "same campfire, flames leaning left, keep everything else identical" \\
     "same campfire, flames leaning right, keep everything else identical"
-  sd-anim "a neon sign that reads OPEN, photo" "new:a neon sign that reads OPEN, switched off, photo" -o neon.gif
+  mint-anim "a neon sign that reads OPEN, photo" "new:a neon sign that reads OPEN, switched off, photo" -o neon.gif
 
 Frames are kept as PNGs in <out>_frames/ next to the GIF.""")
     ap.add_argument("base", help="prompt for frame 1 (an edit instruction when -i is given)")
@@ -46,7 +46,7 @@ Frames are kept as PNGs in <out>_frames/ next to the GIF.""")
     ap.add_argument("-o", "--out", default="anim.gif", help="output GIF (default: anim.gif)")
     ap.add_argument("--from", dest="src", choices=SOURCES, default="first", help="where frames 2+ start from (default: first)")
     ap.add_argument("-i", "--image", help="input image: frame 1 edits it")
-    ap.add_argument("-m", "--model", help="model for frame 1 and new: frames (default: sd-gen's default)")
+    ap.add_argument("-m", "--model", help="model for frame 1 and new: frames (default: mint-gen's default)")
     ap.add_argument("-r", "--size", default="768x768", help="WxH of every frame (default: 768x768)")
     ap.add_argument("-S", "--seed", type=int, default=-1, help="seed shared by all frames, -1 = pick one (default)")
     ap.add_argument("--fps", type=float, default=6, help="frames per second (default: 6; 2 for a blink)")
@@ -80,7 +80,7 @@ Frames are kept as PNGs in <out>_frames/ next to the GIF.""")
     common = ["-r", a.size, "-S", str(seed)]
 
     def gen(n, prompt, model, src_img):
-        cmd = [sys.executable, "-I", str(HERE / "sd_gen.py"), prompt, str(paths[n]), *common]
+        cmd = [sys.executable, "-I", str(HERE / "mint_gen.py"), prompt, str(paths[n]), *common]
         if model: cmd += ["-m", model]
         if src_img: cmd += ["-i", str(src_img)]
         print(f"frame {n + 1}/{len(paths)}", file=sys.stderr)

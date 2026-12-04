@@ -4,7 +4,7 @@ Details for running, scripting and extending the web UI. For using it, see [Help
 
 ## Running it
 
-On a machine set up with `./install.sh --services` the UI runs as the `sd-webui` service at
+On a machine set up with `./install.sh --services` the UI runs as the `mintui-webui` service at
 http://127.0.0.1:7860. To run a second copy by hand, for example while changing its files:
 
 ```bash
@@ -60,7 +60,7 @@ Without `model`, the model selected in the UI is used.
 
 ## The Examples page
 
-Examples come from `docs/SD-GEN-PROMPTS.md`, a runnable shell script in Markdown: `---` separates
+Examples come from `docs/PROMPTS.md`, a runnable shell script in Markdown: `---` separates
 blocks, `## Name` starts a category, and a `# comment` directly above a command becomes the example's
 title. Only examples that have an image are shown.
 
@@ -71,7 +71,7 @@ python3 webui/build_examples.py          # re-read the prompts file into static/
 python3 scripts/render_examples.py       # render the images that are missing (needs sd-server)
 ```
 
-`build_examples.py` runs each block in a restricted bash where `sd-gen` and `ffmpeg` only print their
+`build_examples.py` runs each block in a restricted bash where `mint-gen` and `ffmpeg` only print their
 arguments, so loops and `$STYLE` variables expand exactly as for real, but nothing is generated.
 `render_examples.py` re-reads the prompts the same way, then renders the missing images in file order (so an edit's input exists first),
 keeps full-size PNGs in `gen/examples-src/` and saves compressed WebP files (GIFs for animations) to

@@ -7,8 +7,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODELS_JSON="$ROOT/models.json"
-ENGINE_DIR="${SD_STUDIO_ENGINE:-$ROOT/engine/stable-diffusion.cpp}"
-MODELS_DIR="${SD_STUDIO_MODELS:-$ROOT/models}"
+ENGINE_DIR="${MINTUI_ENGINE:-${SD_STUDIO_ENGINE:-$ROOT/engine/stable-diffusion.cpp}}"   # SD_STUDIO_*: the old names
+MODELS_DIR="${MINTUI_MODELS:-${SD_STUDIO_MODELS:-$ROOT/models}}"
 OUT_DIR="$ROOT/outputs/smoke"
 
 PROFILE=auto BACKEND=auto DRY=0
@@ -26,11 +26,11 @@ usage: ./install.sh [options]
   --skip-build                    do not build stable-diffusion.cpp
   --skip-models                   do not download models
   --skip-smoke                    do not run the smoke test
-  --services                      also install and start the sd-server and sd-webui system services
+  --services                      also install and start the sd-server and mintui-webui system services
                                   (start at boot, 127.0.0.1 only; see scripts/install-services.sh)
   -h, --help                      this help
 
-Environment: SD_STUDIO_ENGINE (sd.cpp checkout), SD_STUDIO_MODELS (model folder).
+Environment: MINTUI_ENGINE (sd.cpp checkout), MINTUI_MODELS (model folder).
 Only tested on: Ubuntu 26.04, AMD Radeon 8060S (Vulkan). Everything else is untested.
 EOF
 }
@@ -263,5 +263,5 @@ info "sd-cli:    $SD_CLI"
 info "sd-server: $ENGINE_DIR/build/bin/sd-server"
 info "models:    $MODELS_DIR (${MODEL_IDS[*]})"
 [ "$NEED_RELOGIN" = 1 ] && warn "log out and back in so your user can use the GPU without sudo"
-if [ "$SERVICES" = 1 ]; then info "next: open http://127.0.0.1:7860, or: source cli/sd-gen.sh; sd-gen \"a prompt\" out.png"
+if [ "$SERVICES" = 1 ]; then info "next: open http://127.0.0.1:7860, or: source cli/mint.sh; mint-gen \"a prompt\" out.png"
 else info "next: ./install.sh --services (or see README.md to start the server by hand)"; fi

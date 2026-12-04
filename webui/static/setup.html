@@ -36,8 +36,8 @@ const SOURCES = {
   setup: () => fetch("setup.md").then(r => r.text()),
   reference: () => fetch("webui-howto.md").then(r => r.text()),
   prompts: () => fetch("/api/doc?name=prompts").then(r => r.text())
-    .then(t => "# Prompt library\n\n`docs/SD-GEN-PROMPTS.md`: every [example](examples.html) as a command you can run. "
-      + "Run `source cli/sd-gen.sh` first, then paste any block into a terminal.\n\n```bash\n" + t + "\n```"),
+    .then(t => "# Prompt library\n\n`docs/PROMPTS.md`: every [example](examples.html) as a command you can run. "
+      + "Run `source cli/mint.sh` first, then paste any block into a terminal.\n\n```bash\n" + t + "\n```"),
 };
 
 let current;

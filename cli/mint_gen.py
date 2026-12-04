@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""sd-gen: generate or edit one image with a running sd-server (stable-diffusion.cpp).
+"""mint-gen: generate or edit one image with a running sd-server (stable-diffusion.cpp).
 
 Uses the server's native job API (/sdcpp/v1/img_gen), which takes the model per request,
 so every call says which model it wants and never depends on what another client ran last.
-Normally called through the `sd-gen` shell function in sd-gen.sh.
+Normally called through the `mint-gen` shell function in mint.sh.
 """
 import argparse
 import base64
@@ -52,7 +52,7 @@ def strip_paths(png):
 
 def main():
     d, default = load_models()
-    ap = argparse.ArgumentParser(prog="sd-gen", description="Generate an image, or edit one with -i.",
+    ap = argparse.ArgumentParser(prog="mint-gen", description="Generate an image, or edit one with -i.",
                                  epilog="Image editing (-i) needs a model that can edit: flux2-klein-9b.")
     ap.add_argument("prompt")
     ap.add_argument("out", nargs="?", default=None, help="output file (default: output.png)")

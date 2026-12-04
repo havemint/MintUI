@@ -45,7 +45,7 @@ MODELS_JSON = ROOT / "models.json"
 MODELS_DIR = ROOT / "models"
 STATE_FILE = ROOT / "state" / "webui.json"
 SETUP_MD = ROOT / "README.md"
-PROMPTS_MD = ROOT / "docs" / "SD-GEN-PROMPTS.md"
+PROMPTS_MD = ROOT / "docs" / "PROMPTS.md"
 
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("image/svg+xml", ".svg")
@@ -280,7 +280,7 @@ def generate(req):
         editors = [m["title"].split(",")[0] for m in catalog() if m["edit"] and m["installed"]]
         raise ValueError(f"{model['title']} can't edit images. " + (f"Switch to {editors[0]}." if editors else "No installed model can edit."))
 
-    # Native job API: the prompt goes in exactly as typed, so results match `sd-gen` (OpenAI API) pixel for pixel.
+    # Native job API: the prompt goes in exactly as typed, so results match `mint-gen` (OpenAI API) pixel for pixel.
     body = {"prompt": prompt, "width": w, "height": h, "seed": seed, "output_format": "png",
             "sample_params": {"sample_steps": steps, "guidance": {"txt_cfg": cfg}},
             "model": {"recipe": model["recipe"], "models": model["files"]}}

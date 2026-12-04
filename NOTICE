@@ -18,7 +18,7 @@ Engine (built from source by the installer)
 Web UI and CLI
 - webui/ and cli/ use only the Python standard library and plain browser JavaScript; no third-party code, fonts or CDNs.
 - The example images in webui/static/examples/ are AI-generated. They were made by this project from the prompts in
-  docs/SD-GEN-PROMPTS.md with FLUX.2 klein 9B, Z-Image Turbo and Qwen Image (each example names its model), and were
+  docs/PROMPTS.md with FLUX.2 klein 9B, Z-Image Turbo and Qwen Image (each example names its model), and were
   reviewed before publishing. Images made with FLUX.2 klein 9B are Outputs under the FLUX Non-Commercial License v2.1,
   which allows their use for any purpose except training a model that competes with a FLUX model.
 - ffmpeg (GIF assembly) is installed as a system package by the installer, not bundled — LGPL/GPL, https://ffmpeg.org
