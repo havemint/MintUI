@@ -49,3 +49,6 @@ state/
 !webui/static/examples/
 !webui/static/examples/**/*.webp
 !webui/static/examples/**/*.gif
+
+# UI test screenshots of failures
+ui-shots/
