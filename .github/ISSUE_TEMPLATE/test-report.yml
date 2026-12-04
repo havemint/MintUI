@@ -1,0 +1,65 @@
+name: Test report
+description: You installed MintUI on your machine. Tell us how it went, whether it worked or not.
+title: "Test report: <GPU>, <OS>"
+labels: ["test report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. Steps are in [TESTING.md](../blob/main/TESTING.md).
+        The quickest useful report is the `.tar.gz` from `scripts/tester-report.sh` plus the questions below.
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How far did you get?
+      options:
+        - Everything worked, benchmark attached
+        - Installed and generated images, but the benchmark failed or I skipped it
+        - Installed, but generation fails or runs on the CPU instead of the GPU
+        - The install failed
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine
+      description: GPU(s), CPU, RAM, and laptop or desktop.
+      placeholder: "RTX 3060 12 GB + Ryzen 5 5600, 32 GB RAM, desktop"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Linux distribution and GPU driver
+      placeholder: "Ubuntu 24.04, NVIDIA 570 proprietary driver"
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Install command you ran
+      placeholder: "./install.sh --services --profile lite"
+  - type: textarea
+    id: report
+    attributes:
+      label: Report files
+      description: Drag the `mintui-report-....tar.gz` (or the `bench-....json`) into this box. Look through it first; usernames, home folder and hostname are already replaced.
+    validations:
+      required: true
+  - type: textarea
+    id: table
+    attributes:
+      label: Benchmark table (optional)
+      description: The table `mint-bench` printed at the end. Paste it as is.
+      render: markdown
+  - type: textarea
+    id: notes
+    attributes:
+      label: What went wrong, or felt slow or confusing?
+      description: Anything is useful, including "the install took 40 minutes" or "I did not understand step X". Did the web UI and the desktop app work?
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Sharing
+      options:
+        - label: HaveMint may publish my timings and hardware (no name) in the README and on havemint.com.

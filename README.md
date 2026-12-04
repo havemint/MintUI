@@ -138,6 +138,7 @@ For real designs, generate the layout without text and add the text in HTML/CSS.
 
 Sizes above 1024 work with all three models (run by the owner, klein 9B up to 2048x2048); times above 1024 are not measured.
 Not yet tested: NVIDIA, Intel, macOS, Windows, other AMD GPUs, machines with less memory.
+Testing on your own machine: see [TESTING.md](TESTING.md). Results are merged with `scripts/bench_table.py`.
 No video support for now.
 
 ## Tests
