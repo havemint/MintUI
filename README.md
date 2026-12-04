@@ -107,6 +107,7 @@ already loaded). The EVO-X2 is a desktop; every other row is a rented Runpod con
 
 | Machine | klein 768 | klein 1024 | Edit 1024 | Z-Image 1024 | Qwen 1024x640 | Peak GPU memory |
 |---|---|---|---|---|---|---|
+| RTX 4090 24 GB | 2.3 s | 4.0 s | 8.5 s | 5.3 s | 23.8 s | 9.9 GiB |
 | RTX 5080 16 GB | 2.7 s | 4.8 s | 10.1 s | 6.6 s | 42.4 s | 11.3 GiB |
 | RTX 3080 Ti 12 GB | 4.6 s | 8.4 s | 18.9 s | 11.4 s | 80.9 s | 11.3 GiB |
 | RTX 3090 24 GB | 4.6 s | 8.5 s | 19.1 s | 11.5 s | 46.8 s | 11.3 GiB |
