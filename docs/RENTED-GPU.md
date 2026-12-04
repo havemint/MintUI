@@ -10,7 +10,7 @@ cards (A100, H100, L4) say little about what users own.
 
 | # | GPU | VRAM | Profile | Answers | Est. cost per run |
 |---|---|---|---|---|---|
-| 1 | RTX 3060 | 12 GB | `extra` | the likely "minimum recommended" card; first NVIDIA result at all | ~$0.15 |
+| 1 | RTX 3060 (not on Runpod; use Vast.ai) | 12 GB | `extra` | the likely "minimum recommended" card; first NVIDIA result at all | ~$0.15 |
 | 2 | RTX 4060 or 3060 Ti / 3070 | 8 GB | `lite` | does klein 9B run on 8 GB, and how much spills into RAM? | ~$0.15 |
 | 3 | RTX 4060 Ti | 16 GB | `extra` | common mid-range card | ~$0.25 |
 | 4 | RTX 3090 | 24 GB | `extra` | fast card many enthusiasts own | ~$0.35 |
@@ -87,8 +87,9 @@ Check the billing page at the end of the day.
 
 ## If Vulkan sees no GPU
 
-`--check` already repairs the common container problem: the NVIDIA Vulkan library is present but its ICD file
-is missing. If it still says Vulkan sees no GPU:
+`--check` already repairs the two common container problems: the NVIDIA Vulkan library is present but its ICD
+file is missing, or the ICD loads NVIDIA's GLX entry point, which fails without a display
+(`ERROR_INCOMPATIBLE_DRIVER`); it then adds an ICD for the EGL entry point, which works headless. If it still says Vulkan sees no GPU:
 
 1. A container without `NVIDIA_DRIVER_CAPABILITIES=all`: destroy it, rent again with the variable set.
 2. Still nothing: destroy it and rent a **VM** instance or another host. Some hosts' drivers lack Vulkan support.
