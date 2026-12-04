@@ -26,8 +26,8 @@ NVIDIA: use the proprietary driver (for example `nvidia-driver-570`), which incl
 ## Steps
 
 ```bash
-# 1. Get the code (you need access to the private repository; ask hello@havemint.com)
-git clone https://github.com/havemint/MintUI.git mintui && cd mintui
+# 1. Get the code: the archive HaveMint emailed you (ask hello@havemint.com), or a clone if you have access
+tar -xzf mintui-*.tar.gz && cd mintui        # or: git clone https://github.com/havemint/MintUI.git mintui && cd mintui
 
 # 2. See what the installer will do; this changes nothing
 ./install.sh --dry-run
@@ -58,8 +58,8 @@ scripts/tester-report.sh install.log
 `mint-bench --suite full` takes 5 to 30 minutes, longer on small GPUs or the CPU. It skips models you did not
 install. If it seems stuck on a "first image", that is the model loading; give it 10 minutes.
 
-**7. Send it.** Open a [Test report](https://github.com/havemint/MintUI/issues/new/choose) issue and drag in the
-`mintui-report-….tar.gz` from step 6. If GitHub is not convenient, email it to hello@havemint.com.
+**7. Send it.** Email the `mintui-report-….tar.gz` from step 6 to hello@havemint.com, with a line about what you
+saw. (Testers with repository access can also open a [Test report](https://github.com/havemint/MintUI/issues/new/choose) issue.)
 
 ## If something fails
 
@@ -97,6 +97,10 @@ groups; those are harmless to keep.
 ## For HaveMint: collecting results
 
 Rented-GPU runs: [docs/RENTED-GPU.md](docs/RENTED-GPU.md).
+
+While the repository is private, testers get the code by email: `scripts/tester-archive.sh` makes
+`gen/mintui-<commit>.tar.gz` (the committed state, unpacking to `mintui/`). Reports come back by email; save them in
+one folder and build the table:
 
 
 ```bash
