@@ -1,7 +1,7 @@
 # Benchmarking on rented GPUs
 
 How HaveMint fills the gaps friends' machines leave (mostly NVIDIA cards of different sizes) with hourly GPU
-rentals, for about $15–20 in total. One script does the work: `scripts/remote-bench.sh`.
+rentals, for about $15-20 in total. One script does the work: `scripts/remote-bench.sh`.
 
 ## What to rent, in order
 
@@ -15,19 +15,19 @@ cards (A100, H100, L4) say little about what users own.
 | 3 | RTX 4060 Ti | 16 GB | `extra` | common mid-range card | ~$0.25 |
 | 4 | RTX 3090 | 24 GB | `extra` | fast card many enthusiasts own | ~$0.35 |
 | 5 | RTX 4090 | 24 GB | `extra` | the top consumer speed | ~$0.60 |
-| 6 | RTX 5060 Ti 16 GB or RTX 5070 | 12–16 GB | `extra` | what people buy new today (Blackwell drivers) | ~$0.30 |
-| 7 | No GPU, 32 GB RAM, 8+ cores | – | `lite`, `--backend cpu --suite quick` | the "CPU only" line | ~$0.20 |
+| 6 | RTX 5060 Ti 16 GB or RTX 5070 | 12-16 GB | `extra` | what people buy new today (Blackwell drivers) | ~$0.30 |
+| 7 | No GPU, 32 GB RAM, 8+ cores | - | `lite`, `--backend cpu --suite quick` | the "CPU only" line | ~$0.20 |
 
-Costs are estimates: about 1–1.5 hours per machine at typical marketplace prices from memory, not quotes. Check
+Costs are estimates: about 1-1.5 hours per machine at typical marketplace prices from memory, not quotes. Check
 the hourly price when renting; it changes daily. Most of the time is the engine build and model download, not the
-benchmark. The whole table is likely a few dollars, so the $15–20 budget leaves room for failed instances,
+benchmark. The whole table is likely a few dollars, so the $15-20 budget leaves room for failed instances,
 repeats, and extra cards (an RTX 5090, or an AMD card if one is ever offered). Skip any row a friend's report
 already covers.
 
 ## One-time setup
 
 1. **Account:** [Vast.ai](https://vast.ai) is the cheapest for consumer cards and also offers VM instances;
-   [RunPod](https://www.runpod.io) is the alternative. Add $15–20 of credit; do not enable auto top-up.
+   [RunPod](https://www.runpod.io) is the alternative. Add $15-20 of credit; do not enable auto top-up.
 2. **SSH key just for rentals:**
    ```bash
    ssh-keygen -t ed25519 -f ~/.ssh/mintui_rent -C mintui-rent
@@ -73,7 +73,7 @@ For the 8 GB card use `--profile lite`. For the CPU-only machine use
 The engine listens on port 8080 on the machine. If something else already uses it (the check says so; Docker often does), add `--sd-port 18080` or another free port.
 
 It checks the machine again, copies this checkout (the committed state, so unpushed commits are tested too), runs `install.sh`, starts `sd-server`, runs `mint-bench`, bundles the report and copies it back to
-`gen/bench/rented/`. Progress lines appear every 30 seconds. Expect 45–90 minutes.
+`gen/bench/rented/`. Progress lines appear every 30 seconds. Expect 45-90 minutes.
 
 The remote job runs under `nohup`: if your laptop sleeps or the connection drops, it keeps going. Collect it later:
 
@@ -111,6 +111,6 @@ scripts/bench_table.py gen/bench/rented/ reports-from-friends/     # one table, 
 That table goes into the README's Measured results and the Performance section on havemint.com/mintui. Keep in
 mind when writing it up:
 
-- Rented machines have fast datacenter downloads; home installs take longer (11–50 GB).
+- Rented machines have fast datacenter downloads; home installs take longer (11-50 GB).
 - Container and VM drivers can differ slightly from desktop drivers; label rows as "rented" vs "friend's PC".
 - Use the peak RAM of the 8 GB card and the CPU run to write the minimum requirements.

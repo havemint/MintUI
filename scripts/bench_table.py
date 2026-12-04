@@ -53,7 +53,7 @@ def row(src, doc):
 
 
 def fmt(v, unit=""):
-    return "–" if v in (None, "") else f"{v:g}{unit}" if isinstance(v, (int, float)) else str(v)
+    return "-" if v in (None, "") else f"{v:g}{unit}" if isinstance(v, (int, float)) else str(v)
 
 
 def main():

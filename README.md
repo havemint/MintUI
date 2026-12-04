@@ -108,7 +108,7 @@ does not redistribute it.
 
 `mint-bench` (2026-12-04, sd.cpp 95bb623, Vulkan unless noted, median of 2 runs through the server with the model
 already loaded). The EVO-X2 is a desktop; every other row is a rented Runpod container (Ubuntu 24.04, NVIDIA driver
-580–595), so expect home PCs with the same card to be about as fast. How these were run: [docs/RENTED-GPU.md](docs/RENTED-GPU.md).
+580-595), so expect home PCs with the same card to be about as fast. How these were run: [docs/RENTED-GPU.md](docs/RENTED-GPU.md).
 
 | Machine | klein 768 | klein 1024 | Edit 1024 | Z-Image 1024 | Qwen 1024x640 | Peak GPU memory |
 |---|---|---|---|---|---|---|
@@ -117,20 +117,20 @@ already loaded). The EVO-X2 is a desktop; every other row is a rented Runpod con
 | RTX 3080 Ti 12 GB | 4.6 s | 8.4 s | 18.9 s | 11.4 s | 80.9 s | 11.3 GiB |
 | RTX 3090 24 GB | 4.6 s | 8.5 s | 19.1 s | 11.5 s | 46.8 s | 11.3 GiB |
 | RTX 3080 10 GB | 5.3 s | 10.1 s | 21.8 s | 12.9 s | 93.8 s | 9.0 GiB |
-| RTX 3070 8 GB (`lite` profile: klein only) | 7.4 s | 15.1 s | 34.1 s | – | – | 7.1 GiB |
+| RTX 3070 8 GB (`lite` profile: klein only) | 7.4 s | 15.1 s | 34.1 s | - | - | 7.1 GiB |
 | RTX 2000 Ada 16 GB (the RTX 4060's chip, 70 W) | 11.8 s | 21.4 s | 47.1 s | 32.3 s | 148.8 s | 11.3 GiB |
 | GMKtec EVO-X2: Ryzen AI Max+ 395, Radeon 8060S, 30 GiB RAM + 32 GiB VRAM | 11.9 s | 21.4 s | 45.1 s | 29.8 s | 138.6 s | |
-| CPU only, 8 vCPU (AMD EPYC 9655), `--backend cpu` | 158 s | 313 s | 811 s | – | – | |
+| CPU only, 8 vCPU (AMD EPYC 9655), `--backend cpu` | 158 s | 313 s | 811 s | - | - | |
 | CPU only, 4 vCPU (AMD EPYC 7713), 16 GB RAM | ~18 min (first image) | stopped | | | | |
 
 What this means:
 
 - **GPU:** 8 GB runs klein 9B, the default model: 15 s per 1024x1024 image on an RTX 3070, 7.1 GiB at most. Z-Image
   and Qwen Image were not tried on 8 GB. 10 GB runs every model. From 12 GB, klein and Z-Image run at full speed. Qwen Image is the one
-  model that wants 16 GB: on 10–12 GB cards it takes about twice as long.
+  model that wants 16 GB: on 10-12 GB cards it takes about twice as long.
 - **Recommended:** an RTX 3080-class card or faster (about 10 s for a 1024x1024 image). Entry cards like the RTX 4060
   and the Radeon 8060S take about 20 s per image and 45 s per edit.
-- **RAM:** sd-server used about 10–12 GiB with klein loaded; the 4 vCPU run worked inside a hard 16 GB limit. Plan on
+- **RAM:** sd-server used about 10-12 GiB with klein loaded; the 4 vCPU run worked inside a hard 16 GB limit. Plan on
   16 GB of system RAM as the minimum.
 - **Without a GPU** it works but is not practical: 5 minutes per 1024x1024 image on 8 fast cores, far longer on 4.
 - **Not measured yet:** Z-Image and Qwen Image on 8 GB, cards under 8 GB, other AMD GPUs, Intel Arc and Iris Xe, and Macs. Reports welcome: [TESTING.md](TESTING.md).
@@ -160,7 +160,7 @@ Every case gave a pixel-identical image on each run. Measured by hand earlier:
 
 Models stay loaded after use, so switching back is immediate. With all three loaded: 29.6 GiB VRAM + 13.8 GiB GTT, about 6 GiB of RAM left. (Switch times were measured with the earlier klein 4B as the starting model.)
 
-Text in images, klein 9B vs Z-Image Turbo, the same prompt at seeds 1–4:
+Text in images, klein 9B vs Z-Image Turbo, the same prompt at seeds 1-4:
 - Jazz flyer with one headline and "no other text": klein 4 of 4 clean; Z-Image 0 of 4 (it invents dates and venue lines).
 - Type sheet "ABCDEF": klein 4 of 4 right; Z-Image 0 of 4 (the F is missing).
 - Bakery sign plus a three-item chalkboard menu: Z-Image 3 of 4 right; klein 0 of 4 (always "Croisant").

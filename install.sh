@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MintUI installer (v0.6.1-alpha) — Linux (Debian/Ubuntu).
+# MintUI installer (v0.6.1-alpha) - Linux (Debian/Ubuntu).
 # Detects OS, GPU and memory, installs build dependencies, builds stable-diffusion.cpp at a
 # pinned commit, downloads the models of a profile (pinned + sha256-verified), runs a smoke test.
 # Safe to re-run: finished steps are verified and skipped.
@@ -79,7 +79,7 @@ if [ "$PROFILE" != auto ] && ! python3 -I -c 'import json,sys; sys.exit(sys.argv
   echo "bad --profile: $PROFILE (choose from: $(python3 -I -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))["profiles"]))' "$MODELS_JSON") or auto)" >&2; exit 2
 fi
 
-# json <python expression over `d`> — prints the result of reading models.json
+# json <python expression over `d`> - prints the result of reading models.json
 # Parallel build jobs: the CPUs we may use and about 2 GiB of RAM per compiler. In containers nproc and
 # /proc/meminfo can show the whole host (64+ cores), and that many compilers get killed for memory.
 build_jobs() {
