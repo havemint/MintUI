@@ -227,21 +227,24 @@ def export(items, fmt="png", preset="original", details="keep", grid_labels=Fals
             if len(items) != 1: raise ExportError("Make a favicon set from one image")
             p = pathlib.Path(items[0][0])
             return f"{p.stem}-favicon.zip", zip_files(favicon_set(p, tmp)), "application/zip"
-        if fmt not in FORMATS: raise ExportError(f"unknown format: {fmt}")
+        if fmt not in FORMATS and fmt != "original": raise ExportError(f"unknown format: {fmt}")
         files, used, rows = {}, set(), []
         for p, rec in items:
             p = pathlib.Path(p)
-            if fmt in ("mp4", "webm"):
+            ext = p.suffix.lower().lstrip(".") if fmt == "original" else fmt
+            if fmt == "original" and ext != "png":   # GIFs and others as they are
+                data = p.read_bytes()
+            elif fmt in ("mp4", "webm"):
                 if p.suffix.lower() != ".gif": raise ExportError("Only GIFs can be saved as video")
                 data = gif_to_video(p, fmt, tmp)
             else:
-                texts = {"mintui": json.dumps(mintui_settings(rec), ensure_ascii=False)} if rec and fmt == "png" else None
-                data = convert_image(p, fmt, preset, tmp, details, texts)
-            name = _unique(p.stem + ("" if preset == "original" else f"-{preset}") + f".{fmt}", used)
+                texts = {"mintui": json.dumps(mintui_settings(rec), ensure_ascii=False)} if rec and ext == "png" else None
+                data = convert_image(p, ext, preset, tmp, details, texts)
+            name = _unique(p.stem + ("" if preset == "original" else f"-{preset}") + f".{ext}", used)
             files[name] = data
             if rec: rows.append({**rec, "file": name})
         if len(files) == 1:
             (name, data), = files.items()
-            return name, data, FORMATS[fmt]
+            return name, data, FORMATS.get(name.rsplit(".", 1)[-1], "application/octet-stream")
         if details == "keep" and rows: files["prompts.csv"] = prompts_csv(rows)
         return f"mintui-{len(items)}-images.zip", zip_files(files), "application/zip"
