@@ -583,3 +583,15 @@ input.mininum { width: 64px; padding: 4px 6px; font-size: 13px; }
 .genform.basic .advonly:not(.inuse) { display: none !important; }
 .genform.basic .factions [data-f="up"], .genform.basic .factions [data-f="down"], .genform.basic .factions [data-f="dup"] { display: none; }
 .genform.basic .toprow + .fsec { padding-top: 6px; }
+
+/* compare all models */
+.cmpbox { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.cmpbox input { width: auto; margin: 0; }
+.cmpbox .hint { flex-basis: 100%; font-weight: 400; margin: 0; }
+.cmpbox.off { color: var(--muted); cursor: default; }
+.cmpgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; width: 100%; align-self: start; }
+.cmptile { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.cmptile img { width: 100%; height: auto; border-radius: 8px; cursor: zoom-in; display: block; }
+.cmptile figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.cmptile figcaption .btn { margin-left: auto; }
+.cmpnone { aspect-ratio: 1; border: 1px dashed var(--line); border-radius: 8px; display: grid; place-items: center; color: var(--muted); }
