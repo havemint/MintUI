@@ -154,7 +154,7 @@ class FilesTest(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         large = mint_bench.SUITES["large"]
         self.assertTrue(all(c[0] in ids for c in large))
-        self.assertTrue(large[-1][3].startswith("4096"), "4K runs last: a card without the memory may lose its GPU there")
+        self.assertFalse(any(c[3].startswith("4096") for c in large), "native 4K output is broken; 4K is upscaled")
         sizes = {c[0]: c[3] for c in mint_bench.ALL}
         self.assertEqual(sizes["t2i-1024"], "1024x1024")   # the same case id means the same image in every suite
 

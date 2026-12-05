@@ -43,12 +43,12 @@ QUICK = [("t2i-768", KLEIN, "txt2img", "768x768", None), ("t2i-1024", KLEIN, "tx
          ("edit-768", KLEIN, "edit", "768x768", "t2i-768"), ("edit-1024", KLEIN, "edit", "1024x1024", "t2i-1024")]
 FULL = QUICK + [("zimage-1024", "z-image-turbo", "txt2img", "1024x1024", None),
                 ("qwen-1024x640", "qwen-image", "txt2img", "1024x640", None)]
-# Large images: the 1024 cases again (to compare on the same machine), then 2K, then 4K last, since a card without the
-# memory for 4K may lose its GPU there. Above 1 MP the VAE decodes in tiles (see generate).
+# Large images: the 1024 cases again (to compare on the same machine), then 2K. No native 4K: these models are trained
+# around 1 MP, and at 4096 px the picture falls apart (tiny subject, empty frame); 4K is made by upscaling a 2K image.
+# Above 1 MP the VAE decodes in tiles (see generate).
 LARGE = [("t2i-1024", KLEIN, "txt2img", "1024x1024", None), ("zimage-1024", "z-image-turbo", "txt2img", "1024x1024", None),
          ("t2i-2048", KLEIN, "txt2img", "2048x2048", None), ("zimage-2048", "z-image-turbo", "txt2img", "2048x2048", None),
-         ("qwen-1024x640", "qwen-image", "txt2img", "1024x640", None), ("qwen-2048x1280", "qwen-image", "txt2img", "2048x1280", None),
-         ("t2i-4096", KLEIN, "txt2img", "4096x4096", None), ("zimage-4096", "z-image-turbo", "txt2img", "4096x4096", None)]
+         ("qwen-1024x640", "qwen-image", "txt2img", "1024x640", None), ("qwen-2048x1280", "qwen-image", "txt2img", "2048x1280", None)]
 SUITES = {"quick": QUICK, "full": FULL, "large": LARGE}
 ALL = list({c[0]: c for c in FULL + LARGE}.values())
 TILE_ABOVE = 1024 * 1024   # pixels; larger images decode in 512 px VAE tiles
@@ -255,8 +255,8 @@ def main():
         epilog="""suites:
   quick  FLUX.2 klein 9B: text to image and edit, 768x768 and 1024x1024 (about 4-5 min on the reference machine)
   full   quick + Z-Image Turbo 1024x1024 and Qwen Image 1024x640, if installed (Qwen loading alone can take minutes)
-  large  klein 9B and Z-Image at 1024, 2048 and 4096, Qwen at 1024x640 and 2048x1280 (4K needs a big GPU and
-         takes minutes per image; a case that fails is recorded and the rest go on)
+  large  klein 9B and Z-Image at 1024 and 2048, Qwen at 1024x640 and 2048x1280 (2K needs more GPU memory and
+         takes minutes per image on slower cards; a case that fails is recorded and the rest go on)
 
 Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a table is printed.""")
     ap.add_argument("--suite", choices=tuple(SUITES), default="quick")
