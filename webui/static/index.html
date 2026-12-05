@@ -147,6 +147,7 @@
 </dialog>
 <script src="common.js"></script>
 <script src="assist.js"></script>
+<script src="exportmenu.js"></script>
 <script>
 header("index.html");
 
@@ -498,7 +499,7 @@ function compareStrip(order, recs) {
   $("#strip").innerHTML = order.map((m, k) => recs[k]
     ? `<button type="button" class="sf" data-k="${k}" title="${esc(shortName(m.id))}"><img src="/${esc(recs[k].file)}" alt=""><span>${esc(shortName(m.id))}</span></button>`
     : `<div class="sf empty"><span>${esc(shortName(m.id))}</span></div>`).join("");
-  $("#strip").onclick = e => { const b = e.target.closest("[data-k]"); if (b) lightbox("/" + recs[+b.dataset.k].file, metaHTML(recs[+b.dataset.k])); };
+  $("#strip").onclick = e => { const b = e.target.closest("[data-k]"); if (b) openLb(recs[+b.dataset.k]); };
 }
 function showCompare(order, recs) {
   stopProgress(); $("#strip").hidden = true;
@@ -511,7 +512,7 @@ function showCompare(order, recs) {
   $("#resultMeta").innerHTML = first ? `<span class="tag">seed ${first.seed}</span><span class="tag">${esc(first.size)}</span>
     <span class="hint">Same prompt and seed. Click an image to see it full size.</span>` : "";
   $("#stage").onclick = async e => {
-    const img = e.target.closest("img[data-k]"); if (img) return lightbox("/" + recs[+img.dataset.k].file, metaHTML(recs[+img.dataset.k]));
+    const img = e.target.closest("img[data-k]"); if (img) return openLb(recs[+img.dataset.k]);
     const u = e.target.closest("[data-use]"); if (!u) return;
     const m = order[+u.dataset.use];
     try { await switchModel(m.id, { why: `${shortName(m.id)} selected` }); $("#compare").checked = false; $("#seed").value = recs[+u.dataset.use].seed; updateSummary(); showCompare(order, recs); }
@@ -706,14 +707,15 @@ function showResult(rec) {
   $("#strip").hidden = true;
   const src = "/" + rec.file + "?t=" + Date.now();
   $("#stage").innerHTML = `<img src="${esc(src)}" alt="">`;
-  $("#stage img").onclick = () => lightbox(src, metaHTML(rec));
+  $("#stage img").onclick = () => openLb(rec);
   $("#resultMeta").innerHTML = `
     <span class="tag">${esc(rec.file.split("/").pop())}</span><span class="tag">${rec.seconds}s</span><span class="tag">seed ${rec.seed}</span>
-    <a class="btn sm" href="${esc(src)}" download="${esc(rec.file.split("/").pop())}">Download</a>
+    <button class="btn sm" id="rExport" aria-haspopup="menu" aria-expanded="false">Export ▾</button>
     <button class="btn sm" id="rEdit">Edit this</button>
     ${Assist.quotedStrings(rec.prompt || "").length ? `<button class="btn sm" id="rFixText" title="Use this image as input and correct its lettering">Fix text</button>` : ""}
     <button class="btn sm" id="rReuse">Reuse settings</button>
     <button class="btn sm" id="rCli">Copy CLI</button>`;
+  $("#rExport").onclick = e => ExportMenu.open(e.currentTarget, rec);
   $("#rEdit").onclick = () => useAsInput(rec.file);
   if ($("#rFixText")) $("#rFixText").onclick = () => startFixText(rec);
   $("#rReuse").onclick = () => prefill({ ...rec, input_image: null });
@@ -723,12 +725,12 @@ function showResult(rec) {
 function showAnimResult(rec) {
   const src = "/" + rec.file + "?t=" + Date.now(), name = rec.file.split("/").pop();
   $("#stage").innerHTML = `<img src="${esc(src)}" alt="Animated GIF">`;
-  $("#stage img").onclick = () => lightbox(src, metaHTML(rec));
+  $("#stage img").onclick = () => openLb(rec);
   renderStrip(rec.frames, rec.frames.length);
   $("#resultMeta").innerHTML = `
     <span class="tag">${esc(name)}</span><span class="tag">${rec.frames.length} frames</span><span class="tag">${rec.kb} KB</span>
     ${rec.seconds ? `<span class="tag">${rec.seconds}s</span>` : ""}
-    <a class="btn sm" href="${esc(src)}" download="${esc(name)}">Download</a>
+    <button class="btn sm" id="rExport" aria-haspopup="menu" aria-expanded="false">Export ▾</button>
     <button class="btn sm" id="rReuse">Reuse settings</button>
     <button class="btn sm" id="rCli">Copy CLI</button>
     <span class="rebuild">
@@ -738,6 +740,7 @@ function showAnimResult(rec) {
         `<option value="${v}" ${String(rec.width || "") === v ? "selected" : ""}>${l} px</option>`).join("")}</select>
       <button class="btn sm" id="rbGo" title="Re-assemble the GIF from the same frames, nothing is regenerated">Rebuild GIF</button>
     </span>`;
+  $("#rExport").onclick = e => ExportMenu.open(e.currentTarget, rec);
   $("#rReuse").onclick = () => { prefill(rec); scrollTo({ top: 0, behavior: "smooth" }); };
   $("#rCli").onclick = () => copy(cliCommand(rec), "Commands copied");
   $("#rbGo").onclick = async () => {
@@ -757,6 +760,11 @@ async function loadHistory(goFirst) {
   if (goFirst) histPage = 1;
   renderHistory();
 }
+// the full-size view of a generated image, with Export ▾ above its details
+function openLb(rec) {
+  lightbox("/" + rec.file, `<p class="lbtools"><button type="button" class="btn sm" id="lbExport" aria-haspopup="menu" aria-expanded="false">Export ▾</button></p>` + metaHTML(rec));
+  $("#lbExport").onclick = e => ExportMenu.open(e.currentTarget, rec);
+}
 function renderHistory() {
   const items = histItems;
   $("#histCount").textContent = items.length ? `· ${items.length}` : "";
@@ -772,6 +780,7 @@ function renderHistory() {
         <div class="prompt">${esc(r.prompt)}</div>
         <div class="chips">${r.model ? `<span class="tag">${esc(shortName(r.model))}</span>` : ""}<span class="tag">${esc(r.size)}</span>${r.kind === "animation" ? `<span class="tag">${r.fps} fps</span>` : ""}${r.seconds ? `<span class="tag">${r.seconds}s</span>` : ""}</div>
         <div class="actions">
+          <button class="btn sm" data-a="export" data-i="${i}" aria-haspopup="menu" aria-expanded="false">Export ▾</button>
           <button class="btn sm" data-a="reuse" data-i="${i}">Reuse</button>
           ${r.kind === "animation" ? `<button class="btn sm" data-a="open" data-i="${i}">Open</button>` : `<button class="btn sm" data-a="edit" data-i="${i}">Edit</button>
           <button class="btn sm" data-a="vary" data-i="${i}" title="Variations: same prompt, 4 new seeds">×4</button>
@@ -783,7 +792,8 @@ function renderHistory() {
   $("#history").onclick = e => {
     const t = e.target.closest("[data-i]"); if (!t) return;
     const r = items[+t.dataset.i];
-    if (t.classList.contains("thumb")) return lightbox("/" + r.file, metaHTML(r));
+    if (t.classList.contains("thumb")) return openLb(r);
+    if (t.dataset.a === "export") return ExportMenu.open(t, r);
     if (t.dataset.a === "reuse") { prefill({ ...r, input_image: null }); scrollTo({ top: 0, behavior: "smooth" }); }
     if (t.dataset.a === "edit") useAsInput(r.file);
     if (t.dataset.a === "fixtext") { startFixText(r); scrollTo({ top: 0, behavior: "smooth" }); }
