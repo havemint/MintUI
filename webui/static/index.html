@@ -509,8 +509,11 @@ function showCompare(order, recs) {
         <button type="button" class="btn sm" data-use="${k}"${m === model ? " disabled" : ""}>${m === model ? "Selected" : "Use this model"}</button></figcaption></figure>`
     : `<figure class="cmptile skipped"><div class="cmpnone">Stopped</div><figcaption><b>${esc(shortName(m.id))}</b></figcaption></figure>`; }).join("")}</div>`;
   const first = recs.find(Boolean);
+  const done = recs.filter(Boolean);
   $("#resultMeta").innerHTML = first ? `<span class="tag">seed ${first.seed}</span><span class="tag">${esc(first.size)}</span>
+    ${done.length > 1 ? `<button type="button" class="btn sm" id="cmpSave" title="The results next to each other with the model names, as one PNG">Save as one image</button>` : ""}
     <span class="hint">Same prompt and seed. Click an image to see it full size.</span>` : "";
+  if ($("#cmpSave")) $("#cmpSave").onclick = () => ExportMenu.download(done.map(r => r.file), "png", "grid");
   $("#stage").onclick = async e => {
     const img = e.target.closest("img[data-k]"); if (img) return openLb(recs[+img.dataset.k]);
     const u = e.target.closest("[data-use]"); if (!u) return;
