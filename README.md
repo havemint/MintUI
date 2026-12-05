@@ -84,6 +84,10 @@ engine/stable-diffusion.cpp/build/bin/sd-server --listen-ip 127.0.0.1 --listen-p
 python3 webui/server.py      # optional, http://127.0.0.1:7860
 ```
 
+In the web UI, **Export ▾** on each image downloads it as PNG (with its prompt and settings inside), small WebP, JPG,
+a 1200×630 link preview, Instagram 4:5 or a favicon set, turns GIFs into MP4/WebM, or copies the image.
+Dropping a MintUI PNG back on the page offers to load its settings.
+
 Run only one sd-server at a time. Neither the server nor the web UI has a login: keep both on 127.0.0.1. To reach the
 server from another machine, use `--api-key-file <file>` (clients then send `Authorization: Bearer <key>`); the web UI
 is meant for this machine only.
