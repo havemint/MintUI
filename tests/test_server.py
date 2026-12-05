@@ -216,6 +216,14 @@ class ExportTest(unittest.TestCase):
         rows = list(csv.DictReader(io.StringIO(z.read("prompts.csv").decode("utf-8-sig"))))
         self.assertEqual([r["prompt"] for r in rows], ['a fox, "quoted"'] * 2)
 
+    def test_saved_settings_join_sdcpp_text(self):   # what generate() writes into each new PNG
+        import json
+        src = self.E.png_set_texts(self.png.read_bytes(), {"parameters": "a fox\nSteps: 4, Seed: 7"})
+        out = self.E.png_set_texts(src, {"mintui": json.dumps(self.E.mintui_settings(self.rec))}, keep_others=True)
+        t = self.E.png_texts(out)
+        self.assertEqual(t["parameters"], "a fox\nSteps: 4, Seed: 7")
+        self.assertEqual(json.loads(t["mintui"])["prompt"], self.rec["prompt"])
+
     def test_original_files_zip(self):
         import io, zipfile
         _, data, _ = self.E.export([(self.png, self.rec), (self.gif, None)], "original")

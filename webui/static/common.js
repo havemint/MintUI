@@ -165,3 +165,35 @@ function renderPager(el, { total, page, per, onPage, perOptions, onPer }) {
   const sel = el.querySelector(".pper"); if (sel) sel.onchange = () => onPer(+sel.value);
   return page;
 }
+
+// Settings carried inside a PNG: MintUI's "mintui" text chunk (JSON), else sd.cpp's "parameters" text.
+// Returns { prompt, model, modelFile, size, seed, steps, cfg } with what was found, or null.
+function readPngSettings(buf) {
+  const b = new Uint8Array(buf), v = new DataView(buf), texts = {};
+  if (b.length < 8 || b[0] !== 0x89 || b[1] !== 0x50) return null;
+  const dec = (s, e, utf8) => new TextDecoder(utf8 ? "utf-8" : "latin1").decode(b.subarray(s, e));
+  for (let i = 8; i + 12 <= b.length;) {
+    const n = v.getUint32(i), kind = dec(i + 4, i + 8), s = i + 8, e = s + n;
+    if (kind === "IDAT" || kind === "IEND") break;
+    if (kind === "tEXt" || kind === "iTXt") {
+      const z = b.indexOf(0, s), key = dec(s, z);
+      if (kind === "tEXt") texts[key] = dec(z + 1, e);
+      else if (b[z + 1] === 0) {   // uncompressed iTXt: flag, method, language\0, translated keyword\0, text
+        const l = b.indexOf(0, z + 3), t = b.indexOf(0, l + 1);
+        texts[key] = dec(t + 1, e, true);
+      }
+    }
+    i = e + 4;
+  }
+  if (texts.mintui) {
+    try {
+      const m = JSON.parse(texts.mintui);
+      return { prompt: m.prompt || "", model: m.model, seed: m.seed, steps: m.steps, cfg: m.cfg, size: m.w && m.h ? `${m.w}x${m.h}` : undefined };
+    } catch { /* fall through to parameters */ }
+  }
+  const p = texts.parameters; if (!p) return null;
+  const [prompt, ...rest] = p.split("\n"), line = rest.find(l => /Steps:|Seed:/.test(l)) || "";
+  const get = k => line.match(new RegExp(`(?:^|, )${k}: ([^,]+)`))?.[1]?.trim();
+  return { prompt: prompt.trim(), modelFile: get("Model"), seed: +get("Seed") || undefined, steps: +get("Steps") || undefined,
+           cfg: get("CFG scale") !== undefined ? +get("CFG scale") : undefined, size: get("Size") };
+}

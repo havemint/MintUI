@@ -324,6 +324,9 @@ def generate(req):
     if used_seed is not None: seed = used_seed
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     out = unique_name(req.get("filename") or f"img-{stamp}", req.get("folder"))
+    # the settings, so dropping the file back on the page restores them (no paths in it)
+    png = export.png_set_texts(png, {"mintui": json.dumps(export.mintui_settings(
+        {"prompt": prompt, "model": model["id"], "size": size, "seed": seed, "steps": steps, "cfg": cfg}), ensure_ascii=False)}, keep_others=True)
     out.write_bytes(png)
     rec = {"file": str(out.relative_to(ROOT)), "model": model["id"], "prompt": prompt, "size": size, "steps": steps,
            "cfg": cfg, "seed": seed, "input": input_label, "seconds": elapsed,
