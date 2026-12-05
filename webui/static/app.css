@@ -609,3 +609,10 @@ input.mininum { width: 64px; padding: 4px 6px; font-size: 13px; }
   font-size: 12px; color: var(--muted); cursor: pointer; }
 .xmenu .xkeep input { width: auto; margin: 0; }
 .lbtools { margin: 0 0 10px; }
+
+/* dropped PNG with settings */
+dialog.dropask { width: min(560px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; background: var(--panel); color: inherit; }
+dialog.dropask::backdrop { background: rgba(10, 10, 10, .5); }
+dialog.dropask h2 { margin: 0 0 10px; font-size: 18px; }
+dialog.dropask .dprompt { margin: 0 0 6px; font-size: 14px; }
+dialog.dropask .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
