@@ -35,6 +35,10 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # python -I leaves the script's folder out
+import export  # noqa: E402  (webui/export.py)
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 STATIC = HERE / "static"
@@ -330,6 +334,24 @@ def generate(req):
     return rec
 
 
+def export_request(req):
+    """POST /api/export -> (filename, bytes, content type). files: paths as history lists them (gen/...)."""
+    files = req.get("files")
+    if not isinstance(files, list) or not files: raise ValueError("Choose at least one image")
+    if len(files) > export.MAX_FILES: raise ValueError(f"At most {export.MAX_FILES} images at a time")
+    recs = {r["file"]: r for r in _history_records()}
+    names = {m["id"]: m["title"] for m in catalog()}
+    items = []
+    for f in files:
+        p = safe_gen_path(str(f))
+        if not p or p.suffix.lower() not in (".png", ".gif", ".jpg", ".jpeg", ".webp"): raise ValueError(f"No such image: {str(f)[:80]}")
+        rec = recs.get(str(f).lstrip("/"))
+        if rec: rec = {**rec, "label": names.get(rec.get("model"), rec.get("model") or "")}
+        items.append((p, rec))
+    return export.export(items, str(req.get("format") or "png"), str(req.get("preset") or "original"),
+                         str(req.get("details") or "keep"), grid_labels=True)
+
+
 def _history_records():
     recs = []
     if HISTORY.exists():
@@ -491,6 +513,9 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/cancel": return self.send(200, cancel())
             if path == "/api/delete": return self.send(200, delete_item(req))
             if path == "/api/clear": return self.send(200, clear_history())
+            if path == "/api/export":
+                name, data, ctype = export_request(req)
+                return self.send(200, data, ctype, {"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
             if path == "/api/config":
                 host = str(req.get("sd_host") or CFG["sd_host"]).strip()
                 if not SEC["allow_remote_sd"] and not is_loopback(host):
