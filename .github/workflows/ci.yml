@@ -1,7 +1,7 @@
 # Runs scripts/check.sh (shellcheck, ruff, node --check, JSON, model pins, version labels,
 # file sizes, secrets, server tests) on every push to dev and main and every pull request.
 # Day-to-day work goes to dev; main only gets releases, through a pull request from dev.
-# No GPU, engine or models needed.
+# No GPU, engine or models needed; ffmpeg is installed for the export tests.
 name: CI
 on:
   push:
@@ -30,9 +30,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - name: Install the linters
+      - name: Install the linters and ffmpeg
         run: |
-          sudo apt-get install -y -qq shellcheck
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck ffmpeg   # ffmpeg: the export tests
           pip install --disable-pip-version-check ruff==0.17.6
       - name: Run all checks
         run: scripts/check.sh
