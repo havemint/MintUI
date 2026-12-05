@@ -164,5 +164,78 @@ class FilesTest(unittest.TestCase):
         self.assertIn("CPU only", rows[1])
 
 
+class ExportTest(unittest.TestCase):
+    """webui/export.py: formats, sizes, details in the file, ZIP, favicon, grid and GIF to video."""
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        sys.path.insert(0, str(ROOT / "webui"))
+        import export, server
+        cls.E, cls.server, cls.tmp = export, server, pathlib.Path(tempfile.mkdtemp())
+        ff = lambda *a: subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *a], check=True)
+        cls.png, cls.gif = cls.tmp / "a.png", cls.tmp / "a.gif"
+        ff("-f", "lavfi", "-i", "testsrc2=s=640x480", "-frames:v", "1", str(cls.png))
+        cls.png.write_bytes(export.png_set_texts(cls.png.read_bytes(), {"parameters": "a fox\nSeed: 7"}))
+        ff("-f", "lavfi", "-i", "testsrc2=s=320x240:r=5", "-t", "1", str(cls.gif))
+        cls.rec = {"prompt": "a fox, \"quoted\"", "model": "flux2-klein-9b", "size": "640x480", "seed": 7, "steps": 4, "cfg": 1, "file": "gen/x.png"}
+
+    @classmethod
+    def tearDownClass(cls):
+        import shutil
+        shutil.rmtree(cls.tmp)
+
+    def probe(self, data, ext):
+        p = self.tmp / f"probe.{ext}"; p.write_bytes(data)
+        out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height",
+                              "-of", "csv=p=0", str(p)], capture_output=True, text=True, check=True).stdout.strip()
+        codec, w, h = out.split(",")
+        return codec, int(w), int(h)
+
+    def test_formats_and_sizes(self):
+        for fmt, preset, want in [("png", "original", ("png", 640, 480)), ("webp", "web", ("webp", 640, 480)),
+                                  ("jpg", "og", ("mjpeg", 1200, 630)), ("webp", "instagram", ("webp", 1080, 1350))]:
+            name, data, ctype = self.E.export([(self.png, self.rec)], fmt, preset)
+            self.assertEqual(self.probe(data, fmt), want, (fmt, preset))
+            self.assertTrue(name.endswith("." + fmt)); self.assertEqual(ctype, self.E.FORMATS[fmt])
+
+    def test_details_in_png(self):
+        _, kept, _ = self.E.export([(self.png, self.rec)], "png", "original", "keep")
+        texts = self.E.png_texts(kept)
+        self.assertEqual(json.loads(texts["mintui"])["prompt"], 'a fox, "quoted"')
+        self.assertIn("parameters", texts)
+        _, gone, _ = self.E.export([(self.png, self.rec)], "png", "web", "remove")
+        self.assertEqual(self.E.png_texts(gone), {})
+        self.assertNotIn(b"tEXt", gone); self.assertNotIn(b"iTXt", gone)
+
+    def test_zip_and_csv(self):
+        import csv, io, zipfile
+        name, data, ctype = self.E.export([(self.png, self.rec), (self.png, self.rec), (self.gif, None)], "webp", "web")
+        self.assertEqual(ctype, "application/zip")
+        z = zipfile.ZipFile(io.BytesIO(data))
+        self.assertEqual(sorted(z.namelist()), ["a-web-2.webp", "a-web-3.webp", "a-web.webp", "prompts.csv"])   # same names get -2, -3
+        rows = list(csv.DictReader(io.StringIO(z.read("prompts.csv").decode("utf-8-sig"))))
+        self.assertEqual([r["prompt"] for r in rows], ['a fox, "quoted"'] * 2)
+
+    def test_favicon(self):
+        import io, zipfile
+        _, data, _ = self.E.export([(self.png, None)], preset="favicon")
+        z = zipfile.ZipFile(io.BytesIO(data))
+        self.assertIn("favicon.ico", z.namelist()); self.assertIn("apple-touch-icon.png", z.namelist())
+        ico = z.read("favicon.ico")
+        self.assertEqual(ico[:6], b"\0\0\1\0\3\0")   # an icon with 3 images
+        self.assertEqual(self.probe(z.read("icon-512.png"), "png"), ("png", 512, 512))
+
+    def test_grid_and_video(self):
+        _, data, _ = self.E.export([(self.png, {"label": "Qwen: 'x' 100%"}), (self.png, {"label": "b"}), (self.png, None)], preset="grid", grid_labels=True)
+        self.assertEqual(self.probe(data, "png"), ("png", 1536, 512))
+        _, mp4, _ = self.E.export([(self.gif, None)], "mp4")
+        self.assertEqual(self.probe(mp4, "mp4"), ("h264", 320, 240))
+        with self.assertRaises(self.E.ExportError): self.E.export([(self.png, None)], "mp4")
+
+    def test_endpoint_refuses_paths_outside_gen(self):
+        for bad in (["../models.json"], ["/etc/passwd"], ["gen/../webui/server.py"], []):
+            with self.assertRaises(ValueError, msg=bad): self.server.export_request({"files": bad})
+
+
 if __name__ == "__main__":
     unittest.main()
