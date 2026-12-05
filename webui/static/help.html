@@ -198,6 +198,7 @@
       <figure class="shot"><img src="help/history.webp" alt="History cards with Reuse, Edit, ×4 and CLI buttons and a delete button on each image"></figure>
       <p>Everything made in the web UI, newest first, 15 per page. On each card:</p>
       <ul>
+        <li><b>Export ▾</b> downloads the image in another format or size, or copies it (see <a href="#export">Download, copy and export</a>).</li>
         <li><b>Reuse</b> loads its prompt and settings into the form.</li>
         <li><b>Edit</b> uses the image as the input for an edit.</li>
         <li><b>×4</b> makes four variations: same prompt, four new seeds.</li>
@@ -207,6 +208,23 @@
       </ul>
       <p><b>Clear history</b>, next to the heading, deletes everything listed in History, with its files. Other files in the folder are left alone. Neither can be undone, and both wait while an image is being generated.</p>
       <p>The files are in <code>gen/web-ui/</code> in the MintUI folder (<code>mintui/</code>); GIFs and their frames are in a subfolder named after the GIF. Deleting a file there by hand also removes it from History.</p>
+
+      <h2 id="export">Download, copy and export</h2>
+      <p><b>Export ▾</b> is under each new image, on each History card and in the full-size view. Nothing leaves this machine.</p>
+      <table>
+        <tr><th>Item</th><th>What you get</th></tr>
+        <tr><td>PNG</td><td>Full quality, with its prompt and settings inside the file</td></tr>
+        <tr><td>Small for the web</td><td>WebP, at most 1024 px, about a tenth of the size</td></tr>
+        <tr><td>JPG</td><td>For apps that don't take PNG or WebP</td></tr>
+        <tr><td>Copy image</td><td>Puts the image on the clipboard, to paste into a chat, document or design app</td></tr>
+        <tr><td>Link preview</td><td>1200×630 JPG, the size sites use for link previews (Open Graph)</td></tr>
+        <tr><td>Instagram 4:5</td><td>1080×1350 JPG</td></tr>
+        <tr><td>Favicon set</td><td>Square images only: a ZIP with <code>favicon.ico</code>, the PNG sizes phones and browsers ask for, a <code>site.webmanifest</code> and the HTML to paste into a page</td></tr>
+        <tr><td>MP4 / WebM video</td><td>GIFs only: much smaller, and plays on sites that don't animate GIFs</td></tr>
+        <tr><td>Share…</td><td>On phones and tablets: the device's share menu</td></tr>
+      </table>
+      <p>Link preview, Instagram and favicon crop from the centre; nothing is stretched. <b>Keep prompt and settings in PNG files</b>, at the bottom of the menu, is on by default; turn it off to share PNGs without them. JPG, WebP and video never carry them. After <a href="#choosing-a-model">Compare all models</a>, <b>Save as one image</b> puts the results side by side with the model names.</p>
+      <p><b>Load settings from an image.</b> Drop, paste or pick a PNG made here and MintUI asks whether to load its prompt, model, size, seed and steps, or to use it as the input image. PNGs from stable-diffusion.cpp on the command line work too.</p>
 
       <h2 id="examples-page">Examples page</h2>
       <figure class="shot"><img src="help/examples.webp" alt="Examples page with category chips and example cards"></figure>
