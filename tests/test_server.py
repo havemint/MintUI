@@ -147,6 +147,17 @@ class FilesTest(unittest.TestCase):
         self.assertEqual([d["device"] for d in devs], ["GPU A", "GPU B"])
         self.assertEqual(devs[0]["driver"], "NVIDIA 580")
 
+    def test_benchmark_large_suite(self):
+        sys.path.insert(0, str(ROOT / "cli"))
+        import mint_bench
+        ids = [c[0] for c in mint_bench.ALL]
+        self.assertEqual(len(ids), len(set(ids)))
+        large = mint_bench.SUITES["large"]
+        self.assertTrue(all(c[0] in ids for c in large))
+        self.assertTrue(large[-1][3].startswith("4096"), "4K runs last: a card without the memory may lose its GPU there")
+        sizes = {c[0]: c[3] for c in mint_bench.ALL}
+        self.assertEqual(sizes["t2i-1024"], "1024x1024")   # the same case id means the same image in every suite
+
     def test_bench_table_merges_reports(self):
         import tempfile
         doc = {"tool": "mint-bench", "schema": 2, "engine": {"backend": "vulkan"}, "date": "2026-12-04T00:00:00+00:00",

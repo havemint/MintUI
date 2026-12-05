@@ -43,6 +43,16 @@ QUICK = [("t2i-768", KLEIN, "txt2img", "768x768", None), ("t2i-1024", KLEIN, "tx
          ("edit-768", KLEIN, "edit", "768x768", "t2i-768"), ("edit-1024", KLEIN, "edit", "1024x1024", "t2i-1024")]
 FULL = QUICK + [("zimage-1024", "z-image-turbo", "txt2img", "1024x1024", None),
                 ("qwen-1024x640", "qwen-image", "txt2img", "1024x640", None)]
+# Large images: the 1024 cases again (to compare on the same machine), then 2K, then 4K last, since a card without the
+# memory for 4K may lose its GPU there. Above 1 MP the VAE decodes in tiles (see generate).
+LARGE = [("t2i-1024", KLEIN, "txt2img", "1024x1024", None), ("zimage-1024", "z-image-turbo", "txt2img", "1024x1024", None),
+         ("t2i-2048", KLEIN, "txt2img", "2048x2048", None), ("zimage-2048", "z-image-turbo", "txt2img", "2048x2048", None),
+         ("qwen-1024x640", "qwen-image", "txt2img", "1024x640", None), ("qwen-2048x1280", "qwen-image", "txt2img", "2048x1280", None),
+         ("t2i-4096", KLEIN, "txt2img", "4096x4096", None), ("zimage-4096", "z-image-turbo", "txt2img", "4096x4096", None)]
+SUITES = {"quick": QUICK, "full": FULL, "large": LARGE}
+ALL = list({c[0]: c for c in FULL + LARGE}.values())
+TILE_ABOVE = 1024 * 1024   # pixels; larger images decode in 512 px VAE tiles
+LARGE_LIMIT_S = 900        # large suite: a run that takes longer is cancelled and recorded as too slow
 
 
 # ---------------------------------------------------------------- system info (nothing personal)
@@ -181,18 +191,19 @@ class MemPeak:
 
 
 # ---------------------------------------------------------------- one image through the native job API
-def generate(base, d, mid, size, image=None, gpu_list=()):
+def generate(base, d, mid, size, image=None, gpu_list=(), limit_s=None):
     m = d["models"][mid]
     w, h = (int(x) for x in size.split("x"))
     body = {"prompt": EDIT if image else PROMPT, "width": w, "height": h, "seed": SEED, "output_format": "png",
             "sample_params": {"sample_steps": m["recipe"]["steps"], "guidance": {"txt_cfg": m["recipe"]["cfg"]}},
             "model": selection(d, mid)}
     if image: body["ref_images"] = [base64.b64encode(image).decode()]
+    if w * h > TILE_ABOVE: body["vae_tiling_params"] = {"enabled": True, "tile_size_w": 512, "tile_size_h": 512}
 
     def call(path, payload=None):
         req = urllib.request.Request(base + path, data=None if payload is None else json.dumps(payload).encode(),
                                      headers={"Content-Type": "application/json"} if payload is not None else {})
-        with urllib.request.urlopen(req, timeout=60) as r: return json.load(r)
+        with urllib.request.urlopen(req, timeout=120) as r: return json.load(r)
 
     with MemPeak(gpu_list) as mem:
         t0 = time.perf_counter()
@@ -201,6 +212,9 @@ def generate(base, d, mid, size, image=None, gpu_list=()):
             while True:
                 j = call(job["poll_url"])
                 if j["status"] in ("completed", "failed", "cancelled"): break
+                if limit_s and time.perf_counter() - t0 > limit_s:
+                    call(f"/sdcpp/v1/jobs/{job['id']}/cancel", {})
+                    raise RuntimeError(f"took over {limit_s // 60} minutes, cancelled")
                 time.sleep(0.1)
         except KeyboardInterrupt:
             try: call(f"/sdcpp/v1/jobs/{job['id']}/cancel", {})
@@ -241,9 +255,11 @@ def main():
         epilog="""suites:
   quick  FLUX.2 klein 9B: text to image and edit, 768x768 and 1024x1024 (about 4-5 min on the reference machine)
   full   quick + Z-Image Turbo 1024x1024 and Qwen Image 1024x640, if installed (Qwen loading alone can take minutes)
+  large  klein 9B and Z-Image at 1024, 2048 and 4096, Qwen at 1024x640 and 2048x1280 (4K needs a big GPU and
+         takes minutes per image; a case that fails is recorded and the rest go on)
 
 Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a table is printed.""")
-    ap.add_argument("--suite", choices=("quick", "full"), default="quick")
+    ap.add_argument("--suite", choices=tuple(SUITES), default="quick")
     ap.add_argument("--runs", type=int, default=2, help="timed runs per case after the first (default: 2)")
     ap.add_argument("--only", nargs="*", metavar="CASE", help="run only these case ids (e.g. t2i-768)")
     ap.add_argument("-o", "--out", help="JSON file (default: gen/bench/bench-<date>.json)")
@@ -261,12 +277,12 @@ Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a
         try: urllib.request.urlopen(base + "/v1/models", timeout=5).close()
         except OSError as e: sys.exit(f"Cannot reach sd-server at {a.host}:{a.port} ({getattr(e, 'reason', e)})")
     local = a.host in ("127.0.0.1", "localhost", "::1")
-    cases = FULL if a.suite == "full" else QUICK
+    cases = SUITES[a.suite]
     if a.only:
-        unknown = set(a.only) - {c[0] for c in FULL}
-        if unknown: sys.exit(f"Unknown case(s): {', '.join(sorted(unknown))}. Cases: {', '.join(c[0] for c in FULL)}")
-        need = set(a.only) | {c[4] for c in FULL if c[0] in a.only and c[4]}
-        cases = [c for c in FULL if c[0] in need]
+        unknown = set(a.only) - {c[0] for c in ALL}
+        if unknown: sys.exit(f"Unknown case(s): {', '.join(sorted(unknown))}. Cases: {', '.join(c[0] for c in ALL)}")
+        need = set(a.only) | {c[4] for c in ALL if c[0] in a.only and c[4]}
+        cases = [c for c in ALL if c[0] in need]
     skipped = [c[0] for c in cases if c[1] not in d["models"] or not available(d, c[1], files)]
     cases = [c for c in cases if c[0] not in skipped]
     if not cases: sys.exit("None of the benchmark models is installed")
@@ -293,11 +309,17 @@ Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a
                 secs, png, mem = generate(base, d, mid, size, image, gpu_list)
                 r["first_s"] = round(secs, 2); warmed.add(mid)
             times, hashes, peak_v, peak_g, peak_r, peak_s = [], set(), 0, 0, 0, 0
-            for k in range(a.runs):
-                print(f"  {cid}: run {k + 1}/{a.runs}…", file=sys.stderr, flush=True)
-                secs, png, mem = generate(base, d, mid, size, image, gpu_list)
-                times.append(round(secs, 2)); hashes.add(hashlib.sha256(png).hexdigest())
-                peak_v, peak_g, peak_r, peak_s = max(peak_v, mem.vram), max(peak_g, mem.gtt), max(peak_r, mem.ram), max(peak_s, mem.rss)
+            try:
+                for k in range(a.runs):
+                    print(f"  {cid}: run {k + 1}/{a.runs}…", file=sys.stderr, flush=True)
+                    secs, png, mem = generate(base, d, mid, size, image, gpu_list,
+                                              LARGE_LIMIT_S if a.suite == "large" else None)
+                    times.append(round(secs, 2)); hashes.add(hashlib.sha256(png).hexdigest())
+                    peak_v, peak_g, peak_r, peak_s = max(peak_v, mem.vram), max(peak_g, mem.gtt), max(peak_r, mem.ram), max(peak_s, mem.rss)
+            except RuntimeError as e:
+                if a.suite != "large": raise
+                print(f"  {cid}: failed ({e}); going on", file=sys.stderr)   # e.g. not enough GPU memory for 4K
+                results.append({**r, "failed": str(e)[:200]}); continue
             images[cid] = png
             r.update(times_s=times, median_s=round(statistics.median(times), 2), repeatable=len(hashes) == 1,
                      sha256=sorted(hashes)[0], gpu_mem_used_gib=gib(peak_v), gtt_used_gib=gib(peak_g),
@@ -326,6 +348,8 @@ Results go to gen/bench/bench-<date>.json (no hostname, username or paths) and a
           f"{s.get('ram_gib', '?')} GiB RAM · {s.get('os', '?')} · {doc['engine']['backend'] or '?'} · sd.cpp {doc['engine']['sdcpp_commit'] or '?'}")
     print("\n| Case | Model | Size | Steps | Median | First run | GPU memory in use* | RAM in use* | sd-server RAM |\n|---|---|---|---|---|---|---|---|---|")
     for r in results:
+        if r.get("failed"):
+            print(f"| {r['case']} | {r['model']} {r['quant'] or ''} | {r['size']} | {r['steps']} | failed | - | - | - | - |"); continue
         print(f"| {r['case']} | {r['model']} {r['quant'] or ''} | {r['size']} | {r['steps']} | {fmt(r['median_s'])} | "
               f"{fmt(r['first_s'])} | {str(r['gpu_mem_used_gib']) + ' GiB' if r['gpu_mem_used_gib'] else '-'} | "
               f"{str(r['ram_used_gib']) + ' GiB' if r.get('ram_used_gib') else '-'} | "

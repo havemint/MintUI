@@ -2,7 +2,7 @@
 # mint-gen, mint-anim and mint-bench: clients for sd-server. Source this from bash or zsh:  source cli/mint.sh
 # Then: mint-gen "prompt" out.png [-m model] [-i input.png] [-r 1024x1024] [-S seed]   (mint-gen --help)
 #       mint-anim "base prompt" "frame 2 change" [...] -o out.gif [--from first|prev|new]   (mint-anim --help)
-#       mint-bench [--suite quick|full] [--runs 2]   (mint-bench --help)
+#       mint-bench [--suite quick|full|large] [--runs 2]   (mint-bench --help)
 #       mintui      the desktop app window (mintui --help)
 # The work is done by cli/mint_gen.py, cli/mint_anim.py and cli/mint_bench.py; this file only defines the shell functions.
 

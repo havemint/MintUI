@@ -67,6 +67,11 @@ scripts/remote-bench.sh -i ~/.ssh/mintui_rent -p 41234 \
   --profile extra --note "vast.ai, RTX 3060 12 GB, container" root@ssh5.vast.ai
 ```
 
+For large images (2048 and 4096 px; the 1024 cases run again so the numbers compare on the same machine) add
+`--suite large`. 4K needs a lot of GPU memory and minutes per image: a case that fails or takes over 15 minutes is
+recorded as failed and the rest go on. Rent the fastest cards first and stop going down the list once 4K, then 2K,
+no longer works.
+
 For the 8 GB card use `--profile lite`. For the CPU-only machine use
 `--profile lite --backend cpu --suite quick`.
 
