@@ -34,6 +34,8 @@
           <span id="modelVal" hidden></span>
         </div>
         <div class="hint advonly" id="modelHint"></div>
+        <label class="cmpbox advonly" id="cmpBox"><input type="checkbox" id="compare"> Compare all models
+          <span class="hint" id="cmpHint">Same prompt, size and seed on each model, side by side.</span></label>
       </div>
 
       <section class="fsec">
@@ -177,6 +179,8 @@ function updateSummary() {
   else if (input) bits.push("edit");
   if (model) bits.unshift(shortName(model.id));
   if ($("#style").value) bits.push($("#style").selectedOptions[0].textContent.replace("Style: ", ""));
+  if (comparing()) { bits.shift(); bits.unshift(`${MODELS.length} models`); }
+  syncCompare();
   if (steps !== (model?.steps ?? 4) || cfg !== (model?.cfg ?? 1)) bits.push(`${steps} steps · CFG ${cfg}`);
   $("#goSum").textContent = bits.join(" · ");
   syncLevel();
@@ -321,7 +325,7 @@ $("#model").onchange = async () => {
 
 // ---- mode: single image or animated GIF ----
 let mode = "image", frames = [];
-const goLabel = () => mode === "anim" ? "Generate GIF" : input ? "Edit image" : "Generate";
+const goLabel = () => mode === "anim" ? "Generate GIF" : input ? "Edit image" : comparing() ? "Compare" : "Generate";
 const FRAME_MODES = [["prev", "Edit previous frame"], ["first", "Edit frame 1"], ["new", "New image, same seed"]];
 function setMode(m) {
   mode = m;
@@ -449,6 +453,7 @@ $("#form").onsubmit = async e => {
   }
   if (input && !(await ensureEdit())) return;
   if ($("#style").value) prompt += ", " + $("#style").value;
+  if (comparing()) return runCompare({ prompt, size: `${$("#w").value}x${$("#h").value}` });
   const count = Math.max(1, Math.min(12, +$("#count").value || 1));
   const base = {
     prompt, size: `${$("#w").value}x${$("#h").value}`, steps: +$("#steps").value, cfg: +$("#cfg").value, model: model?.id,
@@ -473,6 +478,68 @@ $("#form").onsubmit = async e => {
     $("#resultMeta").innerHTML = `<a href="help.html#troubleshooting">Troubleshooting</a>`;
   } finally { running = false; $("#go").disabled = false; stopProgress(); }
 };
+
+// ---- compare: the same prompt, size and seed on every installed model, shown side by side ----
+const comparing = () => $("#compare").checked && mode === "image" && !input && MODELS.length > 1;
+function syncCompare() {
+  const can = mode === "image" && !input && MODELS.length > 1;
+  $("#cmpBox").classList.toggle("off", !can); $("#compare").disabled = !can;
+  $("#cmpBox").classList.toggle("inuse", $("#compare").checked);
+  $("#countBox").hidden = mode === "anim" || comparing();
+  if (!comparing()) return $("#cmpHint").textContent = can ? "Same prompt, size and seed on each model, side by side."
+    : input ? "Not with an input image: only one model can edit." : "Needs more than one model installed.";
+  const size = `${$("#w").value}x${$("#h").value}`;
+  const secs = MODELS.reduce((a, m) => a + rawEstimate(size, m.steps, m), 0);
+  $("#cmpHint").textContent = `Runs ${MODELS.length} images (≈ ${fmtS(secs)}, plus loading each model). Each model uses its own steps and CFG.`;
+}
+$("#compare").onchange = () => { updateSummary(); $("#go").textContent = goLabel(); };
+function compareStrip(order, recs) {
+  $("#strip").hidden = false;
+  $("#strip").innerHTML = order.map((m, k) => recs[k]
+    ? `<button type="button" class="sf" data-k="${k}" title="${esc(shortName(m.id))}"><img src="/${esc(recs[k].file)}" alt=""><span>${esc(shortName(m.id))}</span></button>`
+    : `<div class="sf empty"><span>${esc(shortName(m.id))}</span></div>`).join("");
+  $("#strip").onclick = e => { const b = e.target.closest("[data-k]"); if (b) lightbox("/" + recs[+b.dataset.k].file, metaHTML(recs[+b.dataset.k])); };
+}
+function showCompare(order, recs) {
+  stopProgress(); $("#strip").hidden = true;
+  $("#stage").innerHTML = `<div class="cmpgrid">${order.map((m, k) => { const r = recs[k]; return r ? `
+    <figure class="cmptile"><img src="/${esc(r.file)}" alt="${esc(shortName(m.id))}" data-k="${k}">
+      <figcaption><b>${esc(shortName(m.id))}</b><span class="tag">${r.seconds}s</span>
+        <button type="button" class="btn sm" data-use="${k}"${m === model ? " disabled" : ""}>${m === model ? "Selected" : "Use this model"}</button></figcaption></figure>`
+    : `<figure class="cmptile skipped"><div class="cmpnone">Stopped</div><figcaption><b>${esc(shortName(m.id))}</b></figcaption></figure>`; }).join("")}</div>`;
+  const first = recs.find(Boolean);
+  $("#resultMeta").innerHTML = first ? `<span class="tag">seed ${first.seed}</span><span class="tag">${esc(first.size)}</span>
+    <span class="hint">Same prompt and seed. Click an image to see it full size.</span>` : "";
+  $("#stage").onclick = async e => {
+    const img = e.target.closest("img[data-k]"); if (img) return lightbox("/" + recs[+img.dataset.k].file, metaHTML(recs[+img.dataset.k]));
+    const u = e.target.closest("[data-use]"); if (!u) return;
+    const m = order[+u.dataset.use];
+    try { await switchModel(m.id, { why: `${shortName(m.id)} selected` }); $("#compare").checked = false; $("#seed").value = recs[+u.dataset.use].seed; updateSummary(); showCompare(order, recs); }
+    catch (err) { toast(err.message); }
+  };
+}
+async function runCompare(base) {
+  const order = [model, ...MODELS.filter(m => m !== model)];   // the loaded model first: one model switch fewer
+  const seed0 = +$("#seed").value, seed = seed0 === -1 ? Math.floor(Math.random() * 2 ** 31) : seed0;
+  const tag = "cmp-" + Date.now().toString(36), recs = [];
+  running = true; stopAfter = false; $("#go").disabled = true;
+  try {
+    for (let k = 0; k < order.length && !stopAfter; k++) {
+      const m = order[k], own = m === model;
+      const req = { ...base, model: m.id, seed, compare: tag,
+                    steps: own ? +$("#steps").value : m.steps, cfg: own ? +$("#cfg").value : m.cfg };
+      if (k) compareStrip(order, recs);
+      recs[k] = await generateWhenFree(req, k, order.length, "Model");
+      await loadHistory(true);
+    }
+    showCompare(order, recs);
+    if (stopAfter && recs.length < order.length) toast(`Stopped after ${recs.length} of ${order.length} models`);
+  } catch (err) {
+    if (recs.length) showCompare(order, recs);
+    else { $("#stage").innerHTML = `<div class="err">⚠ ${esc(err.message)}</div>`; $("#resultMeta").innerHTML = `<a href="help.html#troubleshooting">Troubleshooting</a>`; }
+    toast(err.message);
+  } finally { running = false; $("#go").disabled = false; stopProgress(); }
+}
 
 // ---- animated GIF: generate frames one by one, then assemble ----
 async function runAnimation() {
@@ -535,13 +602,13 @@ function rawEstimate(size, steps, m = model) {
 }
 // ...then corrected by this model's own recent history on this machine.
 function estimate(req) {
-  const edit = !!(req.input_b64 || req.input_path);
-  const singles = histItems.filter(r => r.seconds && r.kind !== "animation" && r.model === model?.id);
+  const edit = !!(req.input_b64 || req.input_path), m = MODELS.find(x => x.id === req.model) || model;
+  const singles = histItems.filter(r => r.seconds && r.kind !== "animation" && r.model === m?.id);
   const recent = singles.filter(r => !!r.input === edit).slice(0, 12);
   const pool = recent.length >= 2 ? recent : [];
-  if (!pool.length) return rawEstimate(req.size, req.steps) * (edit ? 2 : 1);
-  const ratios = pool.map(r => r.seconds / rawEstimate(r.size, r.steps)).sort((a, b) => a - b);
-  return rawEstimate(req.size, req.steps) * ratios[Math.floor(ratios.length / 2)];
+  if (!pool.length) return rawEstimate(req.size, req.steps, m) * (edit ? 2 : 1);
+  const ratios = pool.map(r => r.seconds / rawEstimate(r.size, r.steps, m)).sort((a, b) => a - b);
+  return rawEstimate(req.size, req.steps, m) * ratios[Math.floor(ratios.length / 2)];
 }
 const fmt = s => s < 60 ? s.toFixed(1) + "s" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -567,7 +634,7 @@ function showProgress(i, n, req, unit = "Image") {
       </div>
     </div>`;
   $("#resultMeta").innerHTML = "";
-  if (unit !== "Frame") $("#strip").hidden = true;
+  if (unit !== "Frame" && unit !== "Model") $("#strip").hidden = true;
   if ($("#lStop")) $("#lStop").onclick = e => { stopAfter = true; e.target.textContent = "Stopping after this one"; e.target.disabled = true; };
   if (stopAfter && $("#lStop")) $("#lStop").disabled = true;
 
@@ -700,7 +767,7 @@ function renderHistory() {
   $("#history").innerHTML = items.length ? items.slice(off, off + HIST_PER).map((r, j) => { const i = off + j; return `
     <div class="card">
       <div class="thumb" data-i="${i}"><img loading="lazy" src="/${esc(r.file)}" alt=""><button type="button" class="tdel" data-a="del" data-i="${i}" title="Delete this ${r.kind === "animation" ? "GIF and its frames" : "image"}" aria-label="Delete">✕</button>${r.kind === "animation"
-        ? `<span class="badge">GIF · ${r.frames.length} frames</span>` : r.input ? `<span class="badge">edit</span>` : ""}</div>
+        ? `<span class="badge">GIF · ${r.frames.length} frames</span>` : r.compare ? `<span class="badge">compare</span>` : r.input ? `<span class="badge">edit</span>` : ""}</div>
       <div class="body">
         <div class="prompt">${esc(r.prompt)}</div>
         <div class="chips">${r.model ? `<span class="tag">${esc(shortName(r.model))}</span>` : ""}<span class="tag">${esc(r.size)}</span>${r.kind === "animation" ? `<span class="tag">${r.fps} fps</span>` : ""}${r.seconds ? `<span class="tag">${r.seconds}s</span>` : ""}</div>

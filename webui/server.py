@@ -325,6 +325,7 @@ def generate(req):
            "cfg": cfg, "seed": seed, "input": input_label, "seconds": elapsed,
            "created": dt.datetime.now().isoformat(timespec="seconds")}
     if req.get("frame_of"): rec["frame_of"] = str(req["frame_of"])[:80]
+    if req.get("compare"): rec["compare"] = NAME_RE.sub("", str(req["compare"]))[:40]   # one "compare all models" run
     with HISTORY.open("a") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     return rec
 
