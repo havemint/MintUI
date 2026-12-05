@@ -216,6 +216,14 @@ class ExportTest(unittest.TestCase):
         rows = list(csv.DictReader(io.StringIO(z.read("prompts.csv").decode("utf-8-sig"))))
         self.assertEqual([r["prompt"] for r in rows], ['a fox, "quoted"'] * 2)
 
+    def test_original_files_zip(self):
+        import io, zipfile
+        _, data, _ = self.E.export([(self.png, self.rec), (self.gif, None)], "original")
+        z = zipfile.ZipFile(io.BytesIO(data))
+        self.assertEqual(sorted(z.namelist()), ["a.gif", "a.png", "prompts.csv"])
+        self.assertEqual(z.read("a.gif"), self.gif.read_bytes())   # GIFs as they are
+        self.assertIn("mintui", self.E.png_texts(z.read("a.png")))
+
     def test_favicon(self):
         import io, zipfile
         _, data, _ = self.E.export([(self.png, None)], preset="favicon")
