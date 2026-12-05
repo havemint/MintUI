@@ -1,6 +1,6 @@
 // Export ▾: download an image in another format or size, copy it, or share it (phones). The files are made by
 // POST /api/export (webui/export.py). ExportMenu.open(button, rec) shows the menu under the button;
-// ExportMenu.download(files, format, preset) is also used by History's multi-select and the compare grid.
+// ExportMenu.download(files, format, preset) is also used by the compare grid.
 "use strict";
 const ExportMenu = (() => {
   const KEEP_KEY = "mintui.exportDetails";
