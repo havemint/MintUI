@@ -8,7 +8,7 @@
 #   --check              only the preflight: GPU, Vulkan, RAM, disk; installs nothing of MintUI
 #   --profile NAME       lite, standard, extra (default: extra, the full benchmark)
 #   --backend NAME       auto, vulkan, cpu (default: auto)
-#   --suite NAME         quick or full (default: full)
+#   --suite NAME         quick, full or large (default: full; large = 1024/2048/4096 images, needs a big GPU)
 #   --note TEXT          stored in the result, e.g. "vast.ai RTX 3060, container"
 #   --sd-port N          port for sd-server on the machine (default 8080; e.g. 18080 if Docker holds 8080)
 #   --fetch              only copy back the report of an earlier run (e.g. after your connection dropped)
@@ -38,7 +38,7 @@ done
 [ -n "$TARGET" ] || { echo "usage: scripts/remote-bench.sh [options] <user@host>  (--help)" >&2; exit 2; }
 case "$PROFILE" in lite|standard|extra) ;; *) echo "bad --profile: $PROFILE" >&2; exit 2 ;; esac
 case "$BACKEND" in auto|vulkan|cpu) ;; *) echo "bad --backend: $BACKEND" >&2; exit 2 ;; esac
-case "$SUITE" in quick|full) ;; *) echo "bad --suite: $SUITE" >&2; exit 2 ;; esac
+case "$SUITE" in quick|full|large) ;; *) echo "bad --suite: $SUITE" >&2; exit 2 ;; esac
 [[ "$SD_PORT" =~ ^[0-9]+$ ]] && [ "$SD_PORT" -ge 1024 ] && [ "$SD_PORT" -le 65535 ] || { echo "bad --sd-port: $SD_PORT (1024-65535)" >&2; exit 2; }
 
 SSH=(ssh -p "$PORT" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30)
