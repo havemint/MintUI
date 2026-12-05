@@ -148,13 +148,14 @@
 <script>
 header("index.html");
 
-const STYLES = {
-  "Risograph series": "risograph-style flat illustration, grainy print texture, limited palette of deep teal, burnt orange, cream and charcoal, bold simple shapes, soft paper texture, centered composition, no text",
-  "Studio product render": "studio product render, soft key light, seamless light grey background, 85mm lens, ultra detailed, no text",
-  "Flat web illustration": "flat modern illustration style, soft gradients, rounded shapes, palette of deep indigo, violet, warm coral and cream, subtle grain, clean and minimal, no text, no letters, no numbers",
-  "Line icon": "single black icon glyph centered on a plain white background, flat monochrome, uniform thick rounded stroke, geometric and minimal, simple silhouette, generous padding, no shading, no gradients, no text",
-};
-for (const [k, v] of Object.entries(STYLES)) $("#style").insertAdjacentHTML("beforeend", `<option value="${esc(v)}">Style: ${esc(k)}</option>`);
+// Style: a suffix added to the prompt so a set of images matches; the styles are in prompt-kit.json.
+fetch("prompt-kit.json").then(r => r.json()).then(kit => {
+  const groups = {};
+  for (const st of kit.styles || []) (groups[st.group] ||= []).push(st);
+  for (const [g, list] of Object.entries(groups))
+    $("#style").insertAdjacentHTML("beforeend", `<optgroup label="${esc(g)}">` +
+      list.map(st => `<option value="${esc(st.suffix)}">Style: ${esc(st.name)}</option>`).join("") + "</optgroup>");
+}).catch(() => {});
 $("#style").onchange = () => { $("#style").classList.toggle("set", !!$("#style").value); updateSummary(); };
 
 // live one-line summaries (Advanced + generate bar)
