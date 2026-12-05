@@ -250,8 +250,37 @@ function setInput(v) {
   $("#go").textContent = goLabel(); updateSummary();
   const c = $("#clearInput"); if (c) c.onclick = e => { e.preventDefault(); e.stopPropagation(); setInput(null); };
 }
+// A PNG made by MintUI (or sd.cpp) carries its settings: offer to load them instead of editing the image.
+function pngSettingsFor(st) {
+  if (!st || !st.prompt) return null;
+  const id = st.model || (st.modelFile && MODELS.find(m => Object.values(m.files || {}).some(f => String(f).split("/").pop() === st.modelFile))?.id);
+  return { ...st, model: MODELS.some(m => m.id === id) ? id : undefined };
+}
+function askDropped(st) {
+  return new Promise(done => {
+    const d = document.createElement("dialog");
+    d.className = "dropask";
+    d.innerHTML = `<h2>This image carries its settings</h2>
+      <p class="dprompt">${esc(st.prompt.length > 220 ? st.prompt.slice(0, 220) + "…" : st.prompt)}</p>
+      <p class="hint">${[st.model ? shortName(st.model) : "model not installed here", st.size, st.seed !== undefined ? `seed ${st.seed}` : "", st.steps ? `${st.steps} steps` : ""].filter(Boolean).map(esc).join(" · ")}</p>
+      <div class="row"><button type="button" class="btn primary" value="load">Load its settings</button>
+        <button type="button" class="btn" value="input">Use as input image</button>
+        <button type="button" class="btn" value="">Cancel</button></div>`;
+    d.onclick = e => { const b = e.target.closest("button"); if (b) d.close(b.value); };
+    d.onclose = () => { d.remove(); done(d.returnValue); };
+    document.body.append(d); d.showModal(); d.querySelector("button").focus();
+  });
+}
 async function readFile(f) {
   if (!f || !f.type.startsWith("image/")) return;
+  if (f.type === "image/png") {
+    const st = pngSettingsFor(readPngSettings(await f.arrayBuffer()));
+    if (st) {
+      const choice = await askDropped(st);
+      if (choice === "load") { prefill(st); toast("Settings loaded from the image"); return; }
+      if (choice !== "input") return;
+    }
+  }
   if (!(await ensureEdit())) return;
   const r = new FileReader();
   r.onload = () => setInput({ b64: r.result, name: f.name, preview: r.result });
@@ -260,7 +289,7 @@ async function readFile(f) {
 const drop = $("#drop"), form = $("#form");
 drop.onclick = e => { if (e.target.tagName !== "A") $("#file").click(); };
 drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#file").click(); } };
-$("#file").onchange = e => readFile(e.target.files[0]);
+$("#file").onchange = e => { readFile(e.target.files[0]); e.target.value = ""; };
 // Drop an image anywhere on the form (not only on the input line).
 const isFileDrag = e => [...(e.dataTransfer?.types || [])].includes("Files");
 form.addEventListener("dragover", e => { if (!isFileDrag(e)) return; e.preventDefault(); form.classList.add("dropping"); });
