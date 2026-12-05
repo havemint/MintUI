@@ -8,7 +8,7 @@
 #   --check              only the preflight: GPU, Vulkan, RAM, disk; installs nothing of MintUI
 #   --profile NAME       lite, standard, extra (default: extra, the full benchmark)
 #   --backend NAME       auto, vulkan, cpu (default: auto)
-#   --suite NAME         quick, full or large (default: full; large = 1024/2048/4096 images, needs a big GPU)
+#   --suite NAME         quick, full or large (default: full; large = 1024 and 2048 images, needs a big GPU)
 #   --note TEXT          stored in the result, e.g. "vast.ai RTX 3060, container"
 #   --sd-port N          port for sd-server on the machine (default 8080; e.g. 18080 if Docker holds 8080)
 #   --fetch              only copy back the report of an earlier run (e.g. after your connection dropped)
