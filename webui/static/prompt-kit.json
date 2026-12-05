@@ -449,5 +449,205 @@
    "warm street light",
    "neon glow"
   ]
- }
+ },
+ "styles": [
+  {
+   "id": "film-photo",
+   "name": "Film photo",
+   "group": "Photo",
+   "suffix": "35mm film photograph, natural light, soft grain, muted warm colors, shallow depth of field"
+  },
+  {
+   "id": "editorial",
+   "name": "Editorial photo",
+   "group": "Photo",
+   "suffix": "editorial magazine photograph, soft window light, clean composition, crisp detail, neutral tones"
+  },
+  {
+   "id": "product",
+   "name": "Studio product render",
+   "group": "Photo",
+   "suffix": "studio product render, soft key light, seamless light grey background, 85mm lens, ultra detailed, no text"
+  },
+  {
+   "id": "cinematic",
+   "name": "Cinematic still",
+   "group": "Photo",
+   "suffix": "cinematic film still, anamorphic widescreen look, dramatic rim light, teal and orange color grade, atmospheric haze"
+  },
+  {
+   "id": "golden-hour",
+   "name": "Golden hour",
+   "group": "Photo",
+   "suffix": "golden hour photograph, warm low sun, long soft shadows, glowing backlight, gentle lens flare"
+  },
+  {
+   "id": "black-white",
+   "name": "Black and white",
+   "group": "Photo",
+   "suffix": "black and white photograph, high contrast, deep blacks, fine grain, dramatic light"
+  },
+  {
+   "id": "macro",
+   "name": "Macro",
+   "group": "Photo",
+   "suffix": "macro photograph, extreme close-up, fine texture detail, creamy bokeh background, soft diffused light"
+  },
+  {
+   "id": "flat-web",
+   "name": "Flat web illustration",
+   "group": "Illustration",
+   "suffix": "flat modern illustration style, soft gradients, rounded shapes, palette of deep indigo, violet, warm coral and cream, subtle grain, clean and minimal, no text, no letters, no numbers"
+  },
+  {
+   "id": "risograph",
+   "name": "Risograph series",
+   "group": "Illustration",
+   "suffix": "risograph-style flat illustration, grainy print texture, limited palette of deep teal, burnt orange, cream and charcoal, bold simple shapes, soft paper texture, centered composition, no text"
+  },
+  {
+   "id": "watercolor",
+   "name": "Watercolor",
+   "group": "Illustration",
+   "suffix": "loose watercolor illustration, soft washes, visible paper texture, gentle bleeding edges, light airy palette, no text"
+  },
+  {
+   "id": "ink-sketch",
+   "name": "Ink sketch",
+   "group": "Illustration",
+   "suffix": "black ink pen sketch, confident linework, cross-hatching, white paper, minimal, no text"
+  },
+  {
+   "id": "picture-book",
+   "name": "Picture book",
+   "group": "Illustration",
+   "suffix": "warm children's picture book illustration, soft gouache texture, rounded friendly shapes, cozy palette, no text"
+  },
+  {
+   "id": "comic",
+   "name": "Comic panel",
+   "group": "Illustration",
+   "suffix": "bold comic book panel, thick black outlines, flat cel shading, halftone dots, vivid colors, no speech bubbles, no text"
+  },
+  {
+   "id": "anime",
+   "name": "Anime",
+   "group": "Illustration",
+   "suffix": "anime key visual, clean line art, cel shading, luminous sky, vibrant colors, no text"
+  },
+  {
+   "id": "oil-painting",
+   "name": "Oil painting",
+   "group": "Illustration",
+   "suffix": "classical oil painting, visible brushstrokes, rich glazed colors, chiaroscuro lighting, canvas texture"
+  },
+  {
+   "id": "claymation",
+   "name": "Claymation",
+   "group": "3D",
+   "suffix": "claymation scene, handmade plasticine figures, visible fingerprints, soft studio light, shallow depth of field, no text"
+  },
+  {
+   "id": "low-poly",
+   "name": "Low-poly",
+   "group": "3D",
+   "suffix": "low-poly 3D render, faceted geometric shapes, flat shaded polygons, soft pastel gradient background, no text"
+  },
+  {
+   "id": "isometric",
+   "name": "Isometric diorama",
+   "group": "3D",
+   "suffix": "isometric 3D illustration, isometric view, tiny detailed diorama on a floating square base, clean soft shadows, pastel colors, no text"
+  },
+  {
+   "id": "toy",
+   "name": "Glossy toy",
+   "group": "3D",
+   "suffix": "glossy plastic toy 3D render, smooth rounded forms, vinyl collectible figure, bright studio lighting, soft shadow, plain background, no text"
+  },
+  {
+   "id": "papercraft",
+   "name": "Papercraft",
+   "group": "3D",
+   "suffix": "layered papercraft diorama, cut paper shapes, soft shadows between layers, handmade texture, no text"
+  },
+  {
+   "id": "linocut",
+   "name": "Linocut",
+   "group": "Print & craft",
+   "suffix": "linocut print, bold carved lines, two-color ink, rough paper texture, high contrast, no text"
+  },
+  {
+   "id": "cyanotype",
+   "name": "Cyanotype",
+   "group": "Print & craft",
+   "suffix": "cyanotype print, white silhouettes on deep Prussian blue, sun-printed texture, no text"
+  },
+  {
+   "id": "stained-glass",
+   "name": "Stained glass",
+   "group": "Print & craft",
+   "suffix": "stained glass window, bold black leading, jewel-toned glass panels, light shining through, no text"
+  },
+  {
+   "id": "embroidery",
+   "name": "Embroidery",
+   "group": "Print & craft",
+   "suffix": "embroidered patch, satin stitch thread texture, colorful threads on linen fabric, no text"
+  },
+  {
+   "id": "woodblock",
+   "name": "Woodblock print",
+   "group": "Print & craft",
+   "suffix": "Japanese woodblock print style, flat color areas, fine outlines, textured washi paper, muted indigo and vermilion, no text"
+  },
+  {
+   "id": "line-icon",
+   "name": "Line icon",
+   "group": "Design",
+   "suffix": "single black icon glyph centered on a plain white background, flat monochrome, uniform thick rounded stroke, geometric and minimal, simple silhouette, generous padding, no shading, no gradients, no text"
+  },
+  {
+   "id": "sticker",
+   "name": "Sticker",
+   "group": "Design",
+   "suffix": "die-cut sticker, bold simple cartoon, thick white border, flat colors, plain light grey background, no text"
+  },
+  {
+   "id": "logo-mark",
+   "name": "Logo mark",
+   "group": "Design",
+   "suffix": "minimal flat vector logo mark, simple geometric shapes, two colors, centered on a white background, no text, no letters"
+  },
+  {
+   "id": "blueprint",
+   "name": "Blueprint",
+   "group": "Design",
+   "suffix": "technical blueprint drawing, white linework on blue paper, construction lines, cross-section details, no text, no numbers"
+  },
+  {
+   "id": "pixel-art",
+   "name": "Pixel art",
+   "group": "Retro",
+   "suffix": "pixel art, 32-bit style, limited palette, crisp pixels, no anti-aliasing, no text"
+  },
+  {
+   "id": "art-deco",
+   "name": "Art deco poster",
+   "group": "Retro",
+   "suffix": "art deco poster, bold geometric shapes, gold and deep teal, strong symmetry, no text"
+  },
+  {
+   "id": "seventies",
+   "name": "1970s",
+   "group": "Retro",
+   "suffix": "1970s retro illustration, warm orange, brown and mustard palette, sunburst shapes, soft grain, no text"
+  },
+  {
+   "id": "synthwave",
+   "name": "Synthwave",
+   "group": "Retro",
+   "suffix": "synthwave style, neon pink and cyan, sunset over a glowing grid, 1980s retro glow, no text"
+  }
+ ]
 }
