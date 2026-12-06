@@ -37,6 +37,7 @@ from urllib.parse import urlparse, parse_qs, unquote
 
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # python -I leaves the script's folder out
+import cloud   # noqa: E402  (webui/cloud.py: MintUI Cloud)
 import export  # noqa: E402  (webui/export.py)
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -48,6 +49,7 @@ HISTORY = OUT_DIR / "history.jsonl"
 MODELS_JSON = ROOT / "models.json"
 MODELS_DIR = ROOT / "models"
 STATE_FILE = ROOT / "state" / "webui.json"
+CLOUD = cloud.Store(ROOT / "state" / "cloud.json")
 SETUP_MD = ROOT / "README.md"
 PROMPTS_MD = ROOT / "docs" / "PROMPTS.md"
 
@@ -117,7 +119,7 @@ def catalog():
                     "default": bool(m.get("default")), "edit": bool(m.get("capabilities", {}).get("edit")),
                     "steps": r.get("steps", 4), "cfg": r.get("cfg", 1.0), "negative": bool(r.get("negative_prompt_works")),
                     "notes": r.get("notes", ""), "timings": timings, "license": m.get("license")})
-    return out
+    return out + cloud.models(CLOUD.key())
 
 
 def model_by_id(mid):
@@ -291,6 +293,15 @@ def generate(req):
         editors = [m["title"].split(",")[0] for m in catalog() if m["edit"] and m["installed"]]
         raise ValueError(f"{model['title']} can't edit images. " + (f"Switch to {editors[0]}." if editors else "No installed model can edit."))
 
+    if model.get("cloud"):
+        t0 = time.time()
+        try:
+            png, seed, credits, left = cloud.generate(CLOUD.key(), model, prompt, w, h, seed, steps, cfg, input_bytes)
+        except cloud.CloudError as e:
+            raise (ValueError if e.user else RuntimeError)(str(e))
+        return save_result(req, png, model, prompt, size, seed, steps, cfg, input_label, round(time.time() - t0, 1),
+                           {"cloud": True, "credits": credits}, {"balance": left})
+
     # Native job API: the prompt goes in exactly as typed, so results match `mint-gen` (OpenAI API) pixel for pixel.
     body = {"prompt": prompt, "width": w, "height": h, "seed": seed, "output_format": "png",
             "sample_params": {"sample_steps": steps, "guidance": {"txt_cfg": cfg}},
@@ -322,6 +333,11 @@ def generate(req):
 
     png, used_seed = png_clean(base64.b64decode(j["result"]["images"][0]["b64_json"]))
     if used_seed is not None: seed = used_seed
+    return save_result(req, png, model, prompt, size, seed, steps, cfg, input_label, elapsed)
+
+
+def save_result(req, png, model, prompt, size, seed, steps, cfg, input_label, elapsed, extra=None, reply=None):
+    """Save a finished image to gen/web-ui/, log it in history.jsonl and return its record (plus `reply` for the page only)."""
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     out = unique_name(req.get("filename") or f"img-{stamp}", req.get("folder"))
     # the settings, so dropping the file back on the page restores them (no paths in it)
@@ -330,11 +346,20 @@ def generate(req):
     out.write_bytes(png)
     rec = {"file": str(out.relative_to(ROOT)), "model": model["id"], "prompt": prompt, "size": size, "steps": steps,
            "cfg": cfg, "seed": seed, "input": input_label, "seconds": elapsed,
-           "created": dt.datetime.now().isoformat(timespec="seconds")}
+           "created": dt.datetime.now().isoformat(timespec="seconds"), **(extra or {})}
     if req.get("frame_of"): rec["frame_of"] = str(req["frame_of"])[:80]
     if req.get("compare"): rec["compare"] = NAME_RE.sub("", str(req["compare"]))[:40]   # one "compare all models" run
     with HISTORY.open("a") as f: f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-    return rec
+    return {**rec, **(reply or {})}
+
+
+def cloud_status():
+    """For the page: is a key kept, and what is left of the credits. The key itself never leaves this server."""
+    key = CLOUD.key()
+    if not key: return {"connected": False, "url": cloud.BASE}
+    try: return {"connected": True, "balance": cloud.balance(key), "url": cloud.BASE}
+    except cloud.CloudError as e:
+        return {"connected": True, "balance": None, "error": str(e), "bad_key": e.status == 401, "url": cloud.BASE}
 
 
 def export_request(req):
@@ -482,6 +507,7 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path); path = u.path
         if path == "/api/status": return self.send(200, server_status())
         if path == "/api/history": return self.send(200, history())
+        if path == "/api/cloud": return self.send(200, cloud_status())
         if path == "/api/models":
             m = selected_model()
             return self.send(200, {"models": catalog(), "selected": m["id"] if m else None})
@@ -514,6 +540,13 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/gif": return self.send(200, make_gif(req))
             if path == "/api/model": return self.send(200, select_model(str(req.get("id") or "")))
             if path == "/api/cancel": return self.send(200, cancel())
+            if path == "/api/cloud/connect":
+                try: cloud.connect(CLOUD, str(req.get("key") or ""))
+                except cloud.CloudError as e: raise ValueError(str(e))
+                return self.send(200, cloud_status())
+            if path == "/api/cloud/disconnect":
+                CLOUD.clear()
+                return self.send(200, cloud_status())
             if path == "/api/delete": return self.send(200, delete_item(req))
             if path == "/api/clear": return self.send(200, clear_history())
             if path == "/api/export":

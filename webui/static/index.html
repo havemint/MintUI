@@ -16,6 +16,7 @@
 <main>
   <h1>Generate</h1>
   <p class="sub" id="modelSub">stable-diffusion.cpp on this machine.</p>
+  <div class="cloudbar" id="cloudBar"></div>
 
   <div class="gen">
     <form class="panel genform" id="form" autocomplete="off">
@@ -148,6 +149,7 @@
 <script src="common.js"></script>
 <script src="assist.js"></script>
 <script src="exportmenu.js"></script>
+<script src="cloud.js"></script>
 <script>
 header("index.html");
 
@@ -180,7 +182,7 @@ function updateSummary() {
   else if (input) bits.push("edit");
   if (model) bits.unshift(shortName(model.id));
   if ($("#style").value) bits.push($("#style").selectedOptions[0].textContent.replace("Style: ", ""));
-  if (comparing()) { bits.shift(); bits.unshift(`${MODELS.length} models`); }
+  if (comparing()) { bits.shift(); bits.unshift(`${localModels().length} models`); }
   syncCompare();
   if (steps !== (model?.steps ?? 4) || cfg !== (model?.cfg ?? 1)) bits.push(`${steps} steps · CFG ${cfg}`);
   $("#goSum").textContent = bits.join(" · ");
@@ -313,11 +315,14 @@ function applyModel(m, { defaults = true } = {}) {
   $("#model").value = m.id;
   if (defaults) { $("#steps").value = m.steps; $("#cfg").value = m.cfg; }
   const t = sz => fmtS(rawEstimate(sz, m.steps, m));
-  $("#modelSub").textContent = `${shortName(m.id)} on stable-diffusion.cpp. About ${t("768x768")} at 768×768 and ${t("1024x1024")} at 1024×1024 here, `
+  if (m.cloud) $("#modelSub").textContent = `${shortName(m.id)} on MintUI Cloud GPUs. ${m.credits.generate} credits per image${m.edit ? `, ${m.credits.edit} to edit` : ""}. `
+    + `${m.edit ? "Add an input image to edit it instead." : "Text to image only."}`;
+  else $("#modelSub").textContent = `${shortName(m.id)} on stable-diffusion.cpp. About ${t("768x768")} at 768×768 and ${t("1024x1024")} at 1024×1024 here, `
     + `plus loading time on the first image after a switch. ${m.edit ? "Add an input image to edit it instead." : "Text to image only."}`;
   const lic = ({"apache-2.0": "Apache 2.0 licence", "flux-non-commercial-license": "FLUX Non-Commercial licence, images free to use"})[m.license] || m.license || "";
-  $("#modelHint").textContent = [m.edit ? "Makes and edits images" : "Text to image only", lic].filter(Boolean).join(" · ");
+  $("#modelHint").textContent = [m.edit ? "Makes and edits images" : "Text to image only", m.cloud ? `Cloud · ${m.credits.generate} credits` : "", lic].filter(Boolean).join(" · ");
   $("#modelVal").textContent = `${m.steps} steps · CFG ${m.cfg}`;
+  $("#go").textContent = goLabel();
   $("#recipeHint").textContent = `${shortName(m.id)}: ${m.steps} steps, CFG ${m.cfg}. ${m.notes || ""}`;
   if (!m.edit && input) setInput(null);
   if (!input) $("#dropInner").innerHTML = dropText();
@@ -355,7 +360,8 @@ $("#model").onchange = async () => {
 
 // ---- mode: single image or animated GIF ----
 let mode = "image", frames = [];
-const goLabel = () => mode === "anim" ? "Generate GIF" : input ? "Edit image" : comparing() ? "Compare" : "Generate";
+const goLabel = () => (mode === "anim" ? "Generate GIF" : input ? "Edit image" : comparing() ? "Compare" : "Generate")
+  + (model?.cloud && mode !== "anim" ? ` · ${Cloud.cost(model, !!input) * Math.max(1, Math.min(12, +$("#count").value || 1))} credits` : "");
 const FRAME_MODES = [["prev", "Edit previous frame"], ["first", "Edit frame 1"], ["new", "New image, same seed"]];
 function setMode(m) {
   mode = m;
@@ -510,17 +516,19 @@ $("#form").onsubmit = async e => {
 };
 
 // ---- compare: the same prompt, size and seed on every installed model, shown side by side ----
-const comparing = () => $("#compare").checked && mode === "image" && !input && MODELS.length > 1;
+// Compare runs only the models on this computer: it must never spend Cloud credits
+const localModels = () => MODELS.filter(m => !m.cloud);
+const comparing = () => $("#compare").checked && mode === "image" && !input && !model?.cloud && localModels().length > 1;
 function syncCompare() {
-  const can = mode === "image" && !input && MODELS.length > 1;
+  const can = mode === "image" && !input && !model?.cloud && localModels().length > 1;
   $("#cmpBox").classList.toggle("off", !can); $("#compare").disabled = !can;
   $("#cmpBox").classList.toggle("inuse", $("#compare").checked);
   $("#countBox").hidden = mode === "anim" || comparing();
   if (!comparing()) return $("#cmpHint").textContent = can ? "Same prompt, size and seed on each model, side by side."
     : input ? "Not with an input image: only one model can edit." : "Needs more than one model installed.";
   const size = `${$("#w").value}x${$("#h").value}`;
-  const secs = MODELS.reduce((a, m) => a + rawEstimate(size, m.steps, m), 0);
-  $("#cmpHint").textContent = `Runs ${MODELS.length} images (≈ ${fmtS(secs)}, plus loading each model). Each model uses its own steps and CFG.`;
+  const secs = localModels().reduce((a, m) => a + rawEstimate(size, m.steps, m), 0);
+  $("#cmpHint").textContent = `Runs ${localModels().length} images (≈ ${fmtS(secs)}, plus loading each model). Each model uses its own steps and CFG.`;
 }
 $("#compare").onchange = () => { updateSummary(); $("#go").textContent = goLabel(); };
 function compareStrip(order, recs) {
@@ -552,7 +560,7 @@ function showCompare(order, recs) {
   };
 }
 async function runCompare(base) {
-  const order = [model, ...MODELS.filter(m => m !== model)];   // the loaded model first: one model switch fewer
+  const order = [model, ...localModels().filter(m => m !== model)];   // the loaded model first: one model switch fewer
   const seed0 = +$("#seed").value, seed = seed0 === -1 ? Math.floor(Math.random() * 2 ** 31) : seed0;
   const tag = "cmp-" + Date.now().toString(36), recs = [];
   running = true; stopAfter = false; $("#go").disabled = true;
@@ -629,6 +637,7 @@ const BASE_TITLE = document.title;
 const MP = size => { const [w, h] = size.split("x").map(Number); return w * h / 1e6; };
 // From the model's measured timings in models.json (nearest size), scaled by pixels and steps.
 function rawEstimate(size, steps, m = model) {
+  if (m?.cloud) return 12;   // GPU start-up and queue dominate on the Cloud; the size hardly matters
   if (!m || !m.timings?.length) return 4.5 + 14.6 * MP(size) * (steps / 4);
   const t = m.timings.reduce((a, b) => Math.abs(MP(b.size) - MP(size)) < Math.abs(MP(a.size) - MP(size)) ? b : a);
   return t.s * (0.15 + 0.85 * (MP(size) / MP(t.size)) * (steps / t.steps));
@@ -735,6 +744,7 @@ function stopProgress() {
 }
 function showResult(rec) {
   stopProgress();
+  if (rec.balance !== undefined) Cloud.setBalance(rec.balance);
   if (rec.kind === "animation") return showAnimResult(rec);
   $("#strip").hidden = true;
   const src = "/" + rec.file + "?t=" + Date.now();

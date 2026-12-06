@@ -90,6 +90,11 @@
       <p><b>Compare all models</b> (under the model box, in Advanced) runs your prompt once on each installed model with the same size and seed, and shows the results side by side with how long each took. Each model uses its own steps and CFG. <b>Use this model</b> under a result selects that model and its seed. It is for text to image only: with an input image, only klein can edit.</p>
       <p class="hint">Images are AI-generated; review them before you publish them. FLUX.2 klein 9B's licence lets you use its images for anything except training a competing model, but the model itself is for non-commercial use: see <a href="setup.html#models">Setup → Models</a>.</p>
 
+      <h2 id="mintui-cloud">MintUI Cloud (optional)</h2>
+      <p>No GPU, or want it faster? <b>Use MintUI Cloud</b>, under the heading on the Generate page, makes images on rented GPUs with the same kind of models, paid with credits (no subscription). Make an API key on the Cloud's Account page and paste it once; it is kept in <code>state/cloud.json</code> on this computer, readable by you only, and is sent only to the Cloud.</p>
+      <p>When connected, the button switches the next images between this computer and the Cloud, the Cloud models appear in <b>Model</b> as <i>(Cloud)</i>, your credits are shown beside it, and <b>Generate</b> names its price (for example <i>Generate · 2 credits</i>). Images come back into History like any other, with their settings in the file. <b>Compare all models</b> only runs the models on this computer, so it never spends credits.</p>
+      <p>The Cloud sees the prompt and any input image of an image made there; nothing is sent to it otherwise. <b>Disconnect</b> removes the key from this computer.</p>
+
       <h2 id="writing-prompts">Writing prompts</h2>
       <p>These models read plain sentences well. A good prompt names, in this order:</p>
       <div class="formula">
