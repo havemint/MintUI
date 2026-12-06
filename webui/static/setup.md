@@ -14,7 +14,7 @@ front of it, and the `mint-gen` command for the terminal. Nothing is sent anywhe
 - **Services** that start at boot and listen on this machine only
 - **Private**: once installed, nothing leaves the machine. No accounts, no telemetry, no cloud service
 
-**Status: v0.6.1-alpha.** Measured on Ubuntu 26.04 with an AMD Radeon 8060S (Ryzen AI Max+ 395), on Ubuntu 24.04 with
+**Status: v0.7-alpha.** Measured on Ubuntu 26.04 with an AMD Radeon 8060S (Ryzen AI Max+ 395), on Ubuntu 24.04 with
 NVIDIA cards from the RTX 3070 (8 GB) to the RTX 4090 (Vulkan), and on CPU-only machines. Everything else is untested.
 
 ## Requirements

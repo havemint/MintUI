@@ -5,7 +5,7 @@ Your own private image generation server, set up with one script. It wraps
 
 **Website:** [havemint.com/mintui](https://havemint.com/mintui/) (features, speed, example gallery and FAQ)
 
-**Status: v0.6.1-alpha.** Linux only. Measured on an AMD Radeon 8060S desktop, seven NVIDIA cards from the RTX 3070 (8 GB) to
+**Status: v0.7-alpha.** Linux only. Measured on an AMD Radeon 8060S desktop, seven NVIDIA cards from the RTX 3070 (8 GB) to
 the RTX 4090, and CPU-only machines (see [Measured results](#measured-results)). Everything else is untested.
 
 ## What it does today
