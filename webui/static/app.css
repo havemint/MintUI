@@ -616,3 +616,13 @@ dialog.dropask::backdrop { background: rgba(10, 10, 10, .5); }
 dialog.dropask h2 { margin: 0 0 10px; font-size: 18px; }
 dialog.dropask .dprompt { margin: 0 0 6px; font-size: 14px; }
 dialog.dropask .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* MintUI Cloud inside the app */
+.cloudbar { margin: -2px 0 14px; }
+.cloudrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cloudrow .hint, .cloudbar .hint { margin: 0; }
+.cloudrow .btn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.cloudform { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; max-width: 640px; }
+.cloudform .hint { flex-basis: 100%; }
+.cloudform input { flex: 1 1 240px; min-width: 0; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
